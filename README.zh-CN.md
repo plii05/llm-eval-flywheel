@@ -18,6 +18,35 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 浏览器访问 `http://localhost:3000`。本地 SQLite 数据默认保存到 `.data/flywheel.sqlite`。使用 `FLYWHEEL_DB` 可以指定独立数据库文件。构建生成 `dist/server/index.js` 和 `dist/drizzle/`。部署到 Cloudflare Workers 时，在目标环境配置 `DB` 的 D1 绑定并应用 `drizzle/` 内的迁移。
 
+## 复现退款场景回归
+
+1. 启动工作台，在回归评测中选择候选版本 `v2.4.0` 和基线版本 `v2.3.1`。也可以运行 `npm run regression -- v2.4.0 v2.3.1`。
+2. 展开用例 `GC-101`。基线引导用户联系人工客服，遗漏了 7 天退款期限。候选回答给出退款条件，三次回放全部通过。
+3. 查看发布门禁。演示数据集快照 `DS-0001` 上，基线通过 18/24 条，候选通过 22/24 条。P95 延迟从 730 ms 增至 760 ms，估算单次成本增加 1.73%，九项门禁全部通过。
+
+上述结果使用合成输入、预置回答和模拟性能数据。真实评测可将两个 Prompt 版本配置为同一模型，固定数据集快照，接入模型端点并执行直接回放。记录模型、Prompt 版本、数据集快照、逐例结果、实测指标和门禁结论。
+
+## 可复现实验与人工校准
+
+运行 `npm run experiment -- demo` 可在独立结果目录生成一份完整报告。随包附有[演示报告](examples/demo-report.json)和[配套盲评表](examples/refund-blind-review.csv)。用例 GC-101 从漏答退款期限变为三次回放均通过。GC-109 和 GC-122 在候选版本中仍然失败。总体门禁允许少量非关键失败。
+
+真实回放使用[六个退款用例与两个 Prompt](examples/refunds/suite.json)，双方共享模型与政策材料，三条关键用例各回放三次。复制 `.env.example` 为 `.env`，填写 `LLM_BASE_URL`、`LLM_API_KEY`、`REPLAY_MODEL`、`JUDGE_MODEL`，并按模型实际价格填写每百万 Token 单价。运行以下命令。每次会产生 24 次回答调用，另加通过规则检查后的裁判调用。
+
+```bash
+node --env-file=.env scripts/experiment.mjs live
+```
+
+报告保存数据集内容及指纹、两个 Prompt、模型名、逐例评分、估算成本和门禁结论。实验在独立进程内运行，不会启动灰度。缺少首字延迟或计费数据时，请查看具体未通过的门禁。
+
+评审者只需拿到 CSV，逐行阅读问题、参考答案和两个回答，在 vote 列填 A、B 或 tie，reason 列写依据。演示表可直接填写；汇总用以下第二条命令。对新实验，将命令中的报告和表格路径换为该批次的文件。
+
+
+```bash
+python3 scripts/blind-review.py prepare examples/demo-report.json my-ballot.csv
+python3 scripts/blind-review.py score examples/demo-report.json my-ballot.csv
+```
+统计使用每例首次回放的综合评分判断 A/B 偏好，输出有效配对数、一致率、Cohen’s Kappa 和分歧案例。空票不计入统计。演示报告使用启发式评分，真实回放使用规则检查与模型裁判。
+
 ## 体验闭环
 
 1. 在链路页面打开任意记录，查看输入、Prompt、检索片段、工具参数、延迟、Token 和反馈。选择「模拟采集」验证新增链路。

@@ -23,6 +23,28 @@ npm run build
 
 Local state is stored in SQLite at `.data/flywheel.sqlite`. Set `FLYWHEEL_DB` to use a different database file. The build produces a Cloudflare Worker at `dist/server/index.js` and copies SQL migrations to `dist/drizzle/`. For a Workers deployment, configure a D1 binding named `DB` and apply the migrations in `drizzle/`.
 
+## Reproduce the refund regression
+
+1. Start the workbench using the command above. Open **Regression**, then compare candidate `v2.4.0` with baseline `v2.3.1`. The same run is available through `npm run regression -- v2.4.0 v2.3.1`.
+2. Open `GC-101` in the run details. The baseline refers the customer to an agent and misses the seven-day refund window. The candidate states the policy and passes all three required attempts.
+3. Inspect the release gates. On seed snapshot `DS-0001`, the baseline passed 18/24 cases and the candidate passed 22/24. Candidate P95 latency was 760 ms versus 730 ms, and estimated cost per call increased 1.73%. All nine gates passed.
+
+These results use synthetic inputs, fixture responses, and simulated performance metrics. For a live comparison, register both prompt versions against the same model, pin the dataset snapshot, and use direct replay with a configured model endpoint. Record the model, prompt versions, snapshot, per-case outcomes, and gate decision alongside the measured metrics.
+
+## Reproducible experiments and blind review
+
+Run `npm run experiment -- demo` to generate a complete report in a new directory. The [sample report](examples/demo-report.json) and [matching ballot](examples/refund-blind-review.csv) are ready to use. GC-101 improves, while GC-109 and GC-122 still fail under the candidate.
+
+For live replay, copy `.env.example` to `.env` and set `LLM_BASE_URL`, `LLM_API_KEY`, `REPLAY_MODEL`, `JUDGE_MODEL`, and the per-million-token prices. Run `node --env-file=.env scripts/experiment.mjs live`. The [fixed refund suite](examples/refunds/suite.json) compares two prompts on the same model and policy. Six cases, including three critical cases repeated three times per side, require 24 answer calls plus grading calls. The report records inputs, dataset hash, prompts, model IDs, grades, estimated cost and gate decisions.
+
+Give reviewers only the ballot. Enter A, B or tie in the vote column and record the reason. For a fresh run, substitute its report and ballot paths below. To score the included ballot directly, enter votes and use the second command with its filename.
+
+```bash
+python3 scripts/blind-review.py prepare examples/demo-report.json my-ballot.csv
+python3 scripts/blind-review.py score examples/demo-report.json my-ballot.csv
+```
+Calibration compares human votes with the combined first-attempt grading scores. It reports paired count, agreement, Cohen’s kappa and disagreements. Empty votes are excluded. Demo grading uses a heuristic. Live grading uses rules and the configured judge.
+
 ## Workflow
 
 1. **Find failures.** Ingest traces and feedback, mask common PII before storage, and sample 5% of traces without feedback by default to surface silent failures.

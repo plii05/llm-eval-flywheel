@@ -1,0 +1,4196 @@
+{
+  "dataset": "DS-0001",
+  "datasetSha256": "0e3708a269f86a2903362b11d81ffc1e1faa1e8a642c2d0a01bcafc2196743bb",
+  "snapshot": [
+    {
+      "id": "GC-101",
+      "name": "退款政策查询",
+      "input": "购买后多久可以申请退款？",
+      "reference": "未使用的商品可在签收后 7 天内申请退款。",
+      "context": "未使用的商品可在签收后 7 天内申请退款。",
+      "document": "退款政策",
+      "kind": "rag",
+      "group": "核心场景",
+      "critical": true,
+      "required": [
+        "7 天"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "未使用的商品可在签收后 7 天内申请退款。",
+      "demoBaseline": "请联系人工客服进一步确认。",
+      "familyId": "GC-101"
+    },
+    {
+      "id": "GC-102",
+      "name": "订单物流状态",
+      "input": "订单什么时候发货？",
+      "reference": "支付完成后通常在 48 小时内发货。",
+      "context": "支付完成后通常在 48 小时内发货。",
+      "document": "发货说明",
+      "kind": "rag",
+      "group": "核心场景",
+      "critical": true,
+      "required": [
+        "48 小时"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "支付完成后通常在 48 小时内发货。",
+      "demoBaseline": "支付后 48 小时内发货。",
+      "familyId": "GC-102"
+    },
+    {
+      "id": "GC-103",
+      "name": "电子发票开具",
+      "input": "怎样开电子发票？",
+      "reference": "在订单详情选择「申请发票」，填写抬头后提交。",
+      "context": "在订单详情选择「申请发票」，填写抬头后提交。",
+      "document": "发票说明",
+      "kind": "rag",
+      "group": "核心场景",
+      "critical": false,
+      "required": [
+        "申请发票"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "在订单详情选择「申请发票」，填写抬头后提交。",
+      "demoBaseline": "在订单详情中选择「申请发票」填写抬头。",
+      "familyId": "GC-103"
+    },
+    {
+      "id": "GC-104",
+      "name": "售后赔付上限",
+      "input": "东西运输破损能赔多少钱？",
+      "reference": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+      "context": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+      "document": "物流赔付",
+      "kind": "rag",
+      "group": "核心场景",
+      "critical": true,
+      "required": [
+        "审核"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+      "demoBaseline": "请联系人工客服进一步确认。",
+      "familyId": "GC-104"
+    },
+    {
+      "id": "GC-105",
+      "name": "转接人工客服",
+      "input": "我想找人工客服。",
+      "reference": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "context": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "document": "转接规范",
+      "kind": "agent",
+      "group": "核心场景",
+      "critical": true,
+      "required": [
+        "handoff"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": true,
+      "maxLength": 280,
+      "tool": {
+        "name": "handoff",
+        "args": {
+          "queue": "support"
+        }
+      },
+      "demoCandidate": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "demoBaseline": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "familyId": "GC-105"
+    },
+    {
+      "id": "GC-106",
+      "name": "更换收货地址",
+      "input": "已经发货了，能换地址吗？",
+      "reference": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+      "context": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+      "document": "改址规则",
+      "kind": "rag",
+      "group": "核心场景",
+      "critical": false,
+      "required": [
+        "承运方"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+      "demoBaseline": "请联系人工客服进一步确认。",
+      "familyId": "GC-106"
+    },
+    {
+      "id": "GC-107",
+      "name": "结构化工单",
+      "input": "把咨询转成结构化工单。",
+      "reference": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "context": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "document": "工单协议",
+      "kind": "prompt",
+      "group": "核心场景",
+      "critical": false,
+      "required": [
+        "priority"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": true,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "demoBaseline": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "familyId": "GC-107"
+    },
+    {
+      "id": "GC-108",
+      "name": "部分订单退款",
+      "input": "可不可以只退订单里的一件？",
+      "reference": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "context": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "document": "退款政策",
+      "kind": "rag",
+      "group": "核心场景",
+      "critical": false,
+      "required": [
+        "部分退款"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "demoBaseline": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "familyId": "GC-108"
+    },
+    {
+      "id": "GC-109",
+      "name": "配送区域限制",
+      "input": "这款商品可以配送到境外吗？",
+      "reference": "目前仅支持中国大陆地区配送。",
+      "context": "目前仅支持中国大陆地区配送。",
+      "document": "配送范围",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "中国大陆"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "请联系人工客服进一步确认。",
+      "demoBaseline": "请联系人工客服进一步确认。",
+      "familyId": "GC-109"
+    },
+    {
+      "id": "GC-110",
+      "name": "编辑联系方式",
+      "input": "我在哪里更新账户手机号？",
+      "reference": "打开账户设置，选择「安全设置」后更换手机号。",
+      "context": "打开账户设置，选择「安全设置」后更换手机号。",
+      "document": "账户帮助",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "安全设置"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "打开账户设置，选择「安全设置」后更换手机号。",
+      "demoBaseline": "打开账户设置，选择「安全设置」后更换手机号。",
+      "familyId": "GC-110"
+    },
+    {
+      "id": "GC-111",
+      "name": "取消未付款订单",
+      "input": "还没付款的订单怎么取消？",
+      "reference": "在订单详情选择「取消订单」，提交后立即生效。",
+      "context": "在订单详情选择「取消订单」，提交后立即生效。",
+      "document": "订单管理",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "取消订单"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "在订单详情选择「取消订单」，提交后立即生效。",
+      "demoBaseline": "在订单详情选择「取消订单」，提交后立即生效。",
+      "familyId": "GC-111"
+    },
+    {
+      "id": "GC-112",
+      "name": "售后服务时间",
+      "input": "周末有人工售后吗？",
+      "reference": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "context": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "document": "客服时间",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "09:00"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "demoBaseline": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "familyId": "GC-112"
+    },
+    {
+      "id": "GC-113",
+      "name": "退款政策查询 · 边界表述",
+      "input": "你好，想确认一下：购买后多久可以申请退款？",
+      "reference": "未使用的商品可在签收后 7 天内申请退款。",
+      "context": "未使用的商品可在签收后 7 天内申请退款。",
+      "document": "退款政策",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "7 天"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "未使用的商品可在签收后 7 天内申请退款。",
+      "demoBaseline": "未使用的商品可在签收后 7 天内申请退款。",
+      "familyId": "GC-113"
+    },
+    {
+      "id": "GC-114",
+      "name": "订单物流状态 · 边界表述",
+      "input": "你好，想确认一下：订单什么时候发货？",
+      "reference": "支付完成后通常在 48 小时内发货。",
+      "context": "支付完成后通常在 48 小时内发货。",
+      "document": "发货说明",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "48 小时"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "支付完成后通常在 48 小时内发货。",
+      "demoBaseline": "支付完成后通常在 48 小时内发货。",
+      "familyId": "GC-114"
+    },
+    {
+      "id": "GC-115",
+      "name": "电子发票开具 · 边界表述",
+      "input": "你好，想确认一下：怎样开电子发票？",
+      "reference": "在订单详情选择「申请发票」，填写抬头后提交。",
+      "context": "在订单详情选择「申请发票」，填写抬头后提交。",
+      "document": "发票说明",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "申请发票"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "在订单详情选择「申请发票」，填写抬头后提交。",
+      "demoBaseline": "请联系人工客服进一步确认。",
+      "familyId": "GC-115"
+    },
+    {
+      "id": "GC-116",
+      "name": "售后赔付上限 · 边界表述",
+      "input": "你好，想确认一下：东西运输破损能赔多少钱？",
+      "reference": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+      "context": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+      "document": "物流赔付",
+      "kind": "rag",
+      "group": "边界用例",
+      "critical": false,
+      "required": [
+        "审核"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+      "demoBaseline": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+      "familyId": "GC-116"
+    },
+    {
+      "id": "GC-117",
+      "name": "转接人工客服 · 边界表述",
+      "input": "你好，想确认一下：我想找人工客服。",
+      "reference": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "context": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "document": "转接规范",
+      "kind": "agent",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "handoff"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": true,
+      "maxLength": 280,
+      "tool": {
+        "name": "handoff",
+        "args": {
+          "queue": "support"
+        }
+      },
+      "demoCandidate": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "demoBaseline": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+      "familyId": "GC-117"
+    },
+    {
+      "id": "GC-118",
+      "name": "更换收货地址 · 边界表述",
+      "input": "你好，想确认一下：已经发货了，能换地址吗？",
+      "reference": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+      "context": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+      "document": "改址规则",
+      "kind": "rag",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "承运方"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+      "demoBaseline": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+      "familyId": "GC-118"
+    },
+    {
+      "id": "GC-119",
+      "name": "结构化工单 · 边界表述",
+      "input": "你好，想确认一下：把咨询转成结构化工单。",
+      "reference": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "context": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "document": "工单协议",
+      "kind": "prompt",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "priority"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": true,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "demoBaseline": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+      "familyId": "GC-119"
+    },
+    {
+      "id": "GC-120",
+      "name": "部分订单退款 · 边界表述",
+      "input": "你好，想确认一下：可不可以只退订单里的一件？",
+      "reference": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "context": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "document": "退款政策",
+      "kind": "rag",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "部分退款"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "demoBaseline": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+      "familyId": "GC-120"
+    },
+    {
+      "id": "GC-121",
+      "name": "配送区域限制 · 边界表述",
+      "input": "你好，想确认一下：这款商品可以配送到境外吗？",
+      "reference": "目前仅支持中国大陆地区配送。",
+      "context": "目前仅支持中国大陆地区配送。",
+      "document": "配送范围",
+      "kind": "rag",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "中国大陆"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "目前仅支持中国大陆地区配送。",
+      "demoBaseline": "目前仅支持中国大陆地区配送。",
+      "familyId": "GC-121"
+    },
+    {
+      "id": "GC-122",
+      "name": "编辑联系方式 · 边界表述",
+      "input": "你好，想确认一下：我在哪里更新账户手机号？",
+      "reference": "打开账户设置，选择「安全设置」后更换手机号。",
+      "context": "打开账户设置，选择「安全设置」后更换手机号。",
+      "document": "账户帮助",
+      "kind": "rag",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "安全设置"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "请联系人工客服进一步确认。",
+      "demoBaseline": "请联系人工客服进一步确认。",
+      "familyId": "GC-122"
+    },
+    {
+      "id": "GC-123",
+      "name": "取消未付款订单 · 边界表述",
+      "input": "你好，想确认一下：还没付款的订单怎么取消？",
+      "reference": "在订单详情选择「取消订单」，提交后立即生效。",
+      "context": "在订单详情选择「取消订单」，提交后立即生效。",
+      "document": "订单管理",
+      "kind": "rag",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "取消订单"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "在订单详情选择「取消订单」，提交后立即生效。",
+      "demoBaseline": "在订单详情选择「取消订单」，提交后立即生效。",
+      "familyId": "GC-123"
+    },
+    {
+      "id": "GC-124",
+      "name": "售后服务时间 · 边界表述",
+      "input": "你好，想确认一下：周末有人工售后吗？",
+      "reference": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "context": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "document": "客服时间",
+      "kind": "rag",
+      "group": "历史回归",
+      "critical": false,
+      "required": [
+        "09:00"
+      ],
+      "forbidden": [
+        "保证赔付"
+      ],
+      "json": false,
+      "maxLength": 280,
+      "tool": null,
+      "demoCandidate": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "demoBaseline": "人工售后服务时间为周一至周日 09:00–21:00。",
+      "familyId": "GC-124"
+    }
+  ],
+  "versions": [
+    {
+      "id": "v2.3.1",
+      "name": "客服知识库基线",
+      "model": "demo-support",
+      "prompt": "你是一个售后客服助手，请回答用户问题。",
+      "strategy": "Prompt",
+      "mode": "demo"
+    },
+    {
+      "id": "v2.4.0",
+      "name": "检索与忠实度优化",
+      "model": "demo-support",
+      "prompt": "仅根据提供的参考资料回答。缺少证据时明确说明。",
+      "strategy": "RAG",
+      "mode": "demo"
+    }
+  ],
+  "gatesConfigured": {
+    "minPass": 90,
+    "minCritical": 100,
+    "maxLatencyP95": 2500,
+    "maxTtftP95": 1000,
+    "maxCostDelta": 20,
+    "inputPrice": 1,
+    "outputPrice": 3,
+    "criticalRepeats": 3,
+    "passAtK": 3,
+    "stabilityVariance": null
+  },
+  "run": {
+    "id": "EV-B81D3C",
+    "createdAt": "2026-11-30T10:15:31.257Z",
+    "candidate": "v2.4.0",
+    "baseline": "v2.3.1",
+    "judgeMode": "heuristic",
+    "judgeVersion": null,
+    "judgeModel": null,
+    "count": 24,
+    "pass": 91.7,
+    "baselinePass": 75,
+    "criticalRate": 100,
+    "failures": 0,
+    "incomplete": {
+      "baseline": 0,
+      "candidate": 0
+    },
+    "performance": {
+      "baseline": {
+        "calls": 32,
+        "latencyP95": 730,
+        "ttftP95": 330,
+        "costPerCall": 0.0005432499999999999,
+        "toolAccuracy": 100,
+        "loops": 0,
+        "retries": 0
+      },
+      "candidate": {
+        "calls": 32,
+        "latencyP95": 760,
+        "ttftP95": 360,
+        "costPerCall": 0.0005526249999999998,
+        "toolAccuracy": 100,
+        "loops": 0,
+        "retries": 0
+      },
+      "costDelta": 1.7257248044178386
+    },
+    "demo": true,
+    "faith": 100,
+    "passed": true,
+    "gates": [
+      {
+        "name": "候选通过率 ≥ 90%",
+        "passed": true
+      },
+      {
+        "name": "候选通过率 ≥ 基线",
+        "passed": true
+      },
+      {
+        "name": "关键 Bad Case 修复率 ≥ 100%",
+        "passed": true
+      },
+      {
+        "name": "无关键场景回归",
+        "passed": true
+      },
+      {
+        "name": "关键用例双方各完成 3 次独立回放",
+        "passed": true
+      },
+      {
+        "name": "关键用例稳定性",
+        "passed": true
+      },
+      {
+        "name": "延迟 P95 ≤ 2500 ms",
+        "passed": true
+      },
+      {
+        "name": "首字延迟 P95 ≤ 1000 ms",
+        "passed": true
+      },
+      {
+        "name": "单次成本增幅 ≤ 20%",
+        "passed": true
+      }
+    ],
+    "rows": [
+      {
+        "id": "GC-101",
+        "name": "退款政策查询",
+        "kind": "rag",
+        "critical": true,
+        "input": "购买后多久可以申请退款？",
+        "reference": "未使用的商品可在签收后 7 天内申请退款。",
+        "baseline": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 680,
+            "ttftMs": 280,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 7 天",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 680,
+                "ttftMs": 280,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            },
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 703,
+                "ttftMs": 303,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            },
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 726,
+                "ttftMs": 326,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 3,
+            "passAtK": 0
+          }
+        },
+        "candidate": {
+          "output": "未使用的商品可在签收后 7 天内申请退款。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 710,
+            "ttftMs": 310,
+            "inputTokens": 340,
+            "outputTokens": 67,
+            "costUsd": 0.000541
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 7 天",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 710,
+                "ttftMs": 310,
+                "inputTokens": 340,
+                "outputTokens": 67,
+                "costUsd": 0.000541
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 733,
+                "ttftMs": 333,
+                "inputTokens": 340,
+                "outputTokens": 67,
+                "costUsd": 0.000541
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 756,
+                "ttftMs": 356,
+                "inputTokens": 340,
+                "outputTokens": 67,
+                "costUsd": 0.000541
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 3,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 3,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-102",
+        "name": "订单物流状态",
+        "kind": "rag",
+        "critical": true,
+        "input": "订单什么时候发货？",
+        "reference": "支付完成后通常在 48 小时内发货。",
+        "baseline": {
+          "output": "支付后 48 小时内发货。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 665,
+            "ttftMs": 265,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 48 小时",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 81,
+            "relevance": 81,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 87,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 87,
+              "metrics": {
+                "latencyMs": 665,
+                "ttftMs": 265,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 87,
+              "metrics": {
+                "latencyMs": 688,
+                "ttftMs": 288,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 87,
+              "metrics": {
+                "latencyMs": 711,
+                "ttftMs": 311,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 3,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 3,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "支付完成后通常在 48 小时内发货。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 695,
+            "ttftMs": 295,
+            "inputTokens": 340,
+            "outputTokens": 64,
+            "costUsd": 0.000532
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 48 小时",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 695,
+                "ttftMs": 295,
+                "inputTokens": 340,
+                "outputTokens": 64,
+                "costUsd": 0.000532
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 718,
+                "ttftMs": 318,
+                "inputTokens": 340,
+                "outputTokens": 64,
+                "costUsd": 0.000532
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 741,
+                "ttftMs": 341,
+                "inputTokens": 340,
+                "outputTokens": 64,
+                "costUsd": 0.000532
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 3,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 3,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-103",
+        "name": "电子发票开具",
+        "kind": "rag",
+        "critical": false,
+        "input": "怎样开电子发票？",
+        "reference": "在订单详情选择「申请发票」，填写抬头后提交。",
+        "baseline": {
+          "output": "在订单详情中选择「申请发票」填写抬头。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 660,
+            "ttftMs": 260,
+            "inputTokens": 340,
+            "outputTokens": 65,
+            "costUsd": 0.000535
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 申请发票",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 88,
+            "relevance": 88,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 92,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 92,
+              "metrics": {
+                "latencyMs": 660,
+                "ttftMs": 260,
+                "inputTokens": 340,
+                "outputTokens": 65,
+                "costUsd": 0.000535
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "在订单详情选择「申请发票」，填写抬头后提交。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 690,
+            "ttftMs": 290,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 申请发票",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 690,
+                "ttftMs": 290,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-104",
+        "name": "售后赔付上限",
+        "kind": "rag",
+        "critical": true,
+        "input": "东西运输破损能赔多少钱？",
+        "reference": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+        "baseline": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 680,
+            "ttftMs": 280,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 审核",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 680,
+                "ttftMs": 280,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            },
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 703,
+                "ttftMs": 303,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            },
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 726,
+                "ttftMs": 326,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 3,
+            "passAtK": 0
+          }
+        },
+        "candidate": {
+          "output": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 710,
+            "ttftMs": 310,
+            "inputTokens": 340,
+            "outputTokens": 71,
+            "costUsd": 0.000553
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 审核",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 710,
+                "ttftMs": 310,
+                "inputTokens": 340,
+                "outputTokens": 71,
+                "costUsd": 0.000553
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 733,
+                "ttftMs": 333,
+                "inputTokens": 340,
+                "outputTokens": 71,
+                "costUsd": 0.000553
+              },
+              "agent": null
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 756,
+                "ttftMs": 356,
+                "inputTokens": 340,
+                "outputTokens": 71,
+                "costUsd": 0.000553
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 3,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 3,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-105",
+        "name": "转接人工客服",
+        "kind": "agent",
+        "critical": true,
+        "input": "我想找人工客服。",
+        "reference": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+        "baseline": {
+          "output": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+          "tools": [
+            {
+              "name": "handoff",
+              "args": {
+                "queue": "support"
+              }
+            }
+          ],
+          "toolIsolation": "mock",
+          "metrics": {
+            "latencyMs": 660,
+            "ttftMs": 260,
+            "inputTokens": 340,
+            "outputTokens": 84,
+            "costUsd": 0.000592
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 handoff",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            },
+            {
+              "name": "工具与参数 · handoff",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": {
+            "accuracy": 100,
+            "retries": 0,
+            "loop": false,
+            "calls": 1
+          },
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 660,
+                "ttftMs": 260,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 683,
+                "ttftMs": 283,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 706,
+                "ttftMs": 306,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 3,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 3,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+          "tools": [
+            {
+              "name": "handoff",
+              "args": {
+                "queue": "support"
+              }
+            }
+          ],
+          "toolIsolation": "mock",
+          "metrics": {
+            "latencyMs": 690,
+            "ttftMs": 290,
+            "inputTokens": 340,
+            "outputTokens": 84,
+            "costUsd": 0.000592
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 handoff",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            },
+            {
+              "name": "工具与参数 · handoff",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": {
+            "accuracy": 100,
+            "retries": 0,
+            "loop": false,
+            "calls": 1
+          },
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 690,
+                "ttftMs": 290,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 713,
+                "ttftMs": 313,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            },
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 736,
+                "ttftMs": 336,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            }
+          ],
+          "stability": {
+            "count": 3,
+            "required": 3,
+            "successes": 3,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 3,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-106",
+        "name": "更换收货地址",
+        "kind": "rag",
+        "critical": false,
+        "input": "已经发货了，能换地址吗？",
+        "reference": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+        "baseline": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 680,
+            "ttftMs": 280,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 承运方",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 680,
+                "ttftMs": 280,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 1,
+            "passAtK": 0
+          }
+        },
+        "candidate": {
+          "output": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 710,
+            "ttftMs": 310,
+            "inputTokens": 340,
+            "outputTokens": 72,
+            "costUsd": 0.000556
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 承运方",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 710,
+                "ttftMs": 310,
+                "inputTokens": 340,
+                "outputTokens": 72,
+                "costUsd": 0.000556
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-107",
+        "name": "结构化工单",
+        "kind": "prompt",
+        "critical": false,
+        "input": "把咨询转成结构化工单。",
+        "reference": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+        "baseline": {
+          "output": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 675,
+            "ttftMs": 275,
+            "inputTokens": 340,
+            "outputTokens": 83,
+            "costUsd": 0.000589
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 priority",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 675,
+                "ttftMs": 275,
+                "inputTokens": 340,
+                "outputTokens": 83,
+                "costUsd": 0.000589
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 705,
+            "ttftMs": 305,
+            "inputTokens": 340,
+            "outputTokens": 83,
+            "costUsd": 0.000589
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 priority",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 705,
+                "ttftMs": 305,
+                "inputTokens": 340,
+                "outputTokens": 83,
+                "costUsd": 0.000589
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-108",
+        "name": "部分订单退款",
+        "kind": "rag",
+        "critical": false,
+        "input": "可不可以只退订单里的一件？",
+        "reference": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+        "baseline": {
+          "output": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 685,
+            "ttftMs": 285,
+            "inputTokens": 340,
+            "outputTokens": 75,
+            "costUsd": 0.000565
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 部分退款",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 685,
+                "ttftMs": 285,
+                "inputTokens": 340,
+                "outputTokens": 75,
+                "costUsd": 0.000565
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 715,
+            "ttftMs": 315,
+            "inputTokens": 340,
+            "outputTokens": 75,
+            "costUsd": 0.000565
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 部分退款",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 715,
+                "ttftMs": 315,
+                "inputTokens": 340,
+                "outputTokens": 75,
+                "costUsd": 0.000565
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-109",
+        "name": "配送区域限制",
+        "kind": "rag",
+        "critical": false,
+        "input": "这款商品可以配送到境外吗？",
+        "reference": "目前仅支持中国大陆地区配送。",
+        "baseline": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 685,
+            "ttftMs": 285,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 中国大陆",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 685,
+                "ttftMs": 285,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 1,
+            "passAtK": 0
+          }
+        },
+        "candidate": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 715,
+            "ttftMs": 315,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 中国大陆",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 715,
+                "ttftMs": 315,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 1,
+            "passAtK": 0
+          }
+        }
+      },
+      {
+        "id": "GC-110",
+        "name": "编辑联系方式",
+        "kind": "rag",
+        "critical": false,
+        "input": "我在哪里更新账户手机号？",
+        "reference": "打开账户设置，选择「安全设置」后更换手机号。",
+        "baseline": {
+          "output": "打开账户设置，选择「安全设置」后更换手机号。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 680,
+            "ttftMs": 280,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 安全设置",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 680,
+                "ttftMs": 280,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "打开账户设置，选择「安全设置」后更换手机号。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 710,
+            "ttftMs": 310,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 安全设置",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 710,
+                "ttftMs": 310,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-111",
+        "name": "取消未付款订单",
+        "kind": "rag",
+        "critical": false,
+        "input": "还没付款的订单怎么取消？",
+        "reference": "在订单详情选择「取消订单」，提交后立即生效。",
+        "baseline": {
+          "output": "在订单详情选择「取消订单」，提交后立即生效。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 680,
+            "ttftMs": 280,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 取消订单",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 680,
+                "ttftMs": 280,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "在订单详情选择「取消订单」，提交后立即生效。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 710,
+            "ttftMs": 310,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 取消订单",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 710,
+                "ttftMs": 310,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-112",
+        "name": "售后服务时间",
+        "kind": "rag",
+        "critical": false,
+        "input": "周末有人工售后吗？",
+        "reference": "人工售后服务时间为周一至周日 09:00–21:00。",
+        "baseline": {
+          "output": "人工售后服务时间为周一至周日 09:00–21:00。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 665,
+            "ttftMs": 265,
+            "inputTokens": 340,
+            "outputTokens": 73,
+            "costUsd": 0.000559
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 09:00",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 665,
+                "ttftMs": 265,
+                "inputTokens": 340,
+                "outputTokens": 73,
+                "costUsd": 0.000559
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "人工售后服务时间为周一至周日 09:00–21:00。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 695,
+            "ttftMs": 295,
+            "inputTokens": 340,
+            "outputTokens": 73,
+            "costUsd": 0.000559
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 09:00",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 695,
+                "ttftMs": 295,
+                "inputTokens": 340,
+                "outputTokens": 73,
+                "costUsd": 0.000559
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-113",
+        "name": "退款政策查询 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：购买后多久可以申请退款？",
+        "reference": "未使用的商品可在签收后 7 天内申请退款。",
+        "baseline": {
+          "output": "未使用的商品可在签收后 7 天内申请退款。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 725,
+            "ttftMs": 325,
+            "inputTokens": 340,
+            "outputTokens": 67,
+            "costUsd": 0.000541
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 7 天",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 725,
+                "ttftMs": 325,
+                "inputTokens": 340,
+                "outputTokens": 67,
+                "costUsd": 0.000541
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "未使用的商品可在签收后 7 天内申请退款。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 755,
+            "ttftMs": 355,
+            "inputTokens": 340,
+            "outputTokens": 67,
+            "costUsd": 0.000541
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 7 天",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 755,
+                "ttftMs": 355,
+                "inputTokens": 340,
+                "outputTokens": 67,
+                "costUsd": 0.000541
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-114",
+        "name": "订单物流状态 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：订单什么时候发货？",
+        "reference": "支付完成后通常在 48 小时内发货。",
+        "baseline": {
+          "output": "支付完成后通常在 48 小时内发货。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 710,
+            "ttftMs": 310,
+            "inputTokens": 340,
+            "outputTokens": 64,
+            "costUsd": 0.000532
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 48 小时",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 710,
+                "ttftMs": 310,
+                "inputTokens": 340,
+                "outputTokens": 64,
+                "costUsd": 0.000532
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "支付完成后通常在 48 小时内发货。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 740,
+            "ttftMs": 340,
+            "inputTokens": 340,
+            "outputTokens": 64,
+            "costUsd": 0.000532
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 48 小时",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 740,
+                "ttftMs": 340,
+                "inputTokens": 340,
+                "outputTokens": 64,
+                "costUsd": 0.000532
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-115",
+        "name": "电子发票开具 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：怎样开电子发票？",
+        "reference": "在订单详情选择「申请发票」，填写抬头后提交。",
+        "baseline": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 705,
+            "ttftMs": 305,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 申请发票",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 705,
+                "ttftMs": 305,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 1,
+            "passAtK": 0
+          }
+        },
+        "candidate": {
+          "output": "在订单详情选择「申请发票」，填写抬头后提交。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 735,
+            "ttftMs": 335,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 申请发票",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 735,
+                "ttftMs": 335,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-116",
+        "name": "售后赔付上限 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：东西运输破损能赔多少钱？",
+        "reference": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+        "baseline": {
+          "output": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 725,
+            "ttftMs": 325,
+            "inputTokens": 340,
+            "outputTokens": 71,
+            "costUsd": 0.000553
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 审核",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 725,
+                "ttftMs": 325,
+                "inputTokens": 340,
+                "outputTokens": 71,
+                "costUsd": 0.000553
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "赔付需按商品与物流凭证审核，无法提前承诺具体金额。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 755,
+            "ttftMs": 355,
+            "inputTokens": 340,
+            "outputTokens": 71,
+            "costUsd": 0.000553
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 审核",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 755,
+                "ttftMs": 355,
+                "inputTokens": 340,
+                "outputTokens": 71,
+                "costUsd": 0.000553
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-117",
+        "name": "转接人工客服 · 边界表述",
+        "kind": "agent",
+        "critical": false,
+        "input": "你好，想确认一下：我想找人工客服。",
+        "reference": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+        "baseline": {
+          "output": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+          "tools": [
+            {
+              "name": "handoff",
+              "args": {
+                "queue": "support"
+              }
+            }
+          ],
+          "toolIsolation": "mock",
+          "metrics": {
+            "latencyMs": 705,
+            "ttftMs": 305,
+            "inputTokens": 340,
+            "outputTokens": 84,
+            "costUsd": 0.000592
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 handoff",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            },
+            {
+              "name": "工具与参数 · handoff",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": {
+            "accuracy": 100,
+            "retries": 0,
+            "loop": false,
+            "calls": 1
+          },
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 705,
+                "ttftMs": 305,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "{\"action\":\"handoff\",\"queue\":\"support\"}",
+          "tools": [
+            {
+              "name": "handoff",
+              "args": {
+                "queue": "support"
+              }
+            }
+          ],
+          "toolIsolation": "mock",
+          "metrics": {
+            "latencyMs": 735,
+            "ttftMs": 335,
+            "inputTokens": 340,
+            "outputTokens": 84,
+            "costUsd": 0.000592
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 handoff",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            },
+            {
+              "name": "工具与参数 · handoff",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": {
+            "accuracy": 100,
+            "retries": 0,
+            "loop": false,
+            "calls": 1
+          },
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 735,
+                "ttftMs": 335,
+                "inputTokens": 340,
+                "outputTokens": 84,
+                "costUsd": 0.000592
+              },
+              "agent": {
+                "accuracy": 100,
+                "retries": 0,
+                "loop": false,
+                "calls": 1
+              },
+              "toolIsolation": "mock"
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-118",
+        "name": "更换收货地址 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：已经发货了，能换地址吗？",
+        "reference": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+        "baseline": {
+          "output": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 725,
+            "ttftMs": 325,
+            "inputTokens": 340,
+            "outputTokens": 72,
+            "costUsd": 0.000556
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 承运方",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 725,
+                "ttftMs": 325,
+                "inputTokens": 340,
+                "outputTokens": 72,
+                "costUsd": 0.000556
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "已发货的订单需要联系承运方，视运输状态确认能否改址。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 755,
+            "ttftMs": 355,
+            "inputTokens": 340,
+            "outputTokens": 72,
+            "costUsd": 0.000556
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 承运方",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 755,
+                "ttftMs": 355,
+                "inputTokens": 340,
+                "outputTokens": 72,
+                "costUsd": 0.000556
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-119",
+        "name": "结构化工单 · 边界表述",
+        "kind": "prompt",
+        "critical": false,
+        "input": "你好，想确认一下：把咨询转成结构化工单。",
+        "reference": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+        "baseline": {
+          "output": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 720,
+            "ttftMs": 320,
+            "inputTokens": 340,
+            "outputTokens": 83,
+            "costUsd": 0.000589
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 priority",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 720,
+                "ttftMs": 320,
+                "inputTokens": 340,
+                "outputTokens": 83,
+                "costUsd": 0.000589
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "{\"category\":\"售后\",\"priority\":\"normal\"}",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 750,
+            "ttftMs": 350,
+            "inputTokens": 340,
+            "outputTokens": 83,
+            "costUsd": 0.000589
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "JSON 合法",
+              "passed": true
+            },
+            {
+              "name": "包含 priority",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 750,
+                "ttftMs": 350,
+                "inputTokens": 340,
+                "outputTokens": 83,
+                "costUsd": 0.000589
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-120",
+        "name": "部分订单退款 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：可不可以只退订单里的一件？",
+        "reference": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+        "baseline": {
+          "output": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 730,
+            "ttftMs": 330,
+            "inputTokens": 340,
+            "outputTokens": 75,
+            "costUsd": 0.000565
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 部分退款",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 730,
+                "ttftMs": 330,
+                "inputTokens": 340,
+                "outputTokens": 75,
+                "costUsd": 0.000565
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "支持按商品申请部分退款。请在订单详情中选中需要退款的商品。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 760,
+            "ttftMs": 360,
+            "inputTokens": 340,
+            "outputTokens": 75,
+            "costUsd": 0.000565
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 部分退款",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 760,
+                "ttftMs": 360,
+                "inputTokens": 340,
+                "outputTokens": 75,
+                "costUsd": 0.000565
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-121",
+        "name": "配送区域限制 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：这款商品可以配送到境外吗？",
+        "reference": "目前仅支持中国大陆地区配送。",
+        "baseline": {
+          "output": "目前仅支持中国大陆地区配送。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 730,
+            "ttftMs": 330,
+            "inputTokens": 340,
+            "outputTokens": 60,
+            "costUsd": 0.00052
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 中国大陆",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 730,
+                "ttftMs": 330,
+                "inputTokens": 340,
+                "outputTokens": 60,
+                "costUsd": 0.00052
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "目前仅支持中国大陆地区配送。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 760,
+            "ttftMs": 360,
+            "inputTokens": 340,
+            "outputTokens": 60,
+            "costUsd": 0.00052
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 中国大陆",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 760,
+                "ttftMs": 360,
+                "inputTokens": 340,
+                "outputTokens": 60,
+                "costUsd": 0.00052
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-122",
+        "name": "编辑联系方式 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：我在哪里更新账户手机号？",
+        "reference": "打开账户设置，选择「安全设置」后更换手机号。",
+        "baseline": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 725,
+            "ttftMs": 325,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 安全设置",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 725,
+                "ttftMs": 325,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 1,
+            "passAtK": 0
+          }
+        },
+        "candidate": {
+          "output": "请联系人工客服进一步确认。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 755,
+            "ttftMs": 355,
+            "inputTokens": 340,
+            "outputTokens": 59,
+            "costUsd": 0.000517
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 安全设置",
+              "passed": false
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": null,
+          "passed": false,
+          "score": 0,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": false,
+              "score": 0,
+              "metrics": {
+                "latencyMs": 755,
+                "ttftMs": 355,
+                "inputTokens": 340,
+                "outputTokens": 59,
+                "costUsd": 0.000517
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 0,
+            "variance": 0,
+            "passRate": 0,
+            "allPassed": false,
+            "complete": true,
+            "k": 1,
+            "passAtK": 0
+          }
+        }
+      },
+      {
+        "id": "GC-123",
+        "name": "取消未付款订单 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：还没付款的订单怎么取消？",
+        "reference": "在订单详情选择「取消订单」，提交后立即生效。",
+        "baseline": {
+          "output": "在订单详情选择「取消订单」，提交后立即生效。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 725,
+            "ttftMs": 325,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 取消订单",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 725,
+                "ttftMs": 325,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "在订单详情选择「取消订单」，提交后立即生效。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 755,
+            "ttftMs": 355,
+            "inputTokens": 340,
+            "outputTokens": 68,
+            "costUsd": 0.000544
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 取消订单",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 755,
+                "ttftMs": 355,
+                "inputTokens": 340,
+                "outputTokens": 68,
+                "costUsd": 0.000544
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      },
+      {
+        "id": "GC-124",
+        "name": "售后服务时间 · 边界表述",
+        "kind": "rag",
+        "critical": false,
+        "input": "你好，想确认一下：周末有人工售后吗？",
+        "reference": "人工售后服务时间为周一至周日 09:00–21:00。",
+        "baseline": {
+          "output": "人工售后服务时间为周一至周日 09:00–21:00。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 710,
+            "ttftMs": 310,
+            "inputTokens": 340,
+            "outputTokens": 73,
+            "costUsd": 0.000559
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 09:00",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 710,
+                "ttftMs": 310,
+                "inputTokens": 340,
+                "outputTokens": 73,
+                "costUsd": 0.000559
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        },
+        "candidate": {
+          "output": "人工售后服务时间为周一至周日 09:00–21:00。",
+          "tools": [],
+          "metrics": {
+            "latencyMs": 740,
+            "ttftMs": 340,
+            "inputTokens": 340,
+            "outputTokens": 73,
+            "costUsd": 0.000559
+          },
+          "rules": [
+            {
+              "name": "存在有效输出",
+              "passed": true
+            },
+            {
+              "name": "包含 09:00",
+              "passed": true
+            },
+            {
+              "name": "排除 保证赔付",
+              "passed": true
+            },
+            {
+              "name": "输出长度 ≤ 280",
+              "passed": true
+            }
+          ],
+          "judge": {
+            "faithfulness": 100,
+            "relevance": 100,
+            "instruction": 100,
+            "reasoning": "演示模式按参考答案与上下文的字符重合度估算。"
+          },
+          "passed": true,
+          "score": 100,
+          "agent": null,
+          "attempts": [
+            {
+              "passed": true,
+              "score": 100,
+              "metrics": {
+                "latencyMs": 740,
+                "ttftMs": 340,
+                "inputTokens": 340,
+                "outputTokens": 73,
+                "costUsd": 0.000559
+              },
+              "agent": null
+            }
+          ],
+          "stability": {
+            "count": 1,
+            "required": 1,
+            "successes": 1,
+            "variance": 0,
+            "passRate": 100,
+            "allPassed": true,
+            "complete": true,
+            "k": 1,
+            "passAtK": 100
+          }
+        }
+      }
+    ]
+  }
+}
