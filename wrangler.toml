@@ -1,0 +1,20 @@
+# Cloudflare Workers + D1 deployment for the built workbench.
+# 1. npm run build
+# 2. npx wrangler d1 create flywheel
+# 3. Put the returned database_id below
+# 4. npx wrangler d1 migrations apply flywheel --remote
+# 5. npx wrangler secret put INGEST_TOKEN
+#    Optional: LLM_BASE_URL, LLM_API_KEY, JUDGE_MODEL, EMBEDDING_MODEL
+# 6. npx wrangler deploy
+# Then set the GitHub repository Website to the Workers URL.
+
+name = "llm-eval-flywheel"
+main = "dist/server/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flywheel"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "drizzle"

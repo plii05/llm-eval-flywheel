@@ -23,3 +23,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node --check dist/server/index.js
+      - name: Demo regression gates
+        run: npm run regression -- v2.4.0 v2.3.1
+      - name: Demo experiment report
+        run: npm run experiment -- demo

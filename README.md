@@ -84,9 +84,30 @@ For agent evaluation, score imported tool trajectories and isolate execution in 
 npm run regression -- v2.4.0 v2.3.1
 ```
 
-Set `FLYWHEEL_URL` to point CI at an instance, `FLYWHEEL_JUDGE=llm` to use the model judge, and `FLYWHEEL_OBSERVATIONS` to provide a complete external replay JSON file. The script returns exit code 0 for a passing release gate, 1 for a blocked release, and 2 for a request or configuration error.
+Without `FLYWHEEL_URL`, the script runs the seeded demo regression in-process against a temporary SQLite file. Set `FLYWHEEL_URL` to point at a live instance, `FLYWHEEL_JUDGE=llm` to use the model judge, and `FLYWHEEL_OBSERVATIONS` to provide a complete external replay JSON file. The script returns exit code 0 for a passing release gate, 1 for a blocked release, and 2 for a request or configuration error.
 
-GitHub Actions runs the test suite and Worker build on Node.js 22 and 24 for pushes and pull requests.
+GitHub Actions runs the test suite, Worker build, demo regression (`v2.4.0` vs `v2.3.1`), and demo experiment on Node.js 22 and 24 for pushes and pull requests.
+
+## Deploy on Cloudflare Workers
+
+This workbench needs a server and database, so it is not a static GitHub Pages app. Local demo:
+
+```bash
+npm run dev -- --host 127.0.0.1
+```
+
+For a public demo URL, build the Worker and deploy with D1 using [wrangler.toml](wrangler.toml):
+
+```bash
+npm run build
+npx wrangler d1 create flywheel
+# paste database_id into wrangler.toml, then:
+npx wrangler d1 migrations apply flywheel --remote
+npx wrangler secret put INGEST_TOKEN
+npx wrangler deploy
+```
+
+Optional secrets: `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL`, `EMBEDDING_MODEL`. After deploy, set the GitHub repository **Website** to the Workers URL. Suggested topics already include `llm-evaluation`, `data-flywheel`, and `rag`; you can also add `canary` and `prompt-engineering`.
 
 ## Source layout
 
@@ -96,3 +117,9 @@ GitHub Actions runs the test suite and Worker build on Node.js 22 and 24 for pus
 | `src/` | Ingestion, evaluation, dataset governance, and release logic |
 | `scripts/` | Local server, Worker build, regression CLI, tool mock, and tests |
 | `drizzle/` | SQLite and D1 schema migration |
+| `examples/` | Sample regression report, blind-review ballot, and live refund suite |
+| `wrangler.toml` | Cloudflare Workers + D1 deploy template |
+
+## License
+
+Released under the [MIT License](LICENSE).
