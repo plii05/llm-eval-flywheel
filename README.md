@@ -84,7 +84,7 @@ For agent evaluation, score imported tool trajectories and isolate execution in 
 npm run regression -- v2.4.0 v2.3.1
 ```
 
-Set `FLYWHEEL_URL` to point CI at an instance, `FLYWHEEL_JUDGE=llm` to use the model judge, and `FLYWHEEL_OBSERVATIONS` to provide a complete external replay JSON file. The script returns exit code 0 for a passing release gate, 1 for a blocked release, and 2 for a request or configuration error.
+Without `FLYWHEEL_URL`, the script runs the seeded demo regression in-process against a temporary SQLite file. Set `FLYWHEEL_URL` to point at a live instance, `FLYWHEEL_JUDGE=llm` to use the model judge, and `FLYWHEEL_OBSERVATIONS` to provide a complete external replay JSON file. The script returns exit code 0 for a passing release gate, 1 for a blocked release, and 2 for a request or configuration error.
 
 GitHub Actions runs the test suite, Worker build, demo regression (`v2.4.0` vs `v2.3.1`), and demo experiment on Node.js 22 and 24 for pushes and pull requests.
 

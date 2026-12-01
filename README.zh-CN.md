@@ -142,7 +142,7 @@ npx wrangler deploy
 
 可选密钥：`LLM_BASE_URL`、`LLM_API_KEY`、`JUDGE_MODEL`、`EMBEDDING_MODEL`。部署后把仓库 About 的 Website 设为 Workers 地址。Topics 可保留 `llm-evaluation`、`data-flywheel`、`rag`，并补充 `canary`、`prompt-engineering`。
 
-GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
+未设置 `FLYWHEEL_URL` 时，`npm run regression` 会在进程内对临时 SQLite 跑演示回归，不必先启动工作台。设置 `FLYWHEEL_URL` 则可对已部署实例评测。GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
 
 ## 许可
 
