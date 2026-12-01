@@ -23,6 +23,20 @@ npm run build
 
 Local state is stored in SQLite at `.data/flywheel.sqlite`. Set `FLYWHEEL_DB` to use a different database file. The build produces a Cloudflare Worker at `dist/server/index.js` and copies SQL migrations to `dist/drizzle/`. For a Workers deployment, configure a D1 binding named `DB` and apply the migrations in `drizzle/`.
 
+## Visual tour
+
+Use the seeded demo workspace. You do not need Cloudflare or a model key for this path.
+
+1. **Overview** — Open the workbench. Confirm traces, golden cases, the latest pass rate, and the Data Flywheel card with the workflow guide.
+2. **Evaluations** — Open **Evaluations**, then the latest run `v2.4.0` vs `v2.3.1`. Check that the release gates passed and GC-101 moved from fail to pass.
+3. **Regression & Canary** — Open **Regression & Canary** to see the promoted baseline, observed signals, and where a canary would start after a passing run.
+
+![Flywheel overview with KPIs, quality trend, and recent evaluations](docs/screenshots/overview.png)
+
+![Evaluation detail showing release gates and GC-101 recovery](docs/screenshots/regression.png)
+
+![Regression and canary page with baseline traffic and release history](docs/screenshots/releases.png)
+
 ## Reproduce the refund regression
 
 1. Start the workbench using the command above. Open **Regression**, then compare candidate `v2.4.0` with baseline `v2.3.1`. The same run is available through `npm run regression -- v2.4.0 v2.3.1`.
