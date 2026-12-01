@@ -18,6 +18,20 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 浏览器访问 `http://localhost:3000`。本地 SQLite 数据默认保存到 `.data/flywheel.sqlite`。使用 `FLYWHEEL_DB` 可以指定独立数据库文件。构建生成 `dist/server/index.js` 和 `dist/drizzle/`。部署到 Cloudflare Workers 时，在目标环境配置 `DB` 的 D1 绑定并应用 `drizzle/` 内的迁移。
 
+## 界面导览
+
+使用内置演示工作区即可，无需 Cloudflare 或模型密钥。
+
+1. **概览**：打开工作台，确认链路数、基准用例、最新通过率，以及带流程指南的数据飞轮卡片。
+2. **分层评测**：进入 **Evaluations / 分层评测**，打开最新一轮 `v2.4.0` vs `v2.3.1`，核对发布门禁已通过，且 GC-101 从失败变为通过。
+3. **回归与灰度**：进入 **Regression & Canary / 回归与灰度**，查看已全量的基线、观测信号，以及通过门禁后可创建灰度的入口。
+
+![飞轮概览：指标、质量趋势与最近评测](docs/screenshots/overview.png)
+
+![评测详情：发布门禁与 GC-101 修复](docs/screenshots/regression.png)
+
+![回归与灰度：基线流量与发布历史](docs/screenshots/releases.png)
+
 ## 复现退款场景回归
 
 1. 启动工作台，在回归评测中选择候选版本 `v2.4.0` 和基线版本 `v2.3.1`。也可以运行 `npm run regression -- v2.4.0 v2.3.1`。
