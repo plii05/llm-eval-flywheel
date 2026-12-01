@@ -1,5 +1,5 @@
 {
-  "name": "data-flywheel-studio",
+  "name": "llm-eval-flywheel",
   "version": "0.1.0",
   "private": true,
   "type": "module",

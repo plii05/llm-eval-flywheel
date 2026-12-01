@@ -5,3 +5,4 @@ dist/
 !.env.example
 node_modules/
 *.sqlite*
+results/

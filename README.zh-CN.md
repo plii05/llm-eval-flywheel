@@ -120,3 +120,30 @@ const replay = { output: '可在签收后 7 天内申请退款。', tools: tools
 外部执行器也可以使用只读沙箱并在回放观察结果上提交 `toolIsolation: 'read-only'`。重评历史轨迹使用 `recorded`。`toolIsolation` 由执行器声明，外部环境的权限和隔离由该执行器控制。
 
 LLM 裁判批次记录基准快照、发给模型端点的裁判模型标识和不可变的裁判 Prompt 版本。横向比较时使用相同三项配置，并优先使用固定版本的模型标识。人工校准的分组也采用裁判模型和 Prompt 版本组合。历史批次缺少模型标识时会保留缺失状态。
+
+## 部署到 Cloudflare Workers
+
+飞轮需要服务端与数据库，**不能**用纯静态 GitHub Pages 托管完整工作台。本地演示：
+
+```bash
+npm run dev -- --host 127.0.0.1
+```
+
+公开演示地址可用 [wrangler.toml](wrangler.toml) 部署到 Workers + D1：
+
+```bash
+npm run build
+npx wrangler d1 create flywheel
+# 将 database_id 写入 wrangler.toml 后：
+npx wrangler d1 migrations apply flywheel --remote
+npx wrangler secret put INGEST_TOKEN
+npx wrangler deploy
+```
+
+可选密钥：`LLM_BASE_URL`、`LLM_API_KEY`、`JUDGE_MODEL`、`EMBEDDING_MODEL`。部署后把仓库 About 的 Website 设为 Workers 地址。Topics 可保留 `llm-evaluation`、`data-flywheel`、`rag`，并补充 `canary`、`prompt-engineering`。
+
+GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
+
+## 许可
+
+本项目以 [MIT License](LICENSE) 发布。
