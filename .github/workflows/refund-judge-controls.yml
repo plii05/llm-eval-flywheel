@@ -1,13 +1,11 @@
 name: Refund judge controls
 on:
-  pull_request:
-    types: [synchronize]
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.event.before == 'a177c6f213206704e18374d97ae387d689145a2a' && github.head_ref == 'eval/refunds-dec09' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

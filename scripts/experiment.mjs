@@ -36,6 +36,21 @@ async function main() {
   const snapshot = state.golden.map(({ createdAt, ...sample }) => sample);
   const evidence = { dataset, datasetSha256: createHash('sha256').update(JSON.stringify(snapshot)).digest('hex'),
     snapshot, versions: [baseline, candidate], gatesConfigured: gateSnapshot(state), run };
+  if (mode === 'live') {
+    const attempts = run.rows.flatMap(row => [...row.baseline.attempts, ...row.candidate.attempts]);
+    const usage = entries => {
+      const sum = field => entries.every(entry => Number.isFinite(entry?.[field]))
+        ? entries.reduce((total, entry) => total + entry[field], 0) : null;
+      return { calls: entries.length, inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens') };
+    };
+    const replay = usage(attempts.map(attempt => attempt.metrics));
+    const judge = usage(attempts.map(attempt => attempt.judgeUsage));
+    const sameModel = run.judgeModel === candidate.model;
+    const metered = [replay, judge].every(group => group.inputTokens !== null && group.outputTokens !== null);
+    evidence.usage = { replay, judge, estimatedUsd: sameModel && metered
+      ? ((replay.inputTokens + judge.inputTokens) * state.config.inputPrice +
+         (replay.outputTokens + judge.outputTokens) * state.config.outputPrice) / 1e6 : null };
+  }
   await mkdir(root, { recursive: true });
   const folder = await mkdtemp(join(root, mode + '-'));
   await writeFile(join(folder, 'report.json'), JSON.stringify(evidence, null, 2) + '\n');

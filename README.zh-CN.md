@@ -44,13 +44,25 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 运行 `npm run experiment -- demo` 可在独立结果目录生成一份完整报告。随包附有[演示报告](examples/demo-report.json)和[配套盲评表](examples/refund-blind-review.csv)。用例 GC-101 从漏答退款期限变为三次回放均通过。GC-109 和 GC-122 在候选版本中仍然失败。总体门禁允许少量非关键失败。
 
-真实回放使用[六个退款用例与两个 Prompt](examples/refunds/suite.json)，双方共享模型与政策材料，三条关键用例各回放三次。复制 `.env.example` 为 `.env`，填写 `LLM_BASE_URL`、`LLM_API_KEY`、`REPLAY_MODEL`、`JUDGE_MODEL`，并按模型实际价格填写每百万 Token 单价。运行以下命令。每次会产生 24 次回答调用，另加通过规则检查后的裁判调用。
+[真实退款评测](examples/refunds/suite.json)使用同一份政策、两个提示词和 20 道题。6 道关键题每版各跑 3 次，合计生成 64 个回答，裁判评分 64 次。报告记录数据集快照、提示词、逐次评分、回答与裁判各自的 Token 用量，以及发布判定。
+
+在 GitHub 仓库配置密钥 `OPENAI_API_KEY`，进入 **Actions**，选择下列工作流，在 `main` 上点击 **Run workflow**。每次手动启动会单独产生 API 费用。
+
+| 工作流 | 单次运行最多调用 |
+| --- | ---: |
+| Refund live evaluation（退款回归） | 128 次 |
+| Refund judge controls（裁判盲测） | 20 次 |
+| Refund latency comparison（延迟对照） | 6 组共 24 次 |
+
+按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算，三种任务单轮保守预算分别为 1.05、0.17、0.20 美元。启动前请核对模型单价。三种工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
+
+如需本地执行相同限额的退款回归，复制 `.env.example` 为 `.env`，填写 OpenAI 地址、密钥、两个模型和 Token 单价，再运行：
 
 ```bash
-node --env-file=.env scripts/experiment.mjs live
+node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live
 ```
 
-报告保存数据集内容及指纹、两个 Prompt、模型名、逐例评分、估算成本和门禁结论。实验在独立进程内运行，不会启动灰度。缺少首字延迟或计费数据时，请查看具体未通过的门禁。
+自定义 OpenAI 兼容端点仍可使用原有的 `scripts/experiment.mjs live` 入口，该入口单独执行时不加载以上 OpenAI 限制。
 
 评审者只需拿到 CSV，逐行阅读问题、参考答案和两个回答，在 vote 列填 A、B 或 tie，reason 列写依据。演示表可直接填写；汇总用以下第二条命令。对新实验，将命令中的报告和表格路径换为该批次的文件。
 

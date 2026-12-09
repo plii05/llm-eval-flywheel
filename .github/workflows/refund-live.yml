@@ -1,13 +1,11 @@
 name: Refund live evaluation
 on:
-  pull_request:
-    types: [synchronize]
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.event.before == '6f05380e0edca5641bcd5e4755764be363d812e6' && github.head_ref == 'eval/refunds-dec09' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

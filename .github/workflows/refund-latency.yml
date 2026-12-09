@@ -1,13 +1,11 @@
 name: Refund latency comparison
 on:
-  pull_request:
-    types: [synchronize]
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   measure:
-    if: github.event.before == 'bb9f42260c4380bc07565a9cc0bb6be56461c533' && github.head_ref == 'eval/refunds-dec09' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

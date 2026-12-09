@@ -215,6 +215,9 @@ async function evaluateSide(example, version, side, options) {
     first ??= { ...result, metrics, agent };
     attempts.push({ passed: result.passed, score: result.score, metrics, agent,
       ...(result.judge?.policy ? { policy: result.judge.policy } : {}),
+      ...(result.judge?.usage ? { judgeUsage: result.judge.usage } : {}),
+      ...(index > 0 && result.judge?.policy && !result.passed
+        ? { output: result.output, reasoning: result.judge.reasoning } : {}),
       ...(agent ? { toolIsolation: result.toolIsolation } : {}) });
   }
   const successes = attempts.filter(a => a.passed).length;

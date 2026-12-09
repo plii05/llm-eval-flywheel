@@ -1,7 +1,9 @@
 // Preload only for the bounded refunds-2 live experiment.
 const send = globalThis.fetch;
-const limits = { 'judge-controls': 20, 'latency-block': 4 };
-const maxRequests = Object.hasOwn(limits, process.env.REFUND_EVAL_MODE) ? limits[process.env.REFUND_EVAL_MODE] : 128;
+const limits = { live: 128, 'judge-controls': 20, 'latency-block': 4 };
+const mode = process.env.REFUND_EVAL_MODE ?? 'live';
+if (!Object.hasOwn(limits, mode)) throw Error('Unknown refund evaluation mode');
+const maxRequests = limits[mode];
 let requests = 0;
 globalThis.fetch = async (url, options) => {
   const body = JSON.parse(options.body);
