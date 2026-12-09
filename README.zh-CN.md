@@ -2,7 +2,7 @@
 
 **[在线体验工作台](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)**
 
-[项目总结与作品集介绍](docs/project-summary.zh-CN.md) · [English README](README.md)
+[项目总结](docs/project-summary.zh-CN.md) · [English README](README.md)
 
 飞轮是面向 Prompt、RAG 和 Agent 的大模型评测工作台。界面默认使用英文，在右上角可切换简体中文。默认数据来自模拟的电商售后场景，包含 42 条可查链路、24 条基准用例以及 3 次回归。概览的 7 日趋势使用标明来源的演示汇总。
 
