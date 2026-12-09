@@ -177,6 +177,20 @@ npx wrangler deploy
 
 未设置 `FLYWHEEL_URL` 时，`npm run regression` 会在进程内对临时 SQLite 跑演示回归，不必先启动工作台。设置 `FLYWHEEL_URL` 则可对已部署实例评测。GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
 
+## 仓库结构
+
+| 目录 | 用途 |
+| --- | --- |
+| [public/](public/) | 工作台界面与双语操作指南 |
+| [src/](src/) | 后端接口、模型回放与评分、隐私处理和发布判定 |
+| [scripts/](scripts/) | 本地服务、构建、回归评测和盲审工具 |
+| [tests/](tests/) | 工作台回归测试与退款裁判离线对照 |
+| [examples/](examples/) | 演示报告和人工盲评表 |
+| [退款实验索引](examples/refunds/README.md) | 六项实验的输入、工作流与报告路径 |
+| [.github/workflows/](.github/workflows/) | 离线 CI 与手动启动的真实模型评测 |
+| [docs/screenshots/](docs/screenshots/) | 工作台截图 |
+| [drizzle/](drizzle/) · [wrangler.toml](wrangler.toml) | 数据库迁移与 Worker 部署配置 |
+
 ## 许可
 
 本项目以 [MIT License](LICENSE) 发布。

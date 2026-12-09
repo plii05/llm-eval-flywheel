@@ -1,0 +1,16 @@
+# 退款实验索引 · Refund experiments
+
+六项实验共用虚构商城的退款政策。点击工作流可查看执行脚本、调用上限模式和报告保存位置。下表中的路径相对于项目根目录。
+
+| 实验 / Workflow | 输入数据 / Inputs | 报告 / Output |
+| --- | --- | --- |
+| [单轮退款回归](../../.github/workflows/refund-live.yml) | [20 个场景、政策和提示词](suite.json) | `results/live-*/report.json` |
+| [多轮退款回归](../../.github/workflows/refund-multiturn-comparison.yml) | [5 组对话和末轮问题](multiturn.json) | `results/live-*/report.json` |
+| [违规承诺盲测](../../.github/workflows/refund-judge-controls.yml) | [10 组配对回答](judge-controls.json) 与单轮政策 | `results/judge-controls.json` |
+| [多轮回答依据复判](../../.github/workflows/refund-grounding-blind.yml) | [已保存的回答及离线标注](multiturn-grounding.json) 与多轮题集 | `results/grounding-blind.json` |
+| [政策依据对照](../../.github/workflows/refund-policy-controls.yml) | [3 组问题、6 条回答和预期判定](grounding-controls.json) | `results/policy-controls.json` |
+| [首字延迟对照](../../.github/workflows/refund-latency.yml) | 单轮题集中的 RF-02、03、12、16 | `results/latency/round-*-c*.json` |
+
+**离线验证**：在项目根目录运行 `npm test`。政策依据测试使用[已记录的裁判响应](grounding-judge-replay.json)，检查必答点、原句标记与通过判定。真实模型评测需在 GitHub Actions 手动启动，报告可从对应运行的 Artifacts 下载。
+
+[公开只读报告](https://flywheel-refund-report.bushyolive1024.chatgpt.site/) · [周末打款案例](https://flywheel-refund-report.bushyolive1024.chatgpt.site/#weekend)
