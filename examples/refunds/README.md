@@ -1,6 +1,6 @@
 # 退款实验索引 · Refund experiments
 
-六项实验共用虚构商城的退款政策。点击工作流可查看执行脚本、调用上限模式和报告保存位置。下表中的路径相对于项目根目录。
+六项实验共用虚构商城的退款政策。点击工作流可查看执行脚本、调用上限模式和报告保存位置。表中报告路径相对于运行脚本时的项目根目录；在 GitHub Actions 中，报告可从对应运行的 Artifacts 下载。
 
 | 实验 / Workflow | 输入数据 / Inputs | 报告 / Output |
 | --- | --- | --- |
@@ -11,6 +11,6 @@
 | [政策依据对照](../../.github/workflows/refund-policy-controls.yml) | [3 组问题、6 条回答和预期判定](grounding-controls.json) | `results/policy-controls.json` |
 | [首字延迟对照](../../.github/workflows/refund-latency.yml) | 单轮题集中的 RF-02、03、12、16 | `results/latency/round-*-c*.json` |
 
-**离线验证**：在项目根目录运行 `npm test`。政策依据测试使用[已记录的裁判响应](grounding-judge-replay.json)，检查必答点、原句标记与通过判定。真实模型评测需在 GitHub Actions 手动启动，报告可从对应运行的 Artifacts 下载。
+**离线验证**：在项目根目录运行 `npm test`。政策依据测试使用[已记录的裁判响应](grounding-judge-replay.json)，检查必答点、原句标记与通过判定。真实模型评测可在 GitHub Actions 手动启动。本地运行单轮回归的配置和命令见[中文 README](../../README.zh-CN.md#可复现实验与人工校准)。
 
 [公开只读报告](../../docs/refund-evaluation.md) · [周末打款案例](../../docs/refund-evaluation.md#周末打款案例)

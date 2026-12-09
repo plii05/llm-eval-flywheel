@@ -6,7 +6,7 @@
 
 飞轮是面向 Prompt、RAG 和 Agent 的大模型评测工作台。界面默认使用英文，在右上角可切换简体中文。默认数据来自模拟的电商售后场景，包含 42 条可查链路、24 条基准用例以及 3 次回归。概览的 7 日趋势使用标明来源的演示汇总。
 
-## 评测案例 · 退款客服
+## 真实模型评测 · 退款客服（refunds-2）
 
 基线版和候选版均通过了 20 道退款客服题。候选版满足 9 项发布条件中的 8 项：首字延迟 P95 为 1.374 秒，超过 1 秒上限，因此暂缓发布。
 
@@ -40,7 +40,7 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 ![回归与灰度：基线流量与发布历史](docs/screenshots/releases.png)
 
-## 复现退款场景回归
+## 复现离线演示回归（DS-0001）
 
 1. 启动工作台，在回归评测中选择候选版本 `v2.4.0` 和基线版本 `v2.3.1`。也可以运行 `npm run regression -- v2.4.0 v2.3.1`。
 2. 展开用例 `GC-101`。基线引导用户联系人工客服，遗漏了 7 天退款期限。候选回答给出退款条件，三次回放全部通过。
@@ -56,18 +56,18 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 在 GitHub 仓库配置密钥 `OPENAI_API_KEY`，进入 **Actions**，选择下列工作流，在 `main` 上点击 **Run workflow**。每次手动启动会单独产生 API 费用。
 
-| 工作流 | 单次运行最多调用 |
-| --- | ---: |
-| Refund live evaluation（退款回归） | 128 次 |
-| Refund judge controls（裁判盲测） | 20 次 |
-| Refund latency comparison（延迟对照） | 6 组共 24 次 |
-| Multi-turn refund comparison | 20 |
-| Refund grounding blind regrade | 10 |
-| Six policy grounding controls | 6 |
+| 工作流 | 单次运行最多调用 | 估算预算（美元/次） |
+| --- | ---: | ---: |
+| Refund live evaluation（退款回归） | 128 次 | 1.05 |
+| Refund judge controls（裁判盲测） | 20 次 | 0.17 |
+| Refund latency comparison（延迟对照） | 6 组共 24 次 | 0.20 |
+| Multi-turn refund comparison | 20 | 0.17 |
+| Refund grounding blind regrade | 10 | 0.09 |
+| Six policy grounding controls | 6 | 0.05 |
 
-按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算，按表中顺序，六项任务的单轮保守预算分别为 1.05、0.17、0.20、0.17、0.09、0.05 美元。启动前请核对模型单价。六项工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
+表中预算按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算。脚本限制请求次数、输入消息字节数和单次输出 Token 数，实际费用取决于用量和计费单价。启动前请核对模型单价。六项工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
 
-如需本地执行相同限额的退款回归，复制 `.env.example` 为 `.env`，填写 OpenAI 地址、密钥、两个模型和 Token 单价，再运行：
+如需本地执行相同限额的退款回归，复制 `.env.example` 为 `.env`，设置 `LLM_BASE_URL=https://api.openai.com/v1`，将密钥填入 `LLM_API_KEY`，把 `REPLAY_MODEL` 和 `JUDGE_MODEL` 均设为 `gpt-6.1-terra`，并填写 Token 单价，再运行：
 
 ```bash
 node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live
@@ -87,7 +87,7 @@ python3 scripts/blind-review.py score examples/demo-report.json my-ballot.csv
 ## 体验闭环
 
 1. 在链路页面打开任意记录，查看输入、Prompt、检索片段、工具参数、延迟、Token 和反馈。选择「模拟采集」验证新增链路。
-2. 从概览运行初始候选 `v2.4.0`。规则校验覆盖关键词、格式、长度和工具断言。通过规则的样本进入裁判层。发布卡点检查候选通过率、相对基线、关键失败修复率和关键用例回归。
+2. 从概览运行初始候选 `v2.4.0`。规则校验覆盖关键词、格式、长度和工具断言。普通用例未通过规则检查时直接判失败；带政策条款的用例仍进入评分环节，以保留政策判定依据。发布卡点检查候选通过率、相对基线、关键失败修复率和关键用例回归。
 3. 从评测失败详情归档 Bad Case，或在链路上提交点踩、纠错、重试和异常中断。确认根因和修正答案后，选择回流目标。回归样本写入新版基准集，其他目标可导出 JSONL。
 4. 在分层评测的「人工校准」中抽取 A/B 样本。提交偏好后展示裁判选择，并计算观察一致率与 Cohen’s κ。
 5. 在回归与灰度页面基于通过卡点的批次创建灰度。可验证稳定分桶、调整比例、全量发布或回滚。修改基准集或阈值后需要重新跑回归。
@@ -126,14 +126,14 @@ CI 可在 Prompt、模型或知识库变更的流水线里执行以下命令。�
 FLYWHEEL_JUDGE=llm npm run regression -- my-candidate my-baseline
 ```
 
-退出码 0 表示通过，1 表示卡点未通过，2 表示调用或配置失败。演示评分使用字符重合度估算，界面和运行数据均标注模式。训练、业务知识库更新、流量切分后的模型调用由接入方执行。回流时自动遮盖常见手机号、邮箱、身份证号和密钥格式，保留原始链路供归因。真实数据接入前，应按业务的数据治理要求配置访问和源头脱敏。内置数据库使用基于版本的并发更新，建议把该 MVP 用于小规模试点。
+退出码 0 表示通过，1 表示卡点未通过，2 表示调用或配置失败。演示评分使用字符重合度估算，界面和运行数据均标注模式。训练、业务知识库更新、流量切分后的模型调用由接入方执行。回流时自动遮盖常见手机号、邮箱、身份证号和密钥格式，保留与已脱敏链路的关联供归因。真实数据接入前，应按业务的数据治理要求配置访问和源头脱敏。内置数据库使用基于版本的并发更新，建议把该 MVP 用于小规模试点。
 
 ## 线上抽检、评测门槛与治理
 
 - 采集入口在保存前对文本和结构化字段遮盖常见手机号、邮箱、身份证号、带标记的订单号和上下文可识别的姓名。使用不含个人信息的技术 ID。线上抽检默认将 5% 的无反馈链路加入持久队列，采集请求返回后执行。反馈在抽检提交前到达时跳过该任务。本地部署每 30 秒检查队列。若设置等待窗口，Hosted 部署由后续采集或反馈触发到期任务处理，也可由业务调度调用 `POST /api/online/tick`。具备 Worker Cron 的部署可直接使用 `scheduled` 入口。
 - 设置 `EMBEDDING_MODEL` 后，聚类使用同一兼容端点的 `/embeddings`；配置裁判模型后可提供簇标题、建议根因和证据。未配置时使用本地文本相似度与规则。聚类基于最近至多 400 条有链路的案例。
 - 链路可通过相同 `sessionId` 和递增 `turnIndex` 组成 Session，也可提交 `turns: [{role,content}]`。会话用例重放历史消息并评测末轮回答。Agent 回放接收外部执行器记录的工具轨迹，工具约束可检查顺序、相同参数的重复调用和三次重复子序列。
-- 回归对关键用例默认要求基线和候选独立执行三次。外部回放的每个侧别可提交数组，数组中的每次回放均可带 `metrics: {latencyMs,ttftMs,inputTokens,outputTokens,costUsd}`。客户端未提供 `costUsd` 时按配置的输入与输出 Token 单价估算。从兼容模型流式响应测量首字延迟。配置启用的指标缺失时会拦截发布。稳定性报告记录已完成的通过次数、通过比例、得分方差和是否完成全部计划回放。默认要求候选连续三次全部通过。未完成用例按基线和候选分别计数。批次通过率是完整通过的用例数除以计划用例总数。有未完成用例时，发布卡点会拦截该批结果。配置方差策略时也须达到均分门槛。旧版 API 的 `passAtK` 字段保留给已有客户端，含义为至少成功一次的估计概率。
+- 回归对关键用例默认要求基线和候选独立执行三次。外部回放的每个侧别可提交数组，数组中的每次回放均可带 `metrics: {latencyMs,ttftMs,inputTokens,outputTokens,costUsd}`。客户端未提供 `costUsd` 时按配置的输入与输出 Token 单价估算。从兼容模型流式响应测量首字延迟。配置启用的指标缺失时会拦截发布。稳定性报告记录已完成的通过次数、通过比例、得分方差和是否完成全部计划回放。默认要求候选在该关键用例的三次回放中全部通过。未完成用例按基线和候选分别计数。批次通过率是完整通过的用例数除以计划用例总数。有未完成用例时，发布卡点会拦截该批结果。启用关键用例的方差策略后，完整回放即使未全部通过，也可在平均分 ≥ 80 且得分方差不超过配置上限时满足稳定性要求。旧版 API 的 `passAtK` 字段保留给已有客户端，含义为至少成功一次的估计概率。
 - 用例新增、修订、移出或恢复均保留快照。训练与 Few-shot 数据导出会记录使用，活动基准与其同输入或同来源变体的冲突会被拦截。生成的变体经人工确认后可批量写入同一快照。
 - 调试台可以对一至十条 Bad Case 进行模型回放或规则预览。Top-K 截取已记录的召回结果；若需要验证业务侧重新检索，使用外部回放提交实际输出。
 - 灰度时将路由返回的 `releaseId`、`version` 以及 `error: true` 或 5xx `statusCode` 写回链路。自动熔断使用真实流量的滚动窗口，达到最少样本量后，超出点踩率或报错率阈值会切回基线并在工作台记录告警。Hosted 私有部署的服务调用可使用平台提供的服务凭证，CI 支持 `FLYWHEEL_SITES_TOKEN`。
@@ -177,9 +177,9 @@ npx wrangler secret put INGEST_TOKEN
 npx wrangler deploy
 ```
 
-可选密钥：`LLM_BASE_URL`、`LLM_API_KEY`、`JUDGE_MODEL`、`EMBEDDING_MODEL`。部署后把仓库 About 的 Website 设为 Workers 地址。Topics 可保留 `llm-evaluation`、`data-flywheel`、`rag`，并补充 `canary`、`prompt-engineering`。
+可选密钥：`LLM_BASE_URL`、`LLM_API_KEY`、`JUDGE_MODEL`、`EMBEDDING_MODEL`。部署命令会输出该实例的访问地址。
 
-未设置 `FLYWHEEL_URL` 时，`npm run regression` 会在进程内对临时 SQLite 跑演示回归，不必先启动工作台。设置 `FLYWHEEL_URL` 则可对已部署实例评测。GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
+未设置 `FLYWHEEL_URL` 时，`npm run regression` 会在进程内运行演示回归，默认复用 `.data/ci-regression.sqlite`。可通过 `FLYWHEEL_DB` 指定其他文件。运行该命令前无需启动工作台。设置 `FLYWHEEL_URL` 则可对已部署实例评测。GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
 
 ## 仓库结构
 

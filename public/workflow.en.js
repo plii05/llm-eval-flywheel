@@ -6,7 +6,7 @@ export const englishWorkflow = {
     capture: {
       title: 'Capture production signals',
       paragraphs: [
-        'Record prompts, responses, retrieved passages, tool calls, latency, token usage, and feedback. Mask PII before storage. By default, online evaluation samples 5% of traces without feedback and adds detected silent failures to Bad Case Analysis.'
+        'Record prompts, responses, retrieved passages, tool calls, latency, token usage, and feedback. Mask common personal identifiers before storage. By default, online evaluation samples 5% of traces without feedback and adds detected silent failures to Bad Case Analysis.'
       ],
       link: 'View traces'
     },

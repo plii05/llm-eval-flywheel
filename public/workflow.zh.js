@@ -6,7 +6,7 @@ export const chineseWorkflow = {
     capture: {
       title: '采集线上信号',
       paragraphs: [
-        '记录 Prompt、回答、召回片段、工具调用、延迟、Token 用量和用户反馈，在入库前对个人身份信息脱敏。线上评测默认抽检 5% 的无反馈链路，将发现的静默失败归入 Bad Case。'
+        '记录 Prompt、回答、召回片段、工具调用、延迟、Token 用量和用户反馈，在入库前遮盖可识别的常见个人信息格式。线上评测默认抽检 5% 的无反馈链路，将发现的静默失败归入 Bad Case。'
       ],
       link: '查看链路'
     },

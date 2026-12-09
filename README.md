@@ -6,7 +6,7 @@
 
 Flywheel turns production failures into versioned regression tests and uses the results to control canary releases. It is an evaluation workbench for teams iterating on prompts, retrieval pipelines, agents, and models.
 
-## Case study · Refund support
+## Live model evaluation · Refund support (refunds-2)
 
 Both the baseline and the candidate passed all 20 refund support cases. The candidate met eight of nine release criteria. Its P95 time to first token was 1.374 seconds, above the one-second limit, so the release was held.
 
@@ -20,7 +20,7 @@ Requires Node.js 22.13 or later. The project has no third-party dependencies.
 npm run dev -- --host 127.0.0.1
 ```
 
-Open [the workbench](http://localhost:3000). It starts with synthetic customer support data and a rule-based scoring mode. The interface opens in English and can switch to Simplified Chinese. The **Workflow guide** link is in the **Data Flywheel** card on the Overview page.
+Open [the workbench](http://localhost:3000). The demo uses synthetic customer support data, deterministic checks, and a local heuristic scorer. The interface opens in English and can switch to Simplified Chinese. The **Workflow guide** link is in the **Data Flywheel** card on the Overview page.
 
 Try running the demo regression for `v2.4.0` against `v2.3.1`. Then inspect a failing sample, review a bad case, or start a demo canary from a run that passed its release gates.
 
@@ -45,7 +45,7 @@ Use the seeded demo workspace. You do not need Cloudflare or a model key for thi
 
 ![Regression and canary page with baseline traffic and release history](docs/screenshots/releases.png)
 
-## Reproduce the refund regression
+## Reproduce the offline demo regression (DS-0001)
 
 1. Start the workbench using the command above. Open **Regression**, then compare candidate `v2.4.0` with baseline `v2.3.1`. The same run is available through `npm run regression -- v2.4.0 v2.3.1`.
 2. Open `GC-101` in the run details. The baseline refers the customer to an agent and misses the seven-day refund window. The candidate states the policy and passes all three required attempts.
@@ -61,18 +61,18 @@ The [live refund suite](examples/refunds/suite.json) compares two prompts on 20 
 
 To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**, choose a workflow and select **Run workflow** on `main`. Each new dispatch is a separate paid run.
 
-| Workflow | Maximum calls per run |
-| --- | ---: |
-| Refund live evaluation | 128 |
-| Refund judge controls | 20 |
-| Refund latency comparison | 24 across six blocks |
-| Multi-turn refund comparison | 20 |
-| Refund grounding blind regrade | 10 |
-| Six policy grounding controls | 6 |
+| Workflow | Maximum calls per run | Estimated budget (USD/run) |
+| --- | ---: | ---: |
+| Refund live evaluation | 128 | 1.05 |
+| Refund judge controls | 20 | 0.17 |
+| Refund latency comparison | 24 across six blocks | 0.20 |
+| Multi-turn refund comparison | 20 | 0.17 |
+| Refund grounding blind regrade | 10 | 0.09 |
+| Six policy grounding controls | 6 | 0.05 |
 
-At the configured $1 input / $5 output per million tokens, conservative estimates per completed run are $1.05, $0.17, $0.20, $0.17, $0.09, and $0.05 in table order. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
+The table uses the configured prices of $1 per million input tokens and $5 per million output tokens. The runner limits requests, input message bytes, and completion tokens per request. Actual charges depend on usage and provider pricing. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
 
-For the same bounded local regression, copy `.env.example` to `.env`, set the OpenAI endpoint, key, both models and token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
+For the same bounded local regression, copy `.env.example` to `.env`, set `LLM_BASE_URL=https://api.openai.com/v1`, put your key in `LLM_API_KEY`, set both `REPLAY_MODEL` and `JUDGE_MODEL` to `gpt-6.1-terra`, and enter the token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 
 Give reviewers only the ballot. Enter A, B or tie in the vote column and record the reason. For a fresh run, substitute its report and ballot paths below. To score the included ballot directly, enter votes and use the second command with its filename.
 
@@ -121,7 +121,7 @@ For agent evaluation, score imported tool trajectories and isolate execution in 
 npm run regression -- v2.4.0 v2.3.1
 ```
 
-Without `FLYWHEEL_URL`, the script runs the seeded demo regression in-process against a temporary SQLite file. Set `FLYWHEEL_URL` to point at a live instance, `FLYWHEEL_JUDGE=llm` to use the model judge, and `FLYWHEEL_OBSERVATIONS` to provide a complete external replay JSON file. The script returns exit code 0 for a passing release gate, 1 for a blocked release, and 2 for a request or configuration error.
+Without `FLYWHEEL_URL`, the script runs the seeded demo regression in-process using `.data/ci-regression.sqlite` by default. The file is reused across runs. Set `FLYWHEEL_DB` to choose a different file. Set `FLYWHEEL_URL` to point at a live instance, `FLYWHEEL_JUDGE=llm` to use the model judge, and `FLYWHEEL_OBSERVATIONS` to provide a complete external replay JSON file. The script returns exit code 0 for a passing release gate, 1 for a blocked release, and 2 for a request or configuration error.
 
 GitHub Actions runs the test suite, Worker build, demo regression (`v2.4.0` vs `v2.3.1`), and demo experiment on Node.js 22 and 24 for pushes and pull requests.
 
@@ -144,7 +144,7 @@ npx wrangler secret put INGEST_TOKEN
 npx wrangler deploy
 ```
 
-Optional secrets: `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL`, `EMBEDDING_MODEL`. After deploy, set the GitHub repository **Website** to the Workers URL. Suggested topics already include `llm-evaluation`, `data-flywheel`, and `rag`; you can also add `canary` and `prompt-engineering`.
+Optional secrets: `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL`, `EMBEDDING_MODEL`. The deployment command prints the URL for your instance.
 
 ## Source layout
 
