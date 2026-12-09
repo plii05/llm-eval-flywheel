@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.event.before == '861b65b6ae63ff8e57c1b824248295040afbd66f' && github.head_ref == 'eval/refund-multiturn' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    if: github.event.before == '32dda1fdf72256c8e008d103618b5cb296584c1f' && github.head_ref == 'eval/refund-multiturn' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
