@@ -1,13 +1,11 @@
 name: Six policy grounding controls
 on:
-  pull_request:
-    types: [synchronize]
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.event.before == '32dda1fdf72256c8e008d103618b5cb296584c1f' && github.head_ref == 'eval/refund-multiturn' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -19,14 +17,13 @@ jobs:
         env:
           LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LLM_BASE_URL: https://api.openai.com/v1
-          REFUND_SUITE: multi-turn
-          REFUND_EVAL_MODE: judge-controls # shared 20-request limit
-          REPLAY_MODEL: gpt-6.1-terra
+          REFUND_EVAL_MODE: policy-controls
           JUDGE_MODEL: gpt-6.1-terra
           INPUT_USD_PER_MILLION: '1'
           OUTPUT_USD_PER_MILLION: '5'
         run: node --import ./scripts/refund-budget.mjs scripts/refund-policy-controls.mjs
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: policy-controls
           path: results/policy-controls.json
