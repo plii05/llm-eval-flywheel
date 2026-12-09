@@ -1,8 +1,10 @@
 # Flywheel · LLM Evaluation and Continuous Improvement
 
-**[Explore the refund evaluation report (中文)](docs/refund-evaluation.md)** · [Blind grading example: Are weekend payouts paused? (中文)](docs/refund-evaluation.md#周末打款案例)
+**[Open the live workbench](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)** · **[View the refund evaluation report (中文)](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)**
 
 Both versions passed all 20 cases. The candidate missed the one-second P95 time-to-first-token threshold. Explore the answers, grading evidence, and timings for each case.
+
+[Read the report on GitHub (中文)](docs/refund-evaluation.md) · [Blind grading example: Are weekend payouts paused? (中文)](docs/refund-evaluation.md#周末打款案例)
 
 [简体中文](README.zh-CN.md)
 
