@@ -1,6 +1,6 @@
 # 飞轮 · 大模型评测与数据闭环
 
-**[查看退款客服评测报告](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)** · [独立盲测案例：周末会暂停打款吗？](https://flywheel-refund-report.bushyolive1024.chatgpt.site/#weekend)
+**[查看退款客服评测报告](docs/refund-evaluation.md)** · [独立盲测案例：周末会暂停打款吗？](docs/refund-evaluation.md#周末打款案例)
 
 两版客服都通过了 20 道题，候选版本仍因模型首字延迟 P95 超过 1 秒而暂缓发布。可逐题对照回答、裁判依据和耗时。
 
