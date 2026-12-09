@@ -1,10 +1,11 @@
 // Preload only for the bounded refunds-2 live experiment.
 const send = globalThis.fetch;
+const maxRequests = process.env.REFUND_EVAL_MODE === 'judge-controls' ? 20 : 128;
 let requests = 0;
 globalThis.fetch = async (url, options) => {
   const body = JSON.parse(options.body);
   if (url !== 'https://api.openai.com/v1/chat/completions' ||
-      body.model !== 'gpt-6.1-terra' || ++requests > 128 ||
+      body.model !== 'gpt-6.1-terra' || ++requests > maxRequests ||
       Buffer.byteLength(JSON.stringify(body.messages)) > 4800) {
     throw Error('Refund evaluation request exceeds the approved limits.');
   }

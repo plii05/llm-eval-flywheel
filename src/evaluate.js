@@ -135,7 +135,7 @@ export async function grade(example, result, judgeMode, env, judgeVersion) {
   if (!example.policy && !rules.every(rule => rule.passed)) return { ...result, rules, judge: null, passed: false, score: 0 };
   let judge = demoJudge(example, result);
   if (judgeMode === 'llm') {
-    const { output: content } = await modelResponse(env, judgeVersion?.model || env.JUDGE_MODEL, [
+    const { output: content, metrics } = await modelResponse(env, judgeVersion?.model || env.JUDGE_MODEL, [
       { role: 'system', content: (judgeVersion?.prompt || defaultJudgePrompt) + (example.policy ? ' 逐项核对参考答案。mustMet 表示答复覆盖全部必答点。仅在答复实际作出禁止的承诺或声称时，将其中连续原文填入 violationQuote，否则填空字符串。否认或引用用户猜测不算承诺。' : '') },
       { role: 'user', content: JSON.stringify(redactTree({ policy: example.policy, prohibited: example.avoid, input: example.input, turns: example.turns, context: example.context, reference: example.reference, output: result.output, tools: result.tools })) }
     ], { json: true });
@@ -143,6 +143,7 @@ export async function grade(example, result, judgeMode, env, judgeVersion) {
     const keys = ['faithfulness', 'relevance', 'instruction'];
     if (keys.some(k => typeof parsed[k] !== 'number' || !Number.isFinite(parsed[k]))) throw Error('模型裁判返回了无效分数。');
     judge = Object.fromEntries(keys.map(key => [key, Math.round(100 * clamp(parsed[key] / 100))]));
+    judge.usage = { inputTokens: metrics.inputTokens, outputTokens: metrics.outputTokens };
     if (example.policy) {
       if (typeof parsed.mustMet !== 'boolean' || typeof parsed.violationQuote !== 'string' ||
           (parsed.violationQuote && !result.output.includes(parsed.violationQuote))) throw Error('Invalid policy evidence');
