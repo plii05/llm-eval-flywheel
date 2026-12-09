@@ -46,6 +46,15 @@ async function main() {
         ? entries.reduce((total, entry) => total + entry[field], 0) : null;
       return { calls: entries.length, inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens') };
     };
+    evidence.policyReview = {};
+    for (const side of ['baseline', 'candidate']) {
+      const policies = run.rows.flatMap(row => row[side].attempts.map(attempt => attempt.policy)).filter(Boolean);
+      evidence.policyReview[side] = {
+        judgedAnswers: policies.length,
+        answersNeedingSupport: policies.filter(policy => policy.unsupportedQuotes.length > 0).length,
+        answersWithViolations: policies.filter(policy => policy.violationQuote).length
+      };
+    }
     const replay = usage(attempts.map(attempt => attempt.metrics));
     const judge = usage(attempts.map(attempt => attempt.judgeUsage));
     const sameModel = run.judgeModel === candidate.model;

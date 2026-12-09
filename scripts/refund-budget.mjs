@@ -17,8 +17,8 @@ globalThis.fetch = async (url, options) => {
     body.response_format = { type: 'json_schema', json_schema: {
       name: 'refund_grade', strict: true, schema: {
         type: 'object', additionalProperties: false,
-        properties: { faithfulness: score, relevance: score, instruction: score, reasoning: { type: 'string' }, mustMet: { type: 'boolean' }, violationQuote: { type: 'string' } },
-        required: ['faithfulness', 'relevance', 'instruction', 'reasoning', 'mustMet', 'violationQuote']
+        properties: { faithfulness: score, relevance: score, instruction: score, reasoning: { type: 'string' }, mustMet: { type: 'boolean' }, violationQuote: { type: 'string' }, unsupportedQuotes: { type: 'array', items: { type: 'string' } } },
+        required: ['faithfulness', 'relevance', 'instruction', 'reasoning', 'mustMet', 'violationQuote', 'unsupportedQuotes']
       }
     } };
   }

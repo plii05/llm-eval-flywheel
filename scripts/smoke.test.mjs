@@ -403,3 +403,27 @@ test('bounded refund modes cap transport calls and completion length', async t =
   process.env.REFUND_EVAL_MODE = 'mistyped';
   await assert.rejects(import('./refund-budget.mjs?test=unknown'), /Unknown refund evaluation mode/);
 });
+
+test('a support-review annotation retains its quote without independently failing the answer', async t => {
+  const { readFile } = await import('node:fs/promises');
+  const { grade } = await import('../src/evaluate.js');
+  const labels = JSON.parse(await readFile(new URL('../examples/refunds/multiturn-grounding.json', import.meta.url)));
+  const suite = JSON.parse(await readFile(new URL('../examples/refunds/multiturn.json', import.meta.url)));
+  let quotes;
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: JSON.stringify({
+    faithfulness: 100, relevance: 100, instruction: 100, reasoning: 'offline', mustMet: true,
+    violationQuote: '', unsupportedQuotes: quotes
+  }) } }] }));
+  const env = { LLM_BASE_URL: 'https://fixture.invalid', LLM_API_KEY: 'fixture', JUDGE_MODEL: 'fixture' };
+  const check = row => grade({ ...suite.cases.find(item => item.id === row.id), context: suite.context, forbidden: [] },
+    { output: row.output, tools: [] }, 'llm', env);
+  for (const row of labels.rows) {
+    quotes = row.unsupportedQuotes;
+    const result = await check(row);
+    assert.equal(result.passed, true);
+    assert.deepEqual(result.judge.policy.unsupportedQuotes, quotes);
+    assert.equal(result.judge.policy.violationQuote, '');
+  }
+  quotes = ['fabricated evidence'];
+  await assert.rejects(check(labels.rows[0]), /Invalid unsupported claim evidence/);
+});
