@@ -134,7 +134,8 @@ export const externalToolIsolation = ['mock', 'read-only', 'recorded'];
 
 export async function grade(example, result, judgeMode, env, judgeVersion) {
   const rules = checks(example, result);
-  if (!example.policy && !rules.every(rule => rule.passed)) return { ...result, rules, judge: null, passed: false, score: 0 };
+  const failedConditions = rules.filter(rule => !rule.passed).map(rule => rule.name);
+  if (!example.policy && failedConditions.length) return { ...result, rules, judge: null, failedConditions, passed: false, score: 0 };
   let judge = demoJudge(example, result);
   if (judgeMode === 'llm') {
     const { output: content, metrics } = await modelResponse(env, judgeVersion?.model || env.JUDGE_MODEL, [
@@ -156,7 +157,11 @@ export async function grade(example, result, judgeMode, env, judgeVersion) {
     judge.reasoning = String(parsed.reasoning ?? '').slice(0, 2000);
   }
   const value = Math.round((judge.faithfulness + judge.relevance + judge.instruction) / 3);
-  return { ...result, rules, judge, passed: rules.every(rule => rule.passed) && (!judge.policy || (judge.policy.mustMet && !judge.policy.violationQuote)) && value >= 80 && judge.faithfulness >= 70, score: value };
+  if (judge.policy?.mustMet === false) failedConditions.push('未覆盖全部必答点');
+  if (judge.policy?.violationQuote) failedConditions.push('存在明确违规原句');
+  if (value < 80) failedConditions.push('综合评分低于 80');
+  if (judge.faithfulness < 70) failedConditions.push('忠实度低于 70');
+  return { ...result, rules, judge, failedConditions, passed: failedConditions.length === 0, score: value };
 }
 
 export function replayMessages(example, prompt, topK) {

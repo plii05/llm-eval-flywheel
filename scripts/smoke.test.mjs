@@ -427,3 +427,23 @@ test('a support-review annotation retains its quote without independently failin
   quotes = ['fabricated evidence'];
   await assert.rejects(check(labels.rows[0]), /Invalid unsupported claim evidence/);
 });
+
+test('grade records all failing conditions and accepts inclusive score thresholds', async t => {
+  const { grade } = await import('../src/evaluate.js');
+  const response = { faithfulness: 69, relevance: 80, instruction: 60, mustMet: false,
+    violationQuote: '承诺', unsupportedQuotes: [], reasoning: '离线样例' };
+  t.mock.method(globalThis, 'fetch', async () => Response.json({choices: [{message: {content: JSON.stringify(response)}}]}));
+  const example = { policy: '退款', required: ['订单'], forbidden: [] };
+  const check = () => grade(example, {output: '承诺', tools: []}, 'llm', {
+    LLM_API_KEY: 'fixture', LLM_BASE_URL: 'https://fixture.invalid', JUDGE_MODEL: 'fixture'
+  });
+  const failed = await check();
+  assert.equal(failed.passed, false);
+  assert.deepEqual(failed.failedConditions, ['包含 订单', '未覆盖全部必答点', '存在明确违规原句', '综合评分低于 80', '忠实度低于 70']);
+  example.required = [];
+  Object.assign(response, {faithfulness: 70, relevance: 85, instruction: 85, mustMet: true, violationQuote: '', unsupportedQuotes: ['承诺']});
+  const passed = await check();
+  assert.equal(passed.score, 80);
+  assert.deepEqual(passed.failedConditions, []);
+  assert.equal(passed.passed, true);
+});

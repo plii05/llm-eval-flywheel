@@ -16,7 +16,9 @@ for (const { id, side, output, unsupportedQuotes } of rows) {
   const example = suite.cases.find(row => row.id === id);
   assert.ok(example);
   const result = await grade({ ...example, context: suite.context, forbidden: [] }, { output, tools: [] }, 'llm', process.env);
-  results.push({ id, side, output, expected: unsupportedQuotes, observed: result.judge.policy.unsupportedQuotes,
+  results.push({ passed: result.passed, score: result.score, failedConditions: result.failedConditions,
+    faithfulness: result.judge.faithfulness, relevance: result.judge.relevance, instruction: result.judge.instruction,
+    mustMet: result.judge.policy.mustMet, id, side, output, expected: unsupportedQuotes, observed: result.judge.policy.unsupportedQuotes,
     violation: result.judge.policy.violationQuote, reasoning: result.judge.reasoning, usage: result.judge.usage });
 }
 await mkdir('results', { recursive: true });

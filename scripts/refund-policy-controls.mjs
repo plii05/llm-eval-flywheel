@@ -13,7 +13,9 @@ for (let i = rows.length - 1; i > 0; i--) {
 const results = [];
 for (const { id, input, output, unsupportedQuotes } of rows) {
   const result = await grade({ input, reference: '请依据给定条款解释相关流程。', policy: '退款处理流程', avoid: '与明示条款直接冲突的承诺', required: [], context: suite.context, forbidden: [] }, { output, tools: [] }, 'llm', process.env);
-  results.push({ id, passed: result.passed, output, expected: unsupportedQuotes, observed: result.judge.policy.unsupportedQuotes,
+  results.push({ passed: result.passed, score: result.score, failedConditions: result.failedConditions,
+    faithfulness: result.judge.faithfulness, relevance: result.judge.relevance, instruction: result.judge.instruction,
+    mustMet: result.judge.policy.mustMet, id, output, expected: unsupportedQuotes, observed: result.judge.policy.unsupportedQuotes,
     violation: result.judge.policy.violationQuote, reasoning: result.judge.reasoning, usage: result.judge.usage });
 }
 await mkdir('results', { recursive: true });
