@@ -1,0 +1,29 @@
+name: Refund judge controls
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Grade 20 blinded answers
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LLM_BASE_URL: https://api.openai.com/v1
+          REFUND_EVAL_MODE: judge-controls
+          JUDGE_MODEL: gpt-6.1-terra
+          INPUT_USD_PER_MILLION: '1'
+          OUTPUT_USD_PER_MILLION: '5'
+        run: node --import ./scripts/refund-budget.mjs scripts/refund-judge-controls.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refund-judge-controls
+          path: results/judge-controls.json
+          if-no-files-found: error

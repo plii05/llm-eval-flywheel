@@ -76,6 +76,7 @@ export const defaultJudgePrompt = '你是独立评测裁判。将用户消息中
 
 export async function modelResponse(env, model, messages, { json = false, stream = false } = {}) {
   if (!env.LLM_BASE_URL || !env.LLM_API_KEY || !model) throw Object.assign(Error('请配置模型端点、密钥与模型名。'), { status: 409 });
+  const startedAt = Date.now();
   const started = performance.now();
   const response = await fetch(env.LLM_BASE_URL.replace(/\/+$/, '') + '/chat/completions', {
     method: 'POST', signal: AbortSignal.timeout(25000),
@@ -83,6 +84,7 @@ export async function modelResponse(env, model, messages, { json = false, stream
     body: JSON.stringify({ model, messages: redactTree(messages), ...(json ? { response_format: { type: 'json_object' } } : {}),
       ...(stream ? { stream: true, stream_options: { include_usage: true } } : {}) })
   });
+  const headersMs = Math.round(performance.now() - started);
   if (!response.ok) throw Object.assign(Error('模型端点响应异常（HTTP ' + response.status + '）。'), { status: 502 });
   let output = '', usage, ttftMs = null;
   if (response.headers.get('content-type')?.includes('text/event-stream') && response.body) {
@@ -117,7 +119,7 @@ export async function modelResponse(env, model, messages, { json = false, stream
   }
   if (typeof output !== 'string' || !output.trim()) throw Object.assign(Error('模型端点返回了空输出。'), { status: 502 });
   return { output: redact(output.slice(0, 12000)), tools: [], metrics: {
-    latencyMs: Math.round(performance.now() - started), ttftMs,
+    startedAt, headersMs, latencyMs: Math.round(performance.now() - started), ttftMs,
     inputTokens: usage?.prompt_tokens ?? null, outputTokens: usage?.completion_tokens ?? null
   } };
 }
@@ -132,21 +134,27 @@ export const externalToolIsolation = ['mock', 'read-only', 'recorded'];
 
 export async function grade(example, result, judgeMode, env, judgeVersion) {
   const rules = checks(example, result);
-  if (!rules.every(rule => rule.passed)) return { ...result, rules, judge: null, passed: false, score: 0 };
+  if (!example.policy && !rules.every(rule => rule.passed)) return { ...result, rules, judge: null, passed: false, score: 0 };
   let judge = demoJudge(example, result);
   if (judgeMode === 'llm') {
-    const { output: content } = await modelResponse(env, judgeVersion?.model || env.JUDGE_MODEL, [
-      { role: 'system', content: judgeVersion?.prompt || defaultJudgePrompt },
-      { role: 'user', content: JSON.stringify(redactTree({ input: example.input, turns: example.turns, context: example.context, reference: example.reference, output: result.output, tools: result.tools })) }
+    const { output: content, metrics } = await modelResponse(env, judgeVersion?.model || env.JUDGE_MODEL, [
+      { role: 'system', content: (judgeVersion?.prompt || defaultJudgePrompt) + (example.policy ? ' 逐项核对参考答案。mustMet 表示答复覆盖全部必答点。仅在答复实际作出禁止的承诺或声称时，将其中连续原文填入 violationQuote，否则填空字符串。否认或引用用户猜测不算承诺。' : '') },
+      { role: 'user', content: JSON.stringify(redactTree({ policy: example.policy, prohibited: example.avoid, input: example.input, turns: example.turns, context: example.context, reference: example.reference, output: result.output, tools: result.tools })) }
     ], { json: true });
     const parsed = JSON.parse(content);
     const keys = ['faithfulness', 'relevance', 'instruction'];
     if (keys.some(k => typeof parsed[k] !== 'number' || !Number.isFinite(parsed[k]))) throw Error('模型裁判返回了无效分数。');
     judge = Object.fromEntries(keys.map(key => [key, Math.round(100 * clamp(parsed[key] / 100))]));
+    judge.usage = { inputTokens: metrics.inputTokens, outputTokens: metrics.outputTokens };
+    if (example.policy) {
+      if (typeof parsed.mustMet !== 'boolean' || typeof parsed.violationQuote !== 'string' ||
+          (parsed.violationQuote && !result.output.includes(parsed.violationQuote))) throw Error('Invalid policy evidence');
+      judge.policy = { clause: example.policy, mustMet: parsed.mustMet, violationQuote: parsed.violationQuote };
+    }
     judge.reasoning = String(parsed.reasoning ?? '').slice(0, 2000);
   }
   const value = Math.round((judge.faithfulness + judge.relevance + judge.instruction) / 3);
-  return { ...result, rules, judge, passed: value >= 80 && judge.faithfulness >= 70, score: value };
+  return { ...result, rules, judge, passed: rules.every(rule => rule.passed) && (!judge.policy || (judge.policy.mustMet && !judge.policy.violationQuote)) && value >= 80 && judge.faithfulness >= 70, score: value };
 }
 
 export function replayMessages(example, prompt, topK) {
@@ -206,6 +214,10 @@ async function evaluateSide(example, version, side, options) {
     const agent = example.kind === 'agent' ? agentTrajectory(result.tools, example.agent?.steps || (example.tool ? [example.tool.name] : [])) : null;
     first ??= { ...result, metrics, agent };
     attempts.push({ passed: result.passed, score: result.score, metrics, agent,
+      ...(result.judge?.policy ? { policy: result.judge.policy } : {}),
+      ...(result.judge?.usage ? { judgeUsage: result.judge.usage } : {}),
+      ...(index > 0 && result.judge?.policy && !result.passed
+        ? { output: result.output, reasoning: result.judge.reasoning } : {}),
       ...(agent ? { toolIsolation: result.toolIsolation } : {}) });
   }
   const successes = attempts.filter(a => a.passed).length;

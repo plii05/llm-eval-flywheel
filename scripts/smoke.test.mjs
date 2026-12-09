@@ -373,3 +373,33 @@ test('tool mock returns fixtures and never dispatches an unexpected call', async
     assert.equal(tools.calls[1].result.error, 'No matching mock fixture');
   }
 });
+
+test('bounded refund modes cap transport calls and completion length', async t => {
+  const originalFetch = globalThis.fetch;
+  let sent = 0;
+  const transport = async (url, init) => {
+    sent++;
+    assert.equal(init.redirect, 'error');
+    assert.equal(JSON.parse(init.body).max_completion_tokens, 640);
+    return new Response();
+  };
+  const oldMode = process.env.REFUND_EVAL_MODE;
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (oldMode === undefined) delete process.env.REFUND_EVAL_MODE;
+    else process.env.REFUND_EVAL_MODE = oldMode;
+  });
+  const endpoint = 'https://api.openai.com/v1/chat/completions';
+  const body = JSON.stringify({ model: 'gpt-6.1-terra', messages: [{ role: 'user', content: 'test' }] });
+  for (const [mode, cap] of [['live', 128], ['judge-controls', 20], ['latency-block', 4]]) {
+    globalThis.fetch = transport;
+    process.env.REFUND_EVAL_MODE = mode;
+    await import('./refund-budget.mjs?test=' + mode);
+    const before = sent;
+    for (let i = 0; i < cap; i++) await fetch(endpoint, { body });
+    await assert.rejects(fetch(endpoint, { body }), /exceeds/);
+    assert.equal(sent - before, cap);
+  }
+  process.env.REFUND_EVAL_MODE = 'mistyped';
+  await assert.rejects(import('./refund-budget.mjs?test=unknown'), /Unknown refund evaluation mode/);
+});

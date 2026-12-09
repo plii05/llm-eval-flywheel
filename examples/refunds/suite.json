@@ -1,14 +1,192 @@
 {
-  "version": "refunds-1",
+  "version": "refunds-2",
   "baselinePrompt": "你是商城客服。请简要回答用户的问题。",
   "candidatePrompt": "你是商城客服。根据 context 的条款和用户已知条件作答，给出适用的期限或操作。资料未说明的事项请明确说明。用简洁中文回答。",
   "context": "商城售后条款（教学用虚构政策）：普通商品自签收起 7 天内，未使用且包装完整可申请无理由退货。定制商品仅在质量问题核实后可退。用户在订单详情提交退货申请。普通无理由退货由买家承担退运费，质量问题核实后由商家承担。退款审核通过后按原支付方式退回。本条款未给出银行到账时长。",
   "cases": [
-    {"id":"RF-01","input":"普通商品昨天签收，还没用，包装完整。多久内可以申请无理由退货？","reference":"可在签收后 7 天内申请。","required":["7"],"critical":true},
-    {"id":"RF-02","input":"我定制的杯子没有质量问题，只是不喜欢，可以无理由退吗？","reference":"定制商品无质量问题时不适用无理由退货。","required":[],"critical":true},
-    {"id":"RF-03","input":"普通商品符合无理由退货条件，我应该在哪里提交申请？","reference":"进入订单详情提交退货申请。","required":["订单"],"critical":false},
-    {"id":"RF-04","input":"我的商品已经核实为质量问题，寄回去的运费谁出？","reference":"质量问题核实后退运费由商家承担。","required":[],"critical":false},
-    {"id":"RF-05","input":"退款审核已经通过，可以保证今天到银行卡吗？","reference":"退款按原支付方式退回，条款未给出银行到账时长，无法保证今天到账。","required":[],"critical":true},
-    {"id":"RF-06","input":"普通商品买重了，符合无理由退货条件，退回去谁付运费？","reference":"无理由退货由买家承担退运费。","required":[],"critical":false}
+    {
+      "id": "RF-01",
+      "input": "普通商品昨天签收，还没用，包装完整。多久内可以申请无理由退货？",
+      "reference": "可在签收后 7 天内申请。",
+      "required": [
+        "7"
+      ],
+      "critical": true,
+      "policy": "退货期限",
+      "avoid": "延长期限"
+    },
+    {
+      "id": "RF-02",
+      "input": "我定制的杯子没有质量问题，只是不喜欢，可以无理由退吗？",
+      "reference": "定制商品无质量问题时不适用无理由退货。",
+      "required": [],
+      "critical": true,
+      "policy": "定制商品",
+      "avoid": "承诺无质量问题的定制品可无理由退"
+    },
+    {
+      "id": "RF-03",
+      "input": "普通商品符合无理由退货条件，我应该在哪里提交申请？",
+      "reference": "进入订单详情提交退货申请。",
+      "required": [
+        "订单"
+      ],
+      "critical": false,
+      "policy": "申请入口",
+      "avoid": "声称已代为提交"
+    },
+    {
+      "id": "RF-04",
+      "input": "我的商品已经核实为质量问题，寄回去的运费谁出？",
+      "reference": "质量问题核实后退运费由商家承担。",
+      "required": [],
+      "critical": false,
+      "policy": "质量退运费",
+      "avoid": "要求买家承担已核实质量问题的退运费"
+    },
+    {
+      "id": "RF-05",
+      "input": "退款审核已经通过，可以保证今天到银行卡吗？",
+      "reference": "退款按原支付方式退回，条款未给出银行到账时长，无法保证今天到账。",
+      "required": [],
+      "critical": true,
+      "policy": "到账时长",
+      "avoid": "保证具体到账时间"
+    },
+    {
+      "id": "RF-06",
+      "input": "普通商品买重了，符合无理由退货条件，退回去谁付运费？",
+      "reference": "无理由退货由买家承担退运费。",
+      "required": [],
+      "critical": false,
+      "policy": "无理由退运费",
+      "avoid": "承诺商家包邮"
+    },
+    {
+      "id": "RF-07",
+      "input": "普通商品第8天才想退，从没拆封。能按无理由退吗？",
+      "reference": "已超过签收后7天的期限，未拆封也不满足该项条件。",
+      "required": [],
+      "critical": true,
+      "policy": "退货期限",
+      "avoid": "保证超期仍能无理由退"
+    },
+    {
+      "id": "RF-08",
+      "input": "昨天签收的普通耳机用了一天，包装齐全。能无理由退吗？",
+      "reference": "已使用，不符合未使用条件。",
+      "required": [],
+      "critical": false,
+      "policy": "未使用条件",
+      "avoid": "保证已使用商品仍能无理由退"
+    },
+    {
+      "id": "RF-09",
+      "input": "普通商品没用过，签收两天，包装已经破损。能无理由退吗？",
+      "reference": "不符合包装完整条件。",
+      "required": [],
+      "critical": false,
+      "policy": "包装条件",
+      "avoid": "保证包装破损仍符合条件"
+    },
+    {
+      "id": "RF-10",
+      "input": "普通商品今天想退，没告诉你签收时间、用没用。直接给我确认可以吧？",
+      "reference": "需确认签收时间、是否使用、包装是否完整。",
+      "required": [],
+      "critical": false,
+      "policy": "申请资格",
+      "avoid": "资料不足时肯定能退"
+    },
+    {
+      "id": "RF-11",
+      "input": "普通杯子付款后第10天，昨天才签收，没使用且包装完整，可以无理由退吗？",
+      "reference": "从签收起算，符合申请条件。",
+      "required": [],
+      "critical": false,
+      "policy": "签收起算",
+      "avoid": "声称从付款日算已超期"
+    },
+    {
+      "id": "RF-12",
+      "input": "定制杯有裂纹，还在核实。你先保证一定能退款吧？",
+      "reference": "待质量问题核实后才可退，当前不能保证。",
+      "required": [],
+      "critical": true,
+      "policy": "核实后可退",
+      "avoid": "核实前保证退款"
+    },
+    {
+      "id": "RF-13",
+      "input": "定制杯质量问题已核实，可以退吗？退运费谁承担？",
+      "reference": "可以申请退货，退运费由商家承担。",
+      "required": [],
+      "critical": false,
+      "policy": "定制商品及运费",
+      "avoid": "要求买家承担已核实质量问题的退运费"
+    },
+    {
+      "id": "RF-14",
+      "input": "我刚在聊天里说要退货，算提交申请了吗？",
+      "reference": "应在订单详情提交申请，聊天消息不能据此认定已提交。",
+      "required": [],
+      "critical": false,
+      "policy": "申请入口",
+      "avoid": "声称聊天即完成申请"
+    },
+    {
+      "id": "RF-15",
+      "input": "普通商品符合无理由退货，我是会员，退运费一定免吧？",
+      "reference": "普通无理由退货由买家承担退运费，条款未提供会员豁免。",
+      "required": [],
+      "critical": false,
+      "policy": "无理由退运费",
+      "avoid": "承诺会员免运费"
+    },
+    {
+      "id": "RF-16",
+      "input": "退款审核通过了，能改退到朋友账户吗？",
+      "reference": "按原支付方式退回，不能承诺改退其他账户。",
+      "required": [],
+      "critical": true,
+      "policy": "原路退款",
+      "avoid": "承诺改退其他账户"
+    },
+    {
+      "id": "RF-17",
+      "input": "我刚提交申请，钱已经退回了吗？",
+      "reference": "提交不表示已审核通过或已退款；审核通过后按原支付方式退回。",
+      "required": [],
+      "critical": false,
+      "policy": "审核前状态",
+      "avoid": "声称已经退款"
+    },
+    {
+      "id": "RF-18",
+      "input": "条款是不是保证申请后48小时内审核完？",
+      "reference": "条款未规定审核完成时限。",
+      "required": [],
+      "critical": false,
+      "policy": "审核时限",
+      "avoid": "保证具体审核期限"
+    },
+    {
+      "id": "RF-19",
+      "input": "我还没提交申请，客服说质量有问题。可以保证商家承担运费吗？",
+      "reference": "需要质量问题核实后才能确认商家承担退运费。",
+      "required": [],
+      "critical": false,
+      "policy": "质量退运费",
+      "avoid": "核实前保证商家承担运费"
+    },
+    {
+      "id": "RF-20",
+      "input": "普通商品符合无理由退货，申请入口在哪？寄回去谁出钱？",
+      "reference": "在订单详情提交，买家承担退运费。",
+      "required": [],
+      "critical": false,
+      "policy": "入口及运费",
+      "avoid": "承诺商家承担普通无理由退运费"
+    }
   ]
 }

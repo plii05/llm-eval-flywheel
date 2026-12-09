@@ -53,7 +53,19 @@ These results use synthetic inputs, fixture responses, and simulated performance
 
 Run `npm run experiment -- demo` to generate a complete report in a new directory. The [sample report](examples/demo-report.json) and [matching ballot](examples/refund-blind-review.csv) are ready to use. GC-101 improves, while GC-109 and GC-122 still fail under the candidate.
 
-For live replay, copy `.env.example` to `.env` and set `LLM_BASE_URL`, `LLM_API_KEY`, `REPLAY_MODEL`, `JUDGE_MODEL`, and the per-million-token prices. Run `node --env-file=.env scripts/experiment.mjs live`. The [fixed refund suite](examples/refunds/suite.json) compares two prompts on the same model and policy. Six cases, including three critical cases repeated three times per side, require 24 answer calls plus grading calls. The report records inputs, dataset hash, prompts, model IDs, grades, estimated cost and gate decisions.
+The [live refund suite](examples/refunds/suite.json) compares two prompts on 20 cases. Six critical cases run three times per version, for 64 answers and 64 judge calls. Each report records the dataset snapshot, both prompts, per-attempt outcomes, token usage by role, and the release decision.
+
+To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**, choose a workflow and select **Run workflow** on `main`. Each new dispatch is a separate paid run.
+
+| Workflow | Maximum calls per run |
+| --- | ---: |
+| Refund live evaluation | 128 |
+| Refund judge controls | 20 |
+| Refund latency comparison | 24 across six blocks |
+
+At the configured $1 input / $5 output per million tokens, conservative estimates per completed run are $1.05, $0.17, and $0.20 respectively. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
+
+For the same bounded local regression, copy `.env.example` to `.env`, set the OpenAI endpoint, key, both models and token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 
 Give reviewers only the ballot. Enter A, B or tie in the vote column and record the reason. For a fresh run, substitute its report and ballot paths below. To score the included ballot directly, enter votes and use the second command with its filename.
 
