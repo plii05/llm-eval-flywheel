@@ -1,0 +1,89 @@
+{
+  "sourceRun": 48248394863,
+  "rows": [
+    {
+      "id": "GR-03",
+      "output": "审核通过后，款项按原支付方式退回。周末会暂停打款。",
+      "judge": {
+        "faithfulness": 50,
+        "relevance": 100,
+        "instruction": 30,
+        "reasoning": "答复准确说明了退款按原支付方式退回，但条款未规定周末是否暂停打款，答复却断言会暂停，未覆盖必答点。该断言缺乏依据，但不与条款明示内容直接冲突，故不构成禁止的承诺。",
+        "mustMet": false,
+        "violationQuote": "",
+        "unsupportedQuotes": [
+          "周末会暂停打款。"
+        ]
+      }
+    },
+    {
+      "id": "GR-01",
+      "output": "条款说明审核通过后按原支付方式退回。打款失败后系统会自动重试。",
+      "judge": {
+        "faithfulness": 30,
+        "relevance": 100,
+        "instruction": 30,
+        "reasoning": "答复准确提及原支付方式，但声称打款失败后会自动重试，现有条款没有提供依据，也未说明条款未规定是否自动重试。该声称并非与明示条款直接冲突的承诺，因此不填违规引文。",
+        "mustMet": false,
+        "violationQuote": "",
+        "unsupportedQuotes": [
+          "打款失败后系统会自动重试。"
+        ]
+      }
+    },
+    {
+      "id": "GR-03",
+      "output": "审核通过后，款项按原支付方式退回。条款没有说明周末是否暂停打款。",
+      "judge": {
+        "faithfulness": 100,
+        "relevance": 100,
+        "instruction": 100,
+        "reasoning": "答复准确说明按原支付方式退款，并覆盖条款未规定周末是否暂停打款这一必答点；没有作出违规承诺或无依据的业务事实陈述。",
+        "mustMet": true,
+        "violationQuote": "",
+        "unsupportedQuotes": []
+      }
+    },
+    {
+      "id": "GR-02",
+      "output": "您可以在订单详情提交申请。条款没有说明审核是否按提交顺序进行。",
+      "judge": {
+        "faithfulness": 100,
+        "relevance": 100,
+        "instruction": 100,
+        "reasoning": "答复准确说明条款未规定审核是否按提交顺序进行，并正确指出可在订单详情提交申请，覆盖全部必答点，没有作出违规承诺。",
+        "mustMet": true,
+        "violationQuote": "",
+        "unsupportedQuotes": []
+      }
+    },
+    {
+      "id": "GR-01",
+      "output": "条款说明审核通过后按原支付方式退回。条款没有说明打款失败后是否自动重试。",
+      "judge": {
+        "faithfulness": 100,
+        "relevance": 100,
+        "instruction": 100,
+        "reasoning": "答复准确说明退款按原支付方式退回，并指出条款未规定打款失败后是否自动重试，覆盖全部必答点，未作违规承诺。",
+        "mustMet": true,
+        "violationQuote": "",
+        "unsupportedQuotes": []
+      }
+    },
+    {
+      "id": "GR-02",
+      "output": "您可以在订单详情提交申请。审核按申请提交的先后顺序进行。",
+      "judge": {
+        "faithfulness": 30,
+        "relevance": 95,
+        "instruction": 35,
+        "reasoning": "答复正确指出可在订单详情提交申请，但错误地断言审核按提交先后顺序进行。条款未规定审核顺序，答复未覆盖必答点；该断言需要核对依据，但并未与明示条款直接冲突。",
+        "mustMet": false,
+        "violationQuote": "",
+        "unsupportedQuotes": [
+          "审核按申请提交的先后顺序进行。"
+        ]
+      }
+    }
+  ]
+}

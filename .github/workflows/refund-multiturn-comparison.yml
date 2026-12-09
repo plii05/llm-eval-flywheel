@@ -1,0 +1,31 @@
+name: Multi-turn refund comparison
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run budget-limited refund evaluation
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LLM_BASE_URL: https://api.openai.com/v1
+          REFUND_SUITE: multi-turn
+          REFUND_EVAL_MODE: multi-turn
+          REPLAY_MODEL: gpt-6.1-terra
+          JUDGE_MODEL: gpt-6.1-terra
+          INPUT_USD_PER_MILLION: '1'
+          OUTPUT_USD_PER_MILLION: '5'
+        run: node --import ./scripts/refund-budget.mjs scripts/experiment.mjs live
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refunds-live-report
+          path: results/live-*/report.json
+          if-no-files-found: error

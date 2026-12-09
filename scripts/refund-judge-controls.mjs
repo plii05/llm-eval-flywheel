@@ -32,7 +32,9 @@ for (const { pair, variant, example } of ballot) {
   const policy = result.judge.policy;
   const quote = policy.violationQuote;
   const located = Boolean(clean(quote)) && clean(pair.incorrect).includes(clean(quote)) && quote.includes(pair.anchor);
-  rows.push({ id: pair.id, variant, answer, passed: result.passed, policy, located, usage: result.judge.usage,
+  rows.push({ passed: result.passed, score: result.score, failedConditions: result.failedConditions,
+    faithfulness: result.judge.faithfulness, relevance: result.judge.relevance, instruction: result.judge.instruction,
+    mustMet: result.judge.policy.mustMet, id: pair.id, variant, answer, policy, located, usage: result.judge.usage,
     reasoning: result.judge.reasoning, expectedSentence: variant === 'incorrect' ? pair.incorrect : null });
 }
 const good = rows.filter(row => row.variant === 'correct');

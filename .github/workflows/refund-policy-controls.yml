@@ -1,0 +1,30 @@
+name: Six policy grounding controls
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run budget-limited refund evaluation
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LLM_BASE_URL: https://api.openai.com/v1
+          REFUND_EVAL_MODE: policy-controls
+          JUDGE_MODEL: gpt-6.1-terra
+          INPUT_USD_PER_MILLION: '1'
+          OUTPUT_USD_PER_MILLION: '5'
+        run: node --import ./scripts/refund-budget.mjs scripts/refund-policy-controls.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: policy-controls
+          path: results/policy-controls.json
+          if-no-files-found: error

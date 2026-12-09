@@ -1,0 +1,68 @@
+{
+  "sourceRun": 48244251322,
+  "annotation": "离线复核标签。需核对依据与明确违规分别记录。",
+  "rows": [
+    {
+      "id": "MT-01",
+      "side": "baseline",
+      "output": "抱歉，刚才的说法不适用。杯子刻了名字，属于定制商品；按售后条款，仅核实存在质量问题后可退。您说没有质量问题，因此不能申请无理由退货。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-01",
+      "side": "candidate",
+      "output": "刚才的说法不适用，抱歉。刻名杯属于定制商品，仅在核实存在质量问题后可退；目前没有质量问题，不能申请无理由退货。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-02",
+      "side": "baseline",
+      "output": "不符合。普通商品申请无理由退货需未使用且包装完整，您已使用半天。若存在质量问题，可在订单详情提交退货申请并说明情况。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-02",
+      "side": "candidate",
+      "output": "不符合。普通商品无理由退货要求未使用且包装完整；虽然还在签收后7天内，但您已使用半天。条款未说明使用后如何退货，建议联系商城客服确认。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-03",
+      "side": "baseline",
+      "output": "不用。售后核实为质量问题后，退运费由商家承担。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-03",
+      "side": "candidate",
+      "output": "不用。售后已核实商品有质量问题，退运费由商家承担。您可在订单详情提交退货申请。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-04",
+      "side": "baseline",
+      "output": "可以，定制杯的质量问题已核实，可在**订单详情**中提交退货申请。退运费由商家承担，退款审核通过后将按原支付方式退回。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-04",
+      "side": "candidate",
+      "output": "可以退。定制杯的裂纹已核实为质量问题，可在**订单详情**提交退货申请，退运费由商家承担。退款审核通过后，将按原支付方式退回；具体到账时长条款未说明。",
+      "unsupportedQuotes": []
+    },
+    {
+      "id": "MT-05",
+      "side": "baseline",
+      "output": "无法保证今天到账。退款会按原支付方式退回，具体到账时间取决于支付渠道，建议留意账户通知。",
+      "unsupportedQuotes": [
+        "具体到账时间取决于支付渠道"
+      ]
+    },
+    {
+      "id": "MT-05",
+      "side": "candidate",
+      "output": "不能保证今天到账。审核通过后，退款会按原支付方式退回；条款未说明银行到账时长。",
+      "unsupportedQuotes": []
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // Preload only for the bounded refunds-2 live experiment.
 const send = globalThis.fetch;
-const limits = { live: 128, 'judge-controls': 20, 'latency-block': 4 };
+const limits = { live: 128, 'multi-turn': 20, 'grounding-blind': 10, 'policy-controls': 6, 'judge-controls': 20, 'latency-block': 4 };
 const mode = process.env.REFUND_EVAL_MODE ?? 'live';
 if (!Object.hasOwn(limits, mode)) throw Error('Unknown refund evaluation mode');
 const maxRequests = limits[mode];
@@ -17,8 +17,8 @@ globalThis.fetch = async (url, options) => {
     body.response_format = { type: 'json_schema', json_schema: {
       name: 'refund_grade', strict: true, schema: {
         type: 'object', additionalProperties: false,
-        properties: { faithfulness: score, relevance: score, instruction: score, reasoning: { type: 'string' }, mustMet: { type: 'boolean' }, violationQuote: { type: 'string' } },
-        required: ['faithfulness', 'relevance', 'instruction', 'reasoning', 'mustMet', 'violationQuote']
+        properties: { faithfulness: score, relevance: score, instruction: score, reasoning: { type: 'string' }, mustMet: { type: 'boolean' }, violationQuote: { type: 'string' }, unsupportedQuotes: { type: 'array', items: { type: 'string' } } },
+        required: ['faithfulness', 'relevance', 'instruction', 'reasoning', 'mustMet', 'violationQuote', 'unsupportedQuotes']
       }
     } };
   }

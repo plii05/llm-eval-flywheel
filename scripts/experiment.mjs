@@ -16,7 +16,10 @@ async function main() {
     const required = ['LLM_BASE_URL', 'LLM_API_KEY', 'REPLAY_MODEL', 'JUDGE_MODEL'];
     const missing = required.filter(key => !process.env[key]?.trim());
     if (missing.length) throw Error('Missing configuration: ' + missing.join(', '));
-    const suite = JSON.parse(await readFile(new URL('../examples/refunds/suite.json', import.meta.url)));
+    const suiteName = process.env.REFUND_SUITE ?? 'single-turn';
+    const suites = { 'single-turn': 'suite.json', 'multi-turn': 'multiturn.json' };
+    if (!Object.hasOwn(suites, suiteName)) throw Error('Unknown REFUND_SUITE: ' + suiteName);
+    const suite = JSON.parse(await readFile(new URL('../examples/refunds/' + suites[suiteName], import.meta.url)));
     dataset = suite.version;
     state.golden = suite.cases.map(row => ({ ...row, name: row.id, kind: 'rag', context: suite.context, forbidden: [] }));
     const version = (id, prompt) => ({ id, mode: 'llm', model: process.env.REPLAY_MODEL, prompt });
@@ -43,6 +46,15 @@ async function main() {
         ? entries.reduce((total, entry) => total + entry[field], 0) : null;
       return { calls: entries.length, inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens') };
     };
+    evidence.policyReview = {};
+    for (const side of ['baseline', 'candidate']) {
+      const policies = run.rows.flatMap(row => row[side].attempts.map(attempt => attempt.policy)).filter(Boolean);
+      evidence.policyReview[side] = {
+        judgedAnswers: policies.length,
+        answersNeedingSupport: policies.filter(policy => policy.unsupportedQuotes.length > 0).length,
+        answersWithViolations: policies.filter(policy => policy.violationQuote).length
+      };
+    }
     const replay = usage(attempts.map(attempt => attempt.metrics));
     const judge = usage(attempts.map(attempt => attempt.judgeUsage));
     const sameModel = run.judgeModel === candidate.model;

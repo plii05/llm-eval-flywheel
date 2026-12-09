@@ -62,8 +62,11 @@ To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**,
 | Refund live evaluation | 128 |
 | Refund judge controls | 20 |
 | Refund latency comparison | 24 across six blocks |
+| Multi-turn refund comparison | 20 |
+| Refund grounding blind regrade | 10 |
+| Six policy grounding controls | 6 |
 
-At the configured $1 input / $5 output per million tokens, conservative estimates per completed run are $1.05, $0.17, and $0.20 respectively. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
+At the configured $1 input / $5 output per million tokens, conservative estimates per completed run are $1.05, $0.17, $0.20, $0.17, $0.09, and $0.05 in table order. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
 
 For the same bounded local regression, copy `.env.example` to `.env`, set the OpenAI endpoint, key, both models and token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 

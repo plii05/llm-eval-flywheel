@@ -57,8 +57,11 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 | Refund live evaluation（退款回归） | 128 次 |
 | Refund judge controls（裁判盲测） | 20 次 |
 | Refund latency comparison（延迟对照） | 6 组共 24 次 |
+| Multi-turn refund comparison | 20 |
+| Refund grounding blind regrade | 10 |
+| Six policy grounding controls | 6 |
 
-按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算，三种任务单轮保守预算分别为 1.05、0.17、0.20 美元。启动前请核对模型单价。三种工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
+按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算，按表中顺序，六项任务的单轮保守预算分别为 1.05、0.17、0.20、0.17、0.09、0.05 美元。启动前请核对模型单价。六项工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
 
 如需本地执行相同限额的退款回归，复制 `.env.example` 为 `.env`，填写 OpenAI 地址、密钥、两个模型和 Token 单价，再运行：
 

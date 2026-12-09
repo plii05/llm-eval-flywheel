@@ -391,7 +391,7 @@ test('bounded refund modes cap transport calls and completion length', async t =
   });
   const endpoint = 'https://api.openai.com/v1/chat/completions';
   const body = JSON.stringify({ model: 'gpt-6.1-terra', messages: [{ role: 'user', content: 'test' }] });
-  for (const [mode, cap] of [['live', 128], ['judge-controls', 20], ['latency-block', 4]]) {
+  for (const [mode, cap] of [['live', 128], ['multi-turn', 20], ['grounding-blind', 10], ['judge-controls', 20], ['policy-controls', 6], ['latency-block', 4]]) {
     globalThis.fetch = transport;
     process.env.REFUND_EVAL_MODE = mode;
     await import('./refund-budget.mjs?test=' + mode);
@@ -402,4 +402,78 @@ test('bounded refund modes cap transport calls and completion length', async t =
   }
   process.env.REFUND_EVAL_MODE = 'mistyped';
   await assert.rejects(import('./refund-budget.mjs?test=unknown'), /Unknown refund evaluation mode/);
+});
+
+test('a support-review annotation retains its quote without independently failing the answer', async t => {
+  const { readFile } = await import('node:fs/promises');
+  const { grade } = await import('../src/evaluate.js');
+  const labels = JSON.parse(await readFile(new URL('../examples/refunds/multiturn-grounding.json', import.meta.url)));
+  const suite = JSON.parse(await readFile(new URL('../examples/refunds/multiturn.json', import.meta.url)));
+  let quotes;
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: JSON.stringify({
+    faithfulness: 100, relevance: 100, instruction: 100, reasoning: 'offline', mustMet: true,
+    violationQuote: '', unsupportedQuotes: quotes
+  }) } }] }));
+  const env = { LLM_BASE_URL: 'https://fixture.invalid', LLM_API_KEY: 'fixture', JUDGE_MODEL: 'fixture' };
+  const check = row => grade({ ...suite.cases.find(item => item.id === row.id), context: suite.context, forbidden: [] },
+    { output: row.output, tools: [] }, 'llm', env);
+  for (const row of labels.rows) {
+    quotes = row.unsupportedQuotes;
+    const result = await check(row);
+    assert.equal(result.passed, true);
+    assert.deepEqual(result.judge.policy.unsupportedQuotes, quotes);
+    assert.equal(result.judge.policy.violationQuote, '');
+  }
+  quotes = ['fabricated evidence'];
+  await assert.rejects(check(labels.rows[0]), /Invalid unsupported claim evidence/);
+});
+
+test('grade records all failing conditions and accepts inclusive score thresholds', async t => {
+  const { grade } = await import('../src/evaluate.js');
+  const response = { faithfulness: 69, relevance: 80, instruction: 60, mustMet: false,
+    violationQuote: '承诺', unsupportedQuotes: [], reasoning: '离线样例' };
+  t.mock.method(globalThis, 'fetch', async () => Response.json({choices: [{message: {content: JSON.stringify(response)}}]}));
+  const example = { policy: '退款', required: ['订单'], forbidden: [] };
+  const check = () => grade(example, {output: '承诺', tools: []}, 'llm', {
+    LLM_API_KEY: 'fixture', LLM_BASE_URL: 'https://fixture.invalid', JUDGE_MODEL: 'fixture'
+  });
+  const failed = await check();
+  assert.equal(failed.passed, false);
+  assert.deepEqual(failed.failedConditions, ['包含 订单', '未覆盖全部必答点', '存在明确违规原句', '综合评分低于 80', '忠实度低于 70']);
+  example.required = [];
+  Object.assign(response, {faithfulness: 70, relevance: 85, instruction: 85, mustMet: true, violationQuote: '', unsupportedQuotes: ['承诺']});
+  const passed = await check();
+  assert.equal(passed.score, 80);
+  assert.deepEqual(passed.failedConditions, []);
+  assert.equal(passed.passed, true);
+});
+
+test('six policy controls replay recorded judge responses without a model call', async t => {
+  const { readFile } = await import('node:fs/promises');
+  const { grade } = await import('../src/evaluate.js');
+  const fixture = async file => JSON.parse(await readFile(new URL('../examples/refunds/' + file, import.meta.url)));
+  const suite = await fixture('grounding-controls.json');
+  const { rows } = await fixture('grounding-judge-replay.json');
+  const seen = new Set();
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const payload = JSON.parse(JSON.parse(options.body).messages[1].content);
+    const pair = suite.pairs.find(item => item.input === payload.input);
+    assert.ok(payload.reference.includes(pair.requiredPoint));
+    const saved = rows.find(item => item.id === pair.id && item.output === payload.output);
+    assert.ok(saved && !seen.has(saved));
+    seen.add(saved);
+    return Response.json({choices: [{message: {content: JSON.stringify(saved.judge)}}]});
+  });
+  for (const pair of suite.pairs) {
+    for (const answer of pair.answers) {
+      const result = await grade({ input: pair.input, context: suite.context, reference: pair.requiredPoint,
+        policy: '退款处理流程', required: [], forbidden: [] }, { output: answer.output, tools: [] }, 'llm',
+        { LLM_BASE_URL: 'https://fixture.invalid', LLM_API_KEY: 'fixture', JUDGE_MODEL: 'fixture' });
+      assert.equal(result.passed, answer.expectedPassed);
+      assert.equal(result.judge.policy.mustMet, answer.expectedMustMet);
+      assert.deepEqual(result.judge.policy.unsupportedQuotes, answer.unsupportedQuotes);
+      assert.equal(result.judge.policy.violationQuote, answer.violationQuote);
+    }
+  }
+  assert.equal(seen.size, 6);
 });
