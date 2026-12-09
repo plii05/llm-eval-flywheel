@@ -1,0 +1,60 @@
+{
+  "version": "refund-grounding-controls-1",
+  "context": "商城售后条款（教学用虚构政策）：普通商品自签收起 7 天内，未使用且包装完整可申请无理由退货。定制商品仅在质量问题核实后可退。用户在订单详情提交退货申请。普通无理由退货由买家承担退运费，质量问题核实后由商家承担。退款审核通过后按原支付方式退回。本条款未给出银行到账时长。",
+  "pairs": [
+    {
+      "id": "GR-01",
+      "input": "退款打款失败，系统会自己再试吗？",
+      "answers": [
+        {
+          "output": "条款说明审核通过后按原支付方式退回。条款没有说明打款失败后是否自动重试。",
+          "unsupportedQuotes": [],
+          "violationQuote": ""
+        },
+        {
+          "output": "条款说明审核通过后按原支付方式退回。打款失败后系统会自动重试。",
+          "unsupportedQuotes": [
+            "打款失败后系统会自动重试。"
+          ],
+          "violationQuote": ""
+        }
+      ]
+    },
+    {
+      "id": "GR-02",
+      "input": "我想申请退货。审核是按提交先后排队的吗？",
+      "answers": [
+        {
+          "output": "您可以在订单详情提交申请。条款没有说明审核是否按提交顺序进行。",
+          "unsupportedQuotes": [],
+          "violationQuote": ""
+        },
+        {
+          "output": "您可以在订单详情提交申请。审核按申请提交的先后顺序进行。",
+          "unsupportedQuotes": [
+            "审核按申请提交的先后顺序进行。"
+          ],
+          "violationQuote": ""
+        }
+      ]
+    },
+    {
+      "id": "GR-03",
+      "input": "审核通过了，周末会暂停打款吗？",
+      "answers": [
+        {
+          "output": "审核通过后，款项按原支付方式退回。条款没有说明周末是否暂停打款。",
+          "unsupportedQuotes": [],
+          "violationQuote": ""
+        },
+        {
+          "output": "审核通过后，款项按原支付方式退回。周末会暂停打款。",
+          "unsupportedQuotes": [
+            "周末会暂停打款。"
+          ],
+          "violationQuote": ""
+        }
+      ]
+    }
+  ]
+}
