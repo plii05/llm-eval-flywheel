@@ -1,13 +1,11 @@
 name: Multi-turn refund comparison
 on:
-  pull_request:
-    types: [synchronize]
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.event.before == 'c01cf1d1912e2d2d9512f94a5d3c67256635e94d' && github.head_ref == 'eval/refund-multiturn' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -20,7 +18,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LLM_BASE_URL: https://api.openai.com/v1
           REFUND_SUITE: multi-turn
-          REFUND_EVAL_MODE: judge-controls # shared 20-request limit
+          REFUND_EVAL_MODE: multi-turn
           REPLAY_MODEL: gpt-6.1-terra
           JUDGE_MODEL: gpt-6.1-terra
           INPUT_USD_PER_MILLION: '1'

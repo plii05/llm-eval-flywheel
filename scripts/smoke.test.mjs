@@ -391,7 +391,7 @@ test('bounded refund modes cap transport calls and completion length', async t =
   });
   const endpoint = 'https://api.openai.com/v1/chat/completions';
   const body = JSON.stringify({ model: 'gpt-6.1-terra', messages: [{ role: 'user', content: 'test' }] });
-  for (const [mode, cap] of [['live', 128], ['judge-controls', 20], ['policy-controls', 6], ['latency-block', 4]]) {
+  for (const [mode, cap] of [['live', 128], ['multi-turn', 20], ['grounding-blind', 10], ['judge-controls', 20], ['policy-controls', 6], ['latency-block', 4]]) {
     globalThis.fetch = transport;
     process.env.REFUND_EVAL_MODE = mode;
     await import('./refund-budget.mjs?test=' + mode);
