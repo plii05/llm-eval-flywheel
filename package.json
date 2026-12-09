@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node --no-warnings scripts/dev.mjs",
     "build": "node scripts/build.mjs",
-    "test": "node --no-warnings --test scripts/smoke.test.mjs",
+    "test": "node --no-warnings --test tests/workbench.test.mjs tests/refund-controls.test.mjs",
     "regression": "node scripts/ci.mjs",
     "experiment": "node scripts/experiment.mjs"
   }

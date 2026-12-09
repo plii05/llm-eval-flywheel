@@ -1,6 +1,6 @@
 # Flywheel · LLM Evaluation and Continuous Improvement
 
-**[Explore the refund evaluation report (中文)](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)**
+**[Explore the refund evaluation report (中文)](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)** · [Blind grading example: Are weekend payouts paused? (中文)](https://flywheel-refund-report.bushyolive1024.chatgpt.site/#weekend)
 
 Both versions passed all 20 cases. The candidate missed the one-second P95 time-to-first-token threshold. Explore the answers, grading evidence, and timings for each case.
 
@@ -144,14 +144,17 @@ Optional secrets: `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL`, `EMBEDDING_MODEL
 
 ## Source layout
 
-| Path | Contents |
+| Path | Purpose |
 | --- | --- |
-| `public/` | Workbench UI and localized workflow guides |
-| `src/` | Ingestion, evaluation, dataset governance, and release logic |
-| `scripts/` | Local server, Worker build, regression CLI, tool mock, and tests |
-| `drizzle/` | SQLite and D1 schema migration |
-| `examples/` | Sample regression report, blind-review ballot, and live refund suite |
-| `wrangler.toml` | Cloudflare Workers + D1 deploy template |
+| [public/](public/) | Workbench UI and bilingual workflow guides |
+| [src/](src/) | Worker API, replay and judging, privacy and release decisions |
+| [scripts/](scripts/) | Local server, build, regression runners and review tools |
+| [tests/](tests/) | Offline workbench tests and refund judge controls |
+| [examples/](examples/) | Demo report and blind review ballot |
+| [Refund experiment index](examples/refunds/README.md) | Six experiments with their inputs, workflows and outputs |
+| [.github/workflows/](.github/workflows/) | Offline CI and manually dispatched live evaluations |
+| [docs/screenshots/](docs/screenshots/) | Workbench screenshots |
+| [drizzle/](drizzle/) · [wrangler.toml](wrangler.toml) | Database migrations and Worker deployment configuration |
 
 ## License
 

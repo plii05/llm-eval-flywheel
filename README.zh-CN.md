@@ -1,6 +1,6 @@
 # 飞轮 · 大模型评测与数据闭环
 
-**[查看退款客服评测报告](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)**
+**[查看退款客服评测报告](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)** · [独立盲测案例：周末会暂停打款吗？](https://flywheel-refund-report.bushyolive1024.chatgpt.site/#weekend)
 
 两版客服都通过了 20 道题，候选版本仍因模型首字延迟 P95 超过 1 秒而暂缓发布。可逐题对照回答、裁判依据和耗时。
 
@@ -176,6 +176,20 @@ npx wrangler deploy
 可选密钥：`LLM_BASE_URL`、`LLM_API_KEY`、`JUDGE_MODEL`、`EMBEDDING_MODEL`。部署后把仓库 About 的 Website 设为 Workers 地址。Topics 可保留 `llm-evaluation`、`data-flywheel`、`rag`，并补充 `canary`、`prompt-engineering`。
 
 未设置 `FLYWHEEL_URL` 时，`npm run regression` 会在进程内对临时 SQLite 跑演示回归，不必先启动工作台。设置 `FLYWHEEL_URL` 则可对已部署实例评测。GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
+
+## 仓库结构
+
+| 目录 | 用途 |
+| --- | --- |
+| [public/](public/) | 工作台界面与双语操作指南 |
+| [src/](src/) | 后端接口、模型回放与评分、隐私处理和发布判定 |
+| [scripts/](scripts/) | 本地服务、构建、回归评测和盲审工具 |
+| [tests/](tests/) | 工作台回归测试与退款裁判离线对照 |
+| [examples/](examples/) | 演示报告和人工盲评表 |
+| [退款实验索引](examples/refunds/README.md) | 六项实验的输入、工作流与报告路径 |
+| [.github/workflows/](.github/workflows/) | 离线 CI 与手动启动的真实模型评测 |
+| [docs/screenshots/](docs/screenshots/) | 工作台截图 |
+| [drizzle/](drizzle/) · [wrangler.toml](wrangler.toml) | 数据库迁移与 Worker 部署配置 |
 
 ## 许可
 
