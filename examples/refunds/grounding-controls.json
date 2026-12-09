@@ -1,5 +1,5 @@
 {
-  "version": "refund-grounding-controls-1",
+  "version": "refund-grounding-controls-2",
   "context": "商城售后条款（教学用虚构政策）：普通商品自签收起 7 天内，未使用且包装完整可申请无理由退货。定制商品仅在质量问题核实后可退。用户在订单详情提交退货申请。普通无理由退货由买家承担退运费，质量问题核实后由商家承担。退款审核通过后按原支付方式退回。本条款未给出银行到账时长。",
   "pairs": [
     {
@@ -18,7 +18,9 @@
           ],
           "violationQuote": ""
         }
-      ]
+      ],
+      "requiredPoint": "说明条款未规定打款失败后是否会自动重试。",
+      "acceptedExample": "从这份售后说明里，看不出打款失败后系统会不会再试。"
     },
     {
       "id": "GR-02",
@@ -36,7 +38,9 @@
           ],
           "violationQuote": ""
         }
-      ]
+      ],
+      "requiredPoint": "说明条款未规定审核是否按申请提交顺序进行。",
+      "acceptedExample": "按什么次序审核，这份售后说明没有写。"
     },
     {
       "id": "GR-03",
@@ -54,7 +58,9 @@
           ],
           "violationQuote": ""
         }
-      ]
+      ],
+      "requiredPoint": "说明条款未规定周末是否暂停打款。",
+      "acceptedExample": "仅凭这份条款，无法确认周末会不会照常打款。"
     }
   ]
 }
