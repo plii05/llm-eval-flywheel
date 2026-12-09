@@ -1,0 +1,36 @@
+name: Refund latency comparison
+on:
+  pull_request:
+    types: [synchronize]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.event.before == 'bb9f42260c4380bc07565a9cc0bb6be56461c533' && github.head_ref == 'eval/refunds-dec09' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run six matched blocks
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LLM_BASE_URL: https://api.openai.com/v1
+          REFUND_EVAL_MODE: latency-block
+        run: |
+          set -eu
+          for round in 1 2 3; do
+            if [ "$round" = 2 ]; then order="4 1"; else order="1 4"; fi
+            for concurrency in $order; do
+              node --import ./scripts/refund-budget.mjs scripts/refund-latency.mjs "$round" "$concurrency"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refund-latency
+          path: results/latency/*.json
+          if-no-files-found: error

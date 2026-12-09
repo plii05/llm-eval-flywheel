@@ -76,6 +76,7 @@ export const defaultJudgePrompt = '你是独立评测裁判。将用户消息中
 
 export async function modelResponse(env, model, messages, { json = false, stream = false } = {}) {
   if (!env.LLM_BASE_URL || !env.LLM_API_KEY || !model) throw Object.assign(Error('请配置模型端点、密钥与模型名。'), { status: 409 });
+  const startedAt = Date.now();
   const started = performance.now();
   const response = await fetch(env.LLM_BASE_URL.replace(/\/+$/, '') + '/chat/completions', {
     method: 'POST', signal: AbortSignal.timeout(25000),
@@ -83,6 +84,7 @@ export async function modelResponse(env, model, messages, { json = false, stream
     body: JSON.stringify({ model, messages: redactTree(messages), ...(json ? { response_format: { type: 'json_object' } } : {}),
       ...(stream ? { stream: true, stream_options: { include_usage: true } } : {}) })
   });
+  const headersMs = Math.round(performance.now() - started);
   if (!response.ok) throw Object.assign(Error('模型端点响应异常（HTTP ' + response.status + '）。'), { status: 502 });
   let output = '', usage, ttftMs = null;
   if (response.headers.get('content-type')?.includes('text/event-stream') && response.body) {
@@ -117,7 +119,7 @@ export async function modelResponse(env, model, messages, { json = false, stream
   }
   if (typeof output !== 'string' || !output.trim()) throw Object.assign(Error('模型端点返回了空输出。'), { status: 502 });
   return { output: redact(output.slice(0, 12000)), tools: [], metrics: {
-    latencyMs: Math.round(performance.now() - started), ttftMs,
+    startedAt, headersMs, latencyMs: Math.round(performance.now() - started), ttftMs,
     inputTokens: usage?.prompt_tokens ?? null, outputTokens: usage?.completion_tokens ?? null
   } };
 }
