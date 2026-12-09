@@ -1,0 +1,33 @@
+name: Refund grounding blind regrade
+on:
+  pull_request:
+    types: [synchronize]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.event.before == '6cc75b1292efe5e3c365a5bdcdb642d33ecc0a1a' && github.head_ref == 'eval/refund-multiturn' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run budget-limited refund evaluation
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LLM_BASE_URL: https://api.openai.com/v1
+          REFUND_SUITE: multi-turn
+          REFUND_EVAL_MODE: judge-controls # shared 20-request limit
+          REPLAY_MODEL: gpt-6.1-terra
+          JUDGE_MODEL: gpt-6.1-terra
+          INPUT_USD_PER_MILLION: '1'
+          OUTPUT_USD_PER_MILLION: '5'
+        run: node --import ./scripts/refund-budget.mjs scripts/refund-grounding-blind.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grounding-blind
+          path: results/grounding-blind.json
+          if-no-files-found: error
