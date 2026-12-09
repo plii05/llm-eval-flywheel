@@ -13,4 +13,4 @@
 
 **离线验证**：在项目根目录运行 `npm test`。政策依据测试使用[已记录的裁判响应](grounding-judge-replay.json)，检查必答点、原句标记与通过判定。真实模型评测需在 GitHub Actions 手动启动，报告可从对应运行的 Artifacts 下载。
 
-[公开只读报告](https://flywheel-refund-report.bushyolive1024.chatgpt.site/) · [周末打款案例](https://flywheel-refund-report.bushyolive1024.chatgpt.site/#weekend)
+[公开只读报告](../../docs/refund-evaluation.md) · [周末打款案例](../../docs/refund-evaluation.md#周末打款案例)
