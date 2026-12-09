@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.event.before == '3062e469760bb190b48767059256444bfda34453' && github.head_ref == 'eval/refunds-dec09' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
+    if: github.event.before == '7f1106f3e3e14970c689e60f5c6bbd73c53093e0' && github.head_ref == 'eval/refunds-dec09' && github.event.pull_request.head.repo.full_name == 'plii05/llm-eval-flywheel' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
