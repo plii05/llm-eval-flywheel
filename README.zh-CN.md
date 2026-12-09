@@ -1,14 +1,16 @@
 # 飞轮 · 大模型评测与数据闭环
 
-**[在线体验工作台](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)** · **[查看退款评测报告](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)**
-
-两版客服都通过了 20 道题，候选版本仍因模型首字延迟 P95 超过 1 秒而暂缓发布。可逐题对照回答、裁判依据和耗时。
-
-[仓库内报告](docs/refund-evaluation.md) · [独立盲测案例：周末会暂停打款吗？](docs/refund-evaluation.md#周末打款案例)
+**[在线体验工作台](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)**
 
 [项目总结与作品集介绍](docs/project-summary.zh-CN.md) · [English README](README.md)
 
 飞轮是面向 Prompt、RAG 和 Agent 的大模型评测工作台。界面默认使用英文，在右上角可切换简体中文。默认数据来自模拟的电商售后场景，包含 42 条可查链路、24 条基准用例以及 3 次回归。概览的 7 日趋势使用标明来源的演示汇总。
+
+## 评测案例 · 退款客服
+
+基线版和候选版均通过了 20 道退款客服题。候选版满足 9 项发布条件中的 8 项：首字延迟 P95 为 1.374 秒，超过 1 秒上限，因此暂缓发布。
+
+[查看逐题回答、裁判依据和耗时](docs/refund-evaluation.md)
 
 ## 启动
 
