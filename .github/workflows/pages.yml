@@ -1,0 +1,68 @@
+name: Publish demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'src/**'
+      - 'scripts/browser-demo.mjs'
+      - 'scripts/build-pages.mjs'
+      - 'package.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-demo
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run build:pages
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build:pages
+      - name: Sync browser demo to the Pages branch
+        run: |
+          git fetch origin gh-pages main
+          if ! git diff --quiet HEAD origin/main -- public src scripts/browser-demo.mjs scripts/build-pages.mjs package.json; then
+            echo "A newer web version is already on main"
+            exit 1
+          fi
+          git worktree add --detach "$RUNNER_TEMP/site" origin/gh-pages
+          rsync -a --delete --exclude=.git --exclude=README.md dist/pages/ "$RUNNER_TEMP/site/"
+          cd "$RUNNER_TEMP/site"
+          touch .nojekyll
+          echo "$GITHUB_SHA" > revision.txt
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish web from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+      # Pushes by GITHUB_TOKEN do not trigger a Pages build on their own.
+      - name: Request a Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -1,6 +1,8 @@
 # 飞轮 · 大模型评测与数据闭环
 
-**[在线体验工作台](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)**
+**[中文在线演示](https://plii05.github.io/llm-eval-flywheel/zh/)** · [Cloudflare 数据库版](https://llm-eval-flywheel.lee00c-05.workers.dev/zh/)
+
+浏览器版可直接运行模拟回归、审核样本和导出数据，无需连接 Cloudflare 或模型服务。数据保存在当前标签页，关闭后会话结束。Cloudflare 版通过 D1 保存 24 小时的独立工作区。两种演示请仅使用模拟数据。
 
 [![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plii05/llm-eval-flywheel)
 
