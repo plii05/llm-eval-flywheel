@@ -2,6 +2,8 @@
 
 **[Open the live workbench](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)**
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plii05/llm-eval-flywheel)
+
 [简体中文](README.zh-CN.md)
 
 Flywheel turns production failures into versioned regression tests and uses the results to control canary releases. It is an evaluation workbench for teams iterating on prompts, retrieval pipelines, agents, and models.
@@ -72,7 +74,7 @@ To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**,
 
 The table uses the configured prices of $1 per million input tokens and $5 per million output tokens. The runner limits requests, input message bytes, and completion tokens per request. Actual charges depend on usage and provider pricing. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
 
-For the same bounded local regression, copy `.env.example` to `.env`, set `LLM_BASE_URL=https://api.openai.com/v1`, put your key in `LLM_API_KEY`, set both `REPLAY_MODEL` and `JUDGE_MODEL` to `gpt-6.1-terra`, and enter the token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
+For the same bounded local regression, copy `examples/local.env.example` to `.env`, set `LLM_BASE_URL=https://api.openai.com/v1`, put your key in `LLM_API_KEY`, set both `REPLAY_MODEL` and `JUDGE_MODEL` to `gpt-6.1-terra`, and enter the token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 
 Give reviewers only the ballot. Enter A, B or tie in the vote column and record the reason. For a fresh run, substitute its report and ballot paths below. To score the included ballot directly, enter votes and use the second command with its filename.
 
@@ -91,7 +93,7 @@ Calibration compares human votes with the combined first-attempt grading scores.
 
 ## Integration
 
-Use a backend service for ingestion. Set `INGEST_TOKEN` to require a Bearer token on trace and feedback requests. Environment settings are listed in [.env.example](.env.example). Export the variables in your shell before starting the server.
+Use a backend service for ingestion. Set `INGEST_TOKEN` to require a Bearer token on trace and feedback requests. Environment settings are listed in [examples/local.env.example](examples/local.env.example). Export the variables in your shell before starting the server.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -133,18 +135,13 @@ This workbench needs a server and database, so it is not a static GitHub Pages a
 npm run dev -- --host 127.0.0.1
 ```
 
-For a public demo URL, build the Worker and deploy with D1 using [wrangler.toml](wrangler.toml):
+### Public demo
 
-```bash
-npm run build
-npx wrangler d1 create flywheel
-# paste database_id into wrangler.toml, then:
-npx wrangler d1 migrations apply flywheel --remote
-npx wrangler secret put INGEST_TOKEN
-npx wrangler deploy
-```
+1. Click **Deploy to Cloudflare** above and authorize GitHub in your browser. Use a new repository name such as `llm-eval-flywheel-demo`. Cloudflare builds the copy. Changes to the upstream repository need to be synced separately.
+2. Choose a Worker name, create a new D1 database bound as `DB`, and keep `npm run build` and `npm run deploy`. The deploy script applies migrations before publishing. No model keys are needed.
+3. Open the returned Worker URL. Check `/health`, open `/zh` for Chinese, and run a demo regression. A separate browser profile should still show three seeded runs.
 
-Optional secrets: `LLM_BASE_URL`, `LLM_API_KEY`, `JUDGE_MODEL`, `EMBEDDING_MODEL`. The deployment command prints the URL for your instance.
+The [public entry point](src/cloudflare.js) uses a 24-hour browser cookie and isolated D1 workspaces. Expired workspaces are cleared in batches when new visitors arrive. Use synthetic data only. The demo ignores model credentials and disables external ingestion, signals and scheduled inspection. Public requests still use Cloudflare resources. For private evaluations use the local workflow above with [local settings](examples/local.env.example).
 
 ## Source layout
 

@@ -40,18 +40,27 @@ async function initialState() {
   return state;
 }
 
-async function load(db) {
+function workspaceStore(db) {
   if (!db) bad('数据存储尚未配置。', 503);
-  let row = await db.prepare('SELECT revision, body FROM flywheel_state WHERE id = 1').first();
+  if (typeof db.prepare !== 'function') return db;
+  return {
+    read: () => db.prepare('SELECT revision, body FROM flywheel_state WHERE id = 1').first(),
+    create: body => db.prepare('INSERT OR IGNORE INTO flywheel_state (id, revision, body) VALUES (1, 0, ?)').bind(body).run(),
+    save: (body, revision) => db.prepare('UPDATE flywheel_state SET body = ?, revision = revision + 1 WHERE id = 1 AND revision = ?').bind(body, revision).run()
+  };
+}
+
+async function load(db) {
+  const store = workspaceStore(db);
+  let row = await store.read();
   if (!row) {
-    const state = await initialState();
-    await db.prepare('INSERT OR IGNORE INTO flywheel_state (id, revision, body) VALUES (1, 0, ?)').bind(JSON.stringify(state)).run();
-    row = await db.prepare('SELECT revision, body FROM flywheel_state WHERE id = 1').first();
+    await store.create(JSON.stringify(await initialState()));
+    row = await store.read();
   }
   const state = JSON.parse(row.body);
   if (state.schemaVersion === workspaceSchemaVersion) return { revision: row.revision, state };
   upgradeState(state);
-  const updated = await db.prepare('UPDATE flywheel_state SET body = ?, revision = revision + 1 WHERE id = 1 AND revision = ?').bind(JSON.stringify(state), row.revision).run();
+  const updated = await store.save(JSON.stringify(state), row.revision);
   return updated.meta.changes === 1 ? { revision: row.revision + 1, state } : load(db);
 }
 
@@ -61,7 +70,7 @@ async function change(db, update) {
     const response = update(state);
     const body = JSON.stringify(state);
     if (new TextEncoder().encode(body).length > 1700000) bad('当前工作区达到存储上限，请使用独立存储部署。', 413);
-    const saved = await db.prepare('UPDATE flywheel_state SET body = ?, revision = revision + 1 WHERE id = 1 AND revision = ?').bind(body, revision).run();
+    const saved = await workspaceStore(db).save(body, revision);
     if (saved.meta.changes === 1) return response;
   }
   bad('工作区刚刚发生更新，请重试。', 409);

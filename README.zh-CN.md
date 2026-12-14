@@ -2,6 +2,8 @@
 
 **[在线体验工作台](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)**
 
+[![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plii05/llm-eval-flywheel)
+
 [项目总结](docs/project-summary.zh-CN.md) · [English README](README.md)
 
 飞轮是面向 Prompt、RAG 和 Agent 的大模型评测工作台。界面默认使用英文，在右上角可切换简体中文。默认数据来自模拟的电商售后场景，包含 42 条可查链路、24 条基准用例以及 3 次回归。概览的 7 日趋势使用标明来源的演示汇总。
@@ -67,7 +69,7 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 表中预算按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算。脚本限制请求次数、输入消息字节数和单次输出 Token 数，实际费用取决于用量和计费单价。启动前请核对模型单价。六项工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
 
-如需本地执行相同限额的退款回归，复制 `.env.example` 为 `.env`，设置 `LLM_BASE_URL=https://api.openai.com/v1`，将密钥填入 `LLM_API_KEY`，把 `REPLAY_MODEL` 和 `JUDGE_MODEL` 均设为 `gpt-6.1-terra`，并填写 Token 单价，再运行：
+如需本地执行相同限额的退款回归，复制 `examples/local.env.example` 为 `.env`，设置 `LLM_BASE_URL=https://api.openai.com/v1`，将密钥填入 `LLM_API_KEY`，把 `REPLAY_MODEL` 和 `JUDGE_MODEL` 均设为 `gpt-6.1-terra`，并填写 Token 单价，再运行：
 
 ```bash
 node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live
@@ -166,18 +168,13 @@ LLM 裁判批次记录基准快照、发给模型端点的裁判模型标识和�
 npm run dev -- --host 127.0.0.1
 ```
 
-公开演示地址可用 [wrangler.toml](wrangler.toml) 部署到 Workers + D1：
+### 公开演示部署
 
-```bash
-npm run build
-npx wrangler d1 create flywheel
-# 将 database_id 写入 wrangler.toml 后：
-npx wrangler d1 migrations apply flywheel --remote
-npx wrangler secret put INGEST_TOKEN
-npx wrangler deploy
-```
+1. 点击页首的 **Deploy to Cloudflare**，在自己的浏览器中连接 GitHub。新仓库可命名为 `llm-eval-flywheel-demo`。Cloudflare 从副本构建，原仓库后续更新需要同步到副本。
+2. 选择 Worker 名称，新建 D1 数据库并保留绑定名 `DB`。构建命令用 `npm run build`，部署命令用 `npm run deploy`。部署时会自动建表，无需输入模型密钥。
+3. 打开部署完成后返回的地址。访问 `/health` 检查服务，访问 `/zh` 打开中文工作台。运行一次模拟回归，再用独立浏览器打开，仍应看到初始的三次回归。
 
-可选密钥：`LLM_BASE_URL`、`LLM_API_KEY`、`JUDGE_MODEL`、`EMBEDDING_MODEL`。部署命令会输出该实例的访问地址。
+[公开演示入口](src/cloudflare.js) 通过有效期为 24 小时的浏览器 Cookie 隔离 D1 工作区。新访客进入时分批清理过期记录。仅使用模拟数据，公开入口忽略模型密钥，并关闭外部采集、信号写入和定时抽检接口。访问仍消耗 Cloudflare 资源。私有评测可按上文的[本地配置示例](examples/local.env.example)运行。
 
 未设置 `FLYWHEEL_URL` 时，`npm run regression` 会在进程内运行演示回归，默认复用 `.data/ci-regression.sqlite`。可通过 `FLYWHEEL_DB` 指定其他文件。运行该命令前无需启动工作台。设置 `FLYWHEEL_URL` 则可对已部署实例评测。GitHub Actions 会在推送与 PR 上运行测试、Worker 构建、演示回归（`v2.4.0` vs `v2.3.1`）和演示实验。
 

@@ -6,3 +6,6 @@ dist/
 node_modules/
 *.sqlite*
 results/
+.wrangler/
+.dev.vars
+.dev.vars.*
