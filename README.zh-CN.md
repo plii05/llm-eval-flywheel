@@ -171,7 +171,7 @@ npm run dev -- --host 127.0.0.1
 ### 公开演示部署
 
 1. 点击页首的 **Deploy to Cloudflare**，在自己的浏览器中连接 GitHub。新仓库可命名为 `llm-eval-flywheel-demo`。Cloudflare 从副本构建，原仓库后续更新需要同步到副本。
-2. 选择 Worker 名称，新建 D1 数据库并保留绑定名 `DB`。构建命令用 `npm run build`，部署命令用 `npm run deploy`。部署时会自动建表，无需输入模型密钥。
+2. 选择 Worker 名称，新建 D1 数据库并保留绑定名 `DB`。构建命令用 `npm run build`，部署命令用 `npm run deploy`。如果直接连接原 GitHub 仓库，可保留 `npm run build` 和 `npx wrangler deploy`。Wrangler 按名称创建或复用 D1，首次访问接口时自动创建演示表和索引。无需填写占位 ID 或模型密钥。
 3. 打开部署完成后返回的地址。访问 `/health` 检查服务，访问 `/zh` 打开中文工作台。运行一次模拟回归，再用独立浏览器打开，仍应看到初始的三次回归。
 
 [公开演示入口](src/cloudflare.js) 通过有效期为 24 小时的浏览器 Cookie 隔离 D1 工作区。新访客进入时分批清理过期记录。仅使用模拟数据，公开入口忽略模型密钥，并关闭外部采集、信号写入和定时抽检接口。访问仍消耗 Cloudflare 资源。私有评测可按上文的[本地配置示例](examples/local.env.example)运行。

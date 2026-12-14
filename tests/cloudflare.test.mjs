@@ -7,8 +7,7 @@ import demo from '../src/cloudflare.js';
 test('public Cloudflare sessions isolate writes, reject private routes and ignore model credentials', async t => {
   const DB = sqlite();
   t.after(() => DB.close());
-  const migration = readFileSync(new URL('../drizzle/0002_demo_sessions.sql', import.meta.url), 'utf8');
-  for (const sql of migration.split(';').filter(s => s.trim())) await DB.prepare(sql).run();
+  assert.equal(await DB.prepare("SELECT name FROM sqlite_master WHERE name='demo_sessions'").first(), null);
   const env = { DB, LLM_BASE_URL: 'https://invalid.example', LLM_API_KEY: 'test-only', JUDGE_MODEL: 'test' };
   const call = (path, cookie = '', data, origin = 'https://demo.example') =>
     demo.fetch(new Request('https://demo.example/api/' + path, {
@@ -40,4 +39,12 @@ test('public Cloudflare sessions isolate writes, reject private routes and ignor
   assert.equal((await call('regression', a, {})).status, 401);
   assert.notEqual(await open(a), a);
   assert.equal((await DB.prepare('SELECT COUNT(*) AS n FROM demo_sessions').first()).n, 1);
+});
+
+test('direct deploy uses a provisionable D1 binding and reports missing DB clearly', async () => {
+  const config = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  assert.match(config, /^binding = "DB"$/m);
+  assert.doesNotMatch(config, /^\s*database_id\s*=\s*"00000000-/m);
+  const response = await demo.fetch(new Request('https://demo.example/api/state'), {});
+  assert.equal(response.status, 503);
 });

@@ -1,5 +1,14 @@
 // Public template only. Keep the private workbench and its model credentials separate.
 import worker from '../dist/server/index.js';
+import demoSchema from '../dist/server/demo-schema.js';
+
+const initialized = new WeakSet();
+async function ensureDemoSchema(db) {
+  if (initialized.has(db)) return;
+  // Concurrent cold starts can safely execute the same IF NOT EXISTS statements.
+  for (const sql of demoSchema) await db.prepare(sql).run();
+  initialized.add(db);
+}
 
 const lifetime = 86400;
 const cookie = '__Host-flywheel';
@@ -15,6 +24,8 @@ export default {
       return new Response('Unavailable in public demo', { status: 403 });
     }
     const db = env.DB;
+    if (!db) return Response.json({ error: 'Missing D1 binding DB.' }, { status: 503 });
+    await ensureDemoSchema(db);
     const now = Math.floor(Date.now() / 1000);
     const token = (request.headers.get('Cookie') || '').split(';').map(s => s.trim())
       .find(s => s.startsWith(cookie + '='))?.slice(cookie.length + 1);

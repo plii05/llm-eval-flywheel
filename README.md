@@ -138,7 +138,7 @@ npm run dev -- --host 127.0.0.1
 ### Public demo
 
 1. Click **Deploy to Cloudflare** above and authorize GitHub in your browser. Use a new repository name such as `llm-eval-flywheel-demo`. Cloudflare builds the copy. Changes to the upstream repository need to be synced separately.
-2. Choose a Worker name, create a new D1 database bound as `DB`, and keep `npm run build` and `npm run deploy`. The deploy script applies migrations before publishing. No model keys are needed.
+2. Choose a Worker name, create a new D1 database bound as `DB`, and keep `npm run build` and `npm run deploy`. For a direct connection to this GitHub repository, use `npm run build` and `npx wrangler deploy`. Wrangler provisions or reuses D1 by name without a placeholder ID. The first API request initializes the demo table and index. No model keys are needed.
 3. Open the returned Worker URL. Check `/health`, open `/zh` for Chinese, and run a demo regression. A separate browser profile should still show three seeded runs.
 
 The [public entry point](src/cloudflare.js) uses a 24-hour browser cookie and isolated D1 workspaces. Expired workspaces are cleared in batches when new visitors arrive. Use synthetic data only. The demo ignores model credentials and disables external ingestion, signals and scheduled inspection. Public requests still use Cloudflare resources. For private evaluations use the local workflow above with [local settings](examples/local.env.example).

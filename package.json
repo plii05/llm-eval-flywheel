@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node --no-warnings scripts/dev.mjs",
     "build": "node scripts/build.mjs",
-    "deploy": "npx --yes wrangler@4.173.1 d1 migrations apply DB --remote && npx --yes wrangler@4.173.1 deploy",
+    "deploy": "npx --yes wrangler@4.173.1 deploy",
     "pretest": "npm run build",
     "test": "node --no-warnings --test tests/workbench.test.mjs tests/refund-controls.test.mjs tests/cloudflare.test.mjs",
     "regression": "node scripts/ci.mjs",
