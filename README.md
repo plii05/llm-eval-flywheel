@@ -1,6 +1,6 @@
 # Flywheel · LLM Evaluation and Continuous Improvement
 
-**[Browser demo](https://plii05.github.io/llm-eval-flywheel/)** · [Cloudflare demo with D1](https://llm-eval-flywheel.lee00c-05.workers.dev/)
+**[Browser demo](https://plii05.github.io/llm-eval-flywheel/)** · [Cloudflare demo with D1](https://llm-eval-flywheel.lee00c-05.workers.dev/) · [Original demo on ChatGPT Sites](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)
 
 The browser demo runs the regression engine, case reviews and exports in your tab. It uses synthetic data and tab storage, with no calls to Cloudflare or model providers. Close the tab to end the session. Use the Cloudflare version for a 24-hour database-backed session. Use sample data only.
 
