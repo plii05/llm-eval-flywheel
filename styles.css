@@ -197,6 +197,9 @@ pre, .pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 ui-m
 .tabs button { color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px 5px; font-size: 12px; }
 .tabs button.active { color: #a43a33; border-color: var(--accent); font-weight: 700; }
 .initial { display: grid; place-content: center; justify-items: center; gap: 10px; min-height: 100dvh; color: #5b6678; }
+/* Keep recovery available even if the main JavaScript module never loads. */
+.slow-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; animation: delayed-actions 1ms 8s backwards; }
+@keyframes delayed-actions { from { visibility: hidden; } to { visibility: visible; } }
 .spinner { width: 23px; height: 23px; border: 2px solid #ebd8d6; border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #toast { position: fixed; bottom: 18px; right: 20px; z-index: 20; max-width: min(400px, calc(100vw - 40px)); pointer-events: none; }

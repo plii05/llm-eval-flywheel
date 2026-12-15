@@ -10,10 +10,24 @@
   <link rel="alternate" hreflang="en" href="../">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../styles.css">
+  <link rel="modulepreload" href="../app.js">
+  <link rel="modulepreload" href="../scripts/browser-demo.mjs">
+  <link rel="modulepreload" href="../src/worker.js">
+  <link rel="modulepreload" href="../src/evaluate.js">
+  <link rel="modulepreload" href="../src/operations.js">
+  <link rel="modulepreload" href="../src/governance.js">
+  <link rel="modulepreload" href="../src/privacy.js">
+  <link rel="modulepreload" href="../src/seed.js">
 </head>
 <body>
   <div id="app">
-    <div class="initial"><span class="spinner"></span><p>Loading the Flywheel workspace</p></div>
+    <div class="initial">
+      <span class="spinner"></span><p>Loading the Flywheel workspace</p>
+      <form class="slow-start" method="get">
+        <button type="submit" class="button">Reload</button>
+        <a class="button" href="../refunds.html?lang=en">View refund study</a>
+      </form>
+    </div>
   </div>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
