@@ -373,3 +373,67 @@ test('tool mock returns fixtures and never dispatches an unexpected call', async
     assert.equal(tools.calls[1].result.error, 'No matching mock fixture');
   }
 });
+
+test('a later failure is archived with the failed answer and metrics, not the first success', async t => {
+  const call = fixture(t);
+  const samples = await call('/api/golden');
+  const observations = replays(samples);
+  const failed = observations['GC-101'].candidate[2];
+  failed.output = '请联系人工客服。';
+  failed.metrics = { ...telemetry, ttftMs: 673 };
+  const run = await call('/api/regression', { candidate: 'v2.4.0', observations }, 201);
+  const row = run.rows.find(item => item.id === 'GC-101');
+  assert.equal(row.candidate.passed, false);
+  assert.equal(row.candidate.attempts[0].passed, true);
+  const item = await call('/api/case/from-run', { runId: run.id, sampleId: row.id }, 201);
+  const trace = (await call('/api/state')).traces.find(trace => trace.id === item.traceId);
+  assert.equal(trace.output, failed.output);
+  const { redact } = await import('../src/privacy.js');
+  assert.equal(redact('联系人张三，联系人工客服。'), '联系人[姓名]，联系人工客服。');
+  assert.equal(redact('联系人：张三。'), '联系人：[姓名]。');
+  assert.equal(trace.ttftMs, 673);
+  assert.match(item.note, /3/);
+  assert.match(item.note, /7 天/);
+});
+
+test('variance tolerance cannot waive mandatory policy or faithfulness checks', async t => {
+  const { regression } = await import('../src/evaluate.js');
+  const scores = {mustMet:false, violationQuote:'', unsupportedQuotes:[], faithfulness:100,
+    instruction:100, relevance:100, reasoning:'fixture'};
+  t.mock.method(globalThis, 'fetch', async () => Response.json({choices:[{message:{content:JSON.stringify(scores)}}]}));
+  const state = { config:{minPass:90, minCritical:100, criticalRepeats:3, stabilityVariance:100},
+    golden:[{id:'RF', input:'退货条件？', critical:true, required:[], forbidden:[], policy:'退款'}],
+    versions:[{id:'base'}, {id:'next'}] };
+  const attempt = {output:'按原支付方式退款。', metrics:telemetry};
+  const both = Array(3).fill(attempt);
+  const check = () => regression(state, {candidate:'next', baseline:'base', judgeMode:'llm',
+    observations:{RF:{baseline:both,candidate:both}}}, {LLM_BASE_URL:'https://fixture.invalid',LLM_API_KEY:'test',JUDGE_MODEL:'fixture'});
+  assert.equal((await check()).passed, false);
+  Object.assign(scores, {mustMet:true, violationQuote:'按原支付方式退款'});
+  assert.equal((await check()).passed, false);
+  Object.assign(scores, {violationQuote:'', faithfulness:69});
+  assert.equal((await check()).passed, false);
+  scores.faithfulness = 100;
+  assert.equal((await check()).passed, true);
+});
+
+test('outdated regression cannot increase traffic but may reduce it or roll back', async t => {
+  const call = fixture(t);
+  const {id} = await call('/api/release', {runId:'EV-0842', percent:15}, 201);
+  await call('/api/config', {minPass:99}, 201);
+  await call('/api/release/update', {id, action:'adjust', percent:30}, 409);
+  await call('/api/release/update', {id, action:'adjust', percent:5}, 201);
+  await call('/api/release/update', {id, action:'promote'}, 409);
+  await call('/api/release/update', {id, action:'rollback'}, 201);
+});
+
+test('a historical variance override without mandatory-check evidence needs a fresh run', async () => {
+  const { eligibleRun, gateSnapshot } = await import('../src/governance.js');
+  const state = {datasetRevision:1, config:{baseline:'base', stabilityVariance:50}};
+  const side = {passed:true, stability:{allPassed:false}};
+  const run = {passed:true,baseline:'base',datasetRevision:1,gateConfig:gateSnapshot(state),
+    rows:[{critical:true, baseline:side, candidate:side}]};
+  assert.equal(eligibleRun(state,run,{}),false);
+  side.stability.mandatoryChecksPassed=true;
+  assert.equal(eligibleRun(state,run,{}),true);
+});

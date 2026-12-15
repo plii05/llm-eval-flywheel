@@ -1,20 +1,21 @@
 # 飞轮 · 大模型评测与数据闭环
 
-**[中文在线演示](https://plii05.github.io/llm-eval-flywheel/zh/)** · [Cloudflare 数据库版](https://llm-eval-flywheel.lee00c-05.workers.dev/zh/)
+**[中文在线演示](https://plii05.github.io/llm-eval-flywheel/zh/)** · [退款客服实测报告](https://plii05.github.io/llm-eval-flywheel/refunds.html) · [四轮迭代案例](docs/refund-iterations.md) · [项目总结](docs/project-summary.zh-CN.md) · [English](README.md)
 
-浏览器版可直接运行模拟回归、审核样本和导出数据，无需连接 Cloudflare 或模型服务。数据保存在当前标签页，关闭后会话结束。Cloudflare 版通过 D1 保存 24 小时的独立工作区。两种演示请仅使用模拟数据。
+[![CI](https://github.com/plii05/llm-eval-flywheel/actions/workflows/ci.yml/badge.svg)](https://github.com/plii05/llm-eval-flywheel/actions/workflows/ci.yml) [![Publish demo](https://github.com/plii05/llm-eval-flywheel/actions/workflows/pages.yml/badge.svg)](https://github.com/plii05/llm-eval-flywheel/actions/workflows/pages.yml)
 
-[![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plii05/llm-eval-flywheel)
+飞轮用于评估提示词、检索策略和工具调用的改动。团队可以从错误回答追溯原因，把修正后的样本加入基准集，比较新旧版本，再根据质量、延迟和成本决定能否灰度发布。
 
-[项目总结](docs/project-summary.zh-CN.md) · [English README](README.md)
+**在线演示**内置 42 条链路、24 条基准用例和 3 次模拟回归。可以直接运行评测、审核样本、导出数据。演示仅使用当前标签页存储，无需登录或模型密钥。请只输入模拟数据。
 
-飞轮是面向 Prompt、RAG 和 Agent 的大模型评测工作台。界面默认使用英文，在右上角可切换简体中文。默认数据来自模拟的电商售后场景，包含 42 条可查链路、24 条基准用例以及 3 次回归。概览的 7 日趋势使用标明来源的演示汇总。
+## 退款客服实测 · 为什么 20 题全过仍暂缓发布？
 
-## 真实模型评测 · 退款客服（refunds-2）
+固定真实模型和虚构商城政策，两版提示词均通过 20/20 题。候选版首字延迟 P95 从 1.703 秒降至 1.374 秒，仍超过 1 秒上限，单次回答成本增加 18.69%。九项发布条件满足八项，**暂缓发布**。
 
-基线版和候选版均通过了 20 道退款客服题。候选版满足 9 项发布条件中的 8 项：首字延迟 P95 为 1.374 秒，超过 1 秒上限，因此暂缓发布。
+[筛选逐题回答与首字延迟](https://plii05.github.io/llm-eval-flywheel/refunds.html#cases) · [原始 JSON](examples/refunds/EV-484074.json) · [文字版报告](docs/refund-evaluation.md)
 
-[查看逐题回答、裁判依据和耗时](docs/refund-evaluation.md)
+- `npm run verify:refunds` 用已保存的记录复算指标和发布判定。5 组多轮对话与 3 组裁判盲测单独分析，不计入 20 题通过率。
+- `npm run demo:loop` 在内存中演练漏检、复核、补题、重评、10% 灰度与回滚。四轮均用预置回答与模拟耗时。两条命令都不调用模型。
 
 ## 启动
 
@@ -137,7 +138,7 @@ FLYWHEEL_JUDGE=llm npm run regression -- my-candidate my-baseline
 - 采集入口在保存前对文本和结构化字段遮盖常见手机号、邮箱、身份证号、带标记的订单号和上下文可识别的姓名。使用不含个人信息的技术 ID。线上抽检默认将 5% 的无反馈链路加入持久队列，采集请求返回后执行。反馈在抽检提交前到达时跳过该任务。本地部署每 30 秒检查队列。若设置等待窗口，Hosted 部署由后续采集或反馈触发到期任务处理，也可由业务调度调用 `POST /api/online/tick`。具备 Worker Cron 的部署可直接使用 `scheduled` 入口。
 - 设置 `EMBEDDING_MODEL` 后，聚类使用同一兼容端点的 `/embeddings`；配置裁判模型后可提供簇标题、建议根因和证据。未配置时使用本地文本相似度与规则。聚类基于最近至多 400 条有链路的案例。
 - 链路可通过相同 `sessionId` 和递增 `turnIndex` 组成 Session，也可提交 `turns: [{role,content}]`。会话用例重放历史消息并评测末轮回答。Agent 回放接收外部执行器记录的工具轨迹，工具约束可检查顺序、相同参数的重复调用和三次重复子序列。
-- 回归对关键用例默认要求基线和候选独立执行三次。外部回放的每个侧别可提交数组，数组中的每次回放均可带 `metrics: {latencyMs,ttftMs,inputTokens,outputTokens,costUsd}`。客户端未提供 `costUsd` 时按配置的输入与输出 Token 单价估算。从兼容模型流式响应测量首字延迟。配置启用的指标缺失时会拦截发布。稳定性报告记录已完成的通过次数、通过比例、得分方差和是否完成全部计划回放。默认要求候选在该关键用例的三次回放中全部通过。未完成用例按基线和候选分别计数。批次通过率是完整通过的用例数除以计划用例总数。有未完成用例时，发布卡点会拦截该批结果。启用关键用例的方差策略后，完整回放即使未全部通过，也可在平均分 ≥ 80 且得分方差不超过配置上限时满足稳定性要求。旧版 API 的 `passAtK` 字段保留给已有客户端，含义为至少成功一次的估计概率。
+- 回归对关键用例默认要求基线和候选独立执行三次。外部回放的每个侧别可提交数组，数组中的每次回放均可带 `metrics: {latencyMs,ttftMs,inputTokens,outputTokens,costUsd}`。客户端未提供 `costUsd` 时按配置的输入与输出 Token 单价估算。从兼容模型流式响应测量首字延迟。配置启用的指标缺失时会拦截发布。稳定性报告记录已完成的通过次数、通过比例、得分方差和是否完成全部计划回放。默认要求候选在该关键用例的三次回放中全部通过。未完成用例按基线和候选分别计数。批次通过率是完整通过的用例数除以计划用例总数。有未完成用例时，发布卡点会拦截该批结果。方差策略仅容许综合评分波动，须完整回放、均分 ≥ 80、方差不超过配置上限，且每次都通过规则、政策和忠实度检查。发布条件变化后，扩大流量和全量发布都需要重新通过评测，仍可降流量或回滚。旧版 API 的 `passAtK` 字段保留给已有客户端，含义为至少成功一次的估计概率。
 - 用例新增、修订、移出或恢复均保留快照。训练与 Few-shot 数据导出会记录使用，活动基准与其同输入或同来源变体的冲突会被拦截。生成的变体经人工确认后可批量写入同一快照。
 - 调试台可以对一至十条 Bad Case 进行模型回放或规则预览。Top-K 截取已记录的召回结果；若需要验证业务侧重新检索，使用外部回放提交实际输出。
 - 灰度时将路由返回的 `releaseId`、`version` 以及 `error: true` 或 5xx `statusCode` 写回链路。自动熔断使用真实流量的滚动窗口，达到最少样本量后，超出点踩率或报错率阈值会切回基线并在工作台记录告警。Hosted 私有部署的服务调用可使用平台提供的服务凭证，CI 支持 `FLYWHEEL_SITES_TOKEN`。
@@ -162,17 +163,17 @@ const replay = { output: '可在签收后 7 天内申请退款。', tools: tools
 
 LLM 裁判批次记录基准快照、发给模型端点的裁判模型标识和不可变的裁判 Prompt 版本。横向比较时使用相同三项配置，并优先使用固定版本的模型标识。人工校准的分组也采用裁判模型和 Prompt 版本组合。历史批次缺少模型标识时会保留缺失状态。
 
-## 部署到 Cloudflare Workers
+## 部署与可用性
 
-飞轮需要服务端与数据库，**不能**用纯静态 GitHub Pages 托管完整工作台。本地演示：
+[GitHub Pages](https://plii05.github.io/llm-eval-flywheel/zh/) 为主演示。运行 `npm run build:pages` 后，通过 HTTP 提供 `dist/pages/` 即可复现。需要保留 24 小时工作区时可使用 [Cloudflare 数据库版](https://llm-eval-flywheel.lee00c-05.workers.dev/zh/)。[旧版 ChatGPT Sites](https://data-flywheel-studio.toastycrystal32.chatgpt.site/) 作为历史入口保留，版本可能不同。备用域名连接超时或出现证书警告时请直接使用主站。
 
-```bash
-npm run dev -- --host 127.0.0.1
-```
+[部署检查说明](docs/deployment.md)涵盖双语页面、D1 初始化、回归记录读取与导出。真实流量采集与模型密钥应放在受控的私有环境。
+
+[![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plii05/llm-eval-flywheel)
 
 ### 公开演示部署
 
-1. 点击页首的 **Deploy to Cloudflare**，在自己的浏览器中连接 GitHub。新仓库可命名为 `llm-eval-flywheel-demo`。Cloudflare 从副本构建，原仓库后续更新需要同步到副本。
+1. 点击上方的 **Deploy to Cloudflare**，在自己的浏览器中连接 GitHub。新仓库可命名为 `llm-eval-flywheel-demo`。Cloudflare 从副本构建，原仓库后续更新需要同步到副本。
 2. 选择 Worker 名称，新建 D1 数据库并保留绑定名 `DB`。构建命令用 `npm run build`，部署命令用 `npm run deploy`。如果直接连接原 GitHub 仓库，可保留 `npm run build` 和 `npx wrangler deploy`。Wrangler 按名称创建或复用 D1，首次访问接口时自动创建演示表和索引。无需填写占位 ID 或模型密钥。
 3. 打开部署完成后返回的地址。访问 `/health` 检查服务，访问 `/zh` 打开中文工作台。运行一次模拟回归，再用独立浏览器打开，仍应看到初始的三次回归。
 

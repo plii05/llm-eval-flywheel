@@ -10,6 +10,14 @@ async function ensureDemoSchema(db) {
   initialized.add(db);
 }
 
+function readiness(request, ok) {
+  const body = JSON.stringify({ok, database: ok ? 'ready' : 'unavailable'});
+  return new Response(request.method === 'HEAD' ? null : body, {status: ok ? 200 : 503,
+    headers: {'Content-Type':'application/json', 'Cache-Control':'no-store'}});
+}
+const unavailableDB = (error = 'Demo database temporarily unavailable.') =>
+  Response.json({error}, {status:503, headers:{'Cache-Control':'no-store'}});
+
 const lifetime = 86400;
 const cookie = '__Host-flywheel';
 const privateRoutes = new Set(['/api/ingest', '/api/signal', '/api/online/tick']);
@@ -19,13 +27,26 @@ const unavailable = () => Response.json({ error: 'Reload the demo to start a new
 export default {
   async fetch(request, env, context) {
     const { pathname, origin } = new URL(request.url);
-    if (!pathname.startsWith('/api/')) return worker.fetch(request, {}, context);
-    if (privateRoutes.has(pathname) || (request.headers.has('Origin') && request.headers.get('Origin') !== origin)) {
+    const health = pathname === '/health';
+    if (health && !['GET','HEAD'].includes(request.method)) return new Response(null, { status: 405 });
+    if (!health && !pathname.startsWith('/api/')) return worker.fetch(request, {}, context);
+    const crossOrigin = request.headers.has('Origin') && request.headers.get('Origin') !== origin;
+    if (!health && (privateRoutes.has(pathname) || crossOrigin)) {
       return new Response('Unavailable in public demo', { status: 403 });
     }
     const db = env.DB;
-    if (!db) return Response.json({ error: 'Missing D1 binding DB.' }, { status: 503 });
-    await ensureDemoSchema(db);
+    if (!db) return health ? readiness(request, false) : unavailableDB('Missing D1 binding DB.');
+    try {
+      await ensureDemoSchema(db);
+      if (health) {
+        // Check the columns used by the scoped store without opening a visitor session.
+        await db.prepare('SELECT id, revision, body, expires FROM demo_sessions LIMIT 0').first();
+        return readiness(request, true);
+      }
+    } catch {
+      initialized.delete(db);
+      return health ? readiness(request, false) : unavailableDB();
+    }
     const now = Math.floor(Date.now() / 1000);
     const token = (request.headers.get('Cookie') || '').split(';').map(s => s.trim())
       .find(s => s.startsWith(cookie + '='))?.slice(cookie.length + 1);

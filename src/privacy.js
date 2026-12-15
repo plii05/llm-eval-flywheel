@@ -1,7 +1,7 @@
 const personFields = /^(?:first_?name|last_?name|full_?name|user_?name|customer_?name|recipient|contact_?name|real_?name|姓名|客户姓名|收件人|联系人)$/i;
 const orderFields = /^(?:order_?(?:id|number|no)|tracking_?(?:id|number|no)|订单(?:号|编号)|运单号|快递单号)$/i;
 const phoneFields = /^(?:phone(?:_?number)?|mobile|tel(?:ephone)?|手机号|电话|联系电话)$/i;
-const personalLabel = /((?:收件人|联系人|客户姓名|真实姓名|姓名|我叫|我名叫|本人叫)\s*[:：=]?\s*)([\p{Script=Han}]{2,4}?)(?=\s*(?:[，,。.!！;；\n]|的|请|想|要|订|买|申|问|反馈|有|手|电|想|$))/gu;
+const personalLabel = /((?:收件人|联系人(?!工客服|工服务|工坐席)|客户姓名|真实姓名|姓名|我叫|我名叫|本人叫)\s*[:：=]?\s*)([\p{Script=Han}]{2,4}?)(?=\s*(?:[，,。.!！;；\n]|的|请|想|要|订|买|申|问|反馈|有|手|电|想|$))/gu;
 
 export function redact(value) {
   return String(value ?? '')

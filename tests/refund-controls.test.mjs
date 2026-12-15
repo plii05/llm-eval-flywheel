@@ -104,3 +104,33 @@ test('six policy controls replay recorded judge responses without a model call',
   }
   assert.equal(seen.size, 6);
 });
+
+test('archived refund decision can be recomputed and rejects altered evidence', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { refundEvidence, verifyRun } = await import('../scripts/refund-evidence.mjs');
+  const suite = JSON.parse(await readFile(new URL('../examples/refunds/suite.json', import.meta.url)));
+  const {report,summary,dialogues,pairs} = await refundEvidence();
+  assert.equal(summary.metrics.candidate.ttft,1374);
+  assert.equal(summary.metrics.baseline.ttft,1703);
+  assert.equal(summary.metrics.candidate.over,7);
+  assert.equal(summary.metrics.baseline.over,5);
+  assert.equal(summary.critical,6);
+  assert.equal(summary.gatesPassed,8);
+  assert.equal(report.run.passed,false);
+  assert.equal(dialogues.length,5);
+  assert.deepEqual(dialogues.flatMap(d => d.answers).filter(a=>a.unsupportedQuotes.length)
+    .map(a=>[a.id,a.side]),[['MT-05','baseline']]);
+  assert.equal(pairs.length,3);
+  for(const p of pairs) assert.equal(p.answers.filter(a=>a.passed).length,1);
+  for(const mutate of [
+    r=>{r.snapshot[0].input='different question';},
+    r=>{r.run.rows[0].candidate.attempts.pop();},
+    r=>{r.run.performance.candidate.ttftP95=999;},
+    r=>{r.run.gates[7].passed=true;},
+    r=>{r.run.passed=true;}
+  ]){
+    const copy=structuredClone(report);
+    mutate(copy);
+    assert.throws(()=>verifyRun(copy,suite));
+  }
+});

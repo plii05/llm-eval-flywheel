@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { isEnglish, t } from './i18n.js';
 import { I, esc, fmt, pct, time, btn, badge, actionLink, title, panelHead, table, row, mono, gateBadge } from './ui.js';
 
 export function runRows(runs, short = false) {
@@ -31,7 +31,8 @@ export function overview(state, range, workflowHref) {
   const active = state.releases.find(rel => rel.status === 'canary');
   const delta = last ? Math.round((last.pass - last.baselinePass) * 10) / 10 : 0;
   return title(t('闭环概览'), t('追踪模型表现，从真实交互中发现并修复问题。'),
-    btn(t('接入采集'), 'bracket', 'guide') + btn(t('运行评测'), 'play', 'new-run', 'primary')) +
+    '<a class="button" href="' + esc(new URL('./refunds.html' + (isEnglish ? '?lang=en' : ''),import.meta.url).href) + '">' +
+    I('flask') + t('退款实测报告') + '</a>' + btn(t('接入采集'), 'bracket', 'guide') + btn(t('运行评测'), 'play', 'new-run', 'primary')) +
     '<div class="metrics">' +
       metric(t('累计采集链路'), 'blue', 'activity', fmt(collected), ('<span>' + t('含') + ' ') + fmt(state.sampleTrend.reduce((n, v) => n + v.traffic, 0)) + (' ' + t('条演示汇总') + '</span>'), 'traces') +
       metric(t('基准用例'), 'purple', 'database', fmt(state.golden.length), ('<span>' + t('其中') + ' ') + state.golden.filter(v => v.critical).length + (' ' + t('条关键用例') + '</span>'), 'golden') +

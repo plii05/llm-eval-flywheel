@@ -6,6 +6,8 @@
 
 Flywheel 用于评估提示词变更是否满足发布条件。在退款客服案例中，工作台固定退款政策、模型和测试集，逐题比较两版回答，再结合关键案例的稳定性、响应延迟和调用成本给出发布判定。逐题报告展示两版的首次回答、对应裁判依据，以及每次回放的模型首字延迟。[查看逐题报告](refund-evaluation.md)
 
+[四轮迭代复现](refund-iterations.md) · [公开部署与检查](deployment.md) · [线上实测报告](https://plii05.github.io/llm-eval-flywheel/refunds.html)
+
 ## 功能与实现
 
 | 能力 | 实现 | 可核查的产物 |

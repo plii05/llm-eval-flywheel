@@ -106,6 +106,11 @@ function refreshTable() {
   if (info && el) el.innerHTML = table(info[0], info[1](state, q, filter));
 }
 
+function showRun(run) {
+  const active = state.releases.some(release => release.status === 'canary');
+  dialogs.runDetail(run, !active && state.eligibleRuns.includes(run.id));
+}
+
 const actions = {
   menu: () => document.querySelector('.shell')?.classList.toggle('menu-open'),
   close: () => dialog.close(),
@@ -200,7 +205,7 @@ const actions = {
   'new-run': () => dialogs.newRun(state),
   'run-detail': async key => {
     activeRun = await api('/api/run?id=' + encodeURIComponent(key));
-    dialogs.runDetail(activeRun);
+    showRun(activeRun);
   },
   'sample-detail': key => dialogs.sampleDetail(activeRun, byId(activeRun.rows, key)),
   'case-from-run': async key => {
@@ -320,7 +325,7 @@ const submissions = {
   },
   run: fields => post('/api/regression', fields, t('回归评测完成'), run => {
     activeRun = run;
-    dialogs.runDetail(run);
+    showRun(run);
   }),
   'pick-review': fields => post('/api/review', fields, t('已抽取盲评样本'), dialogs.reviewDetail),
   'add-version': fields => post('/api/version', { ...fields, topK: fields.topK === '' ? null : Number(fields.topK) }, t('版本已登记'), result => dialogs.versionDetail(state, result)),

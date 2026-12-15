@@ -14,6 +14,9 @@
     "test": "node --no-warnings --test tests/workbench.test.mjs tests/refund-controls.test.mjs tests/cloudflare.test.mjs tests/browser-demo.test.mjs",
     "regression": "node scripts/ci.mjs",
     "experiment": "node scripts/experiment.mjs",
+    "demo:loop": "node scripts/refund-loop.mjs",
+    "verify:refunds": "node scripts/refund-evidence.mjs",
+    "check:public": "node scripts/check-public.mjs",
     "build:pages": "node scripts/build-pages.mjs"
   }
 }

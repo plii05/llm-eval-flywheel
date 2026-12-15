@@ -1,20 +1,20 @@
 # Flywheel · LLM Evaluation and Continuous Improvement
 
-**[Browser demo](https://plii05.github.io/llm-eval-flywheel/)** · [Cloudflare demo with D1](https://llm-eval-flywheel.lee00c-05.workers.dev/) · [Original demo on ChatGPT Sites](https://data-flywheel-studio.toastycrystal32.chatgpt.site/)
+**[Open the demo](https://plii05.github.io/llm-eval-flywheel/)** · [简体中文](README.zh-CN.md) · [Refund evaluation report](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en) · [Reproduce the case](docs/refund-iterations.md)
 
-The browser demo runs the regression engine, case reviews and exports in your tab. It uses synthetic data and tab storage, with no calls to Cloudflare or model providers. Close the tab to end the session. Use the Cloudflare version for a 24-hour database-backed session. Use sample data only.
+[![CI](https://github.com/plii05/llm-eval-flywheel/actions/workflows/ci.yml/badge.svg)](https://github.com/plii05/llm-eval-flywheel/actions/workflows/ci.yml) [![Publish demo](https://github.com/plii05/llm-eval-flywheel/actions/workflows/pages.yml/badge.svg)](https://github.com/plii05/llm-eval-flywheel/actions/workflows/pages.yml)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plii05/llm-eval-flywheel)
+Flywheel turns failed replies into versioned regression cases. Compare prompts, retrieval pipelines and tool calls, review disagreements with the judge, and decide whether a candidate qualifies for a canary.
 
-[简体中文](README.zh-CN.md)
+**Try the browser demo.** Run the 24 synthetic cases, inspect a failed answer and export a dataset. The workbench uses tab storage and needs no login or model key. Use sample data only.
 
-Flywheel turns production failures into versioned regression tests and uses the results to control canary releases. It is an evaluation workbench for teams iterating on prompts, retrieval pipelines, agents, and models.
+## Refund support study · Why hold a 20/20 release?
 
-## Live model evaluation · Refund support (refunds-2)
+With the same model and fictional policy, both prompts passed 20/20 cases. The candidate passed 8 of 9 release checks. P95 time to first token fell from 1.703 s to 1.374 s, still above 1 s. Generation cost per reply rose 18.69%. **Hold the release.**
 
-Both the baseline and the candidate passed all 20 refund support cases. The candidate met eight of nine release criteria. Its P95 time to first token was 1.374 seconds, above the one-second limit, so the release was held.
+[Explore responses and timings](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#cases) · [Original JSON](examples/refunds/EV-484074.json) · [Written report (中文)](docs/refund-evaluation.md)
 
-[See the responses, grading decisions, and timings for each case (中文)](docs/refund-evaluation.md)
+Run `npm run verify:refunds` to check the saved evidence offline. Five follow-up conversations and three paired judge controls are separate from the release denominator. Run `npm run demo:loop` to simulate a missed policy claim, test revision, latency block, 10% canary and rollback in memory. The simulation uses fixed answers and timings. Neither command calls a model.
 
 ## Getting started
 
@@ -115,6 +115,8 @@ Traces can include multi-turn history through `sessionId` and `turnIndex` or an 
 
 Set `LLM_BASE_URL` to the API root of an OpenAI-compatible service, usually ending in `/v1`. Set `LLM_API_KEY` and `JUDGE_MODEL` to enable LLM judging. Set `EMBEDDING_MODEL` to enable embedding-based clustering. The workbench also supports local similarity clustering and demo scoring.
 
+Variance tolerance applies only to the aggregate score. It requires a mean of at least 80, and every replay must satisfy the rules, policy and faithfulness threshold. Changes to release criteria require a fresh regression before increasing traffic or promoting. Reducing traffic and rollback remain available.
+
 For a direct replay, the workbench sends a request to the configured model endpoint. For business-specific retrieval or agent execution, run an external replay and submit the recorded output, tool trajectory, and metrics. Supply independent results for each planned attempt on both sides of a critical case. Runs report incomplete case counts separately for the baseline and candidate. The suite pass rate divides completed passes by the total number of planned cases. Incomplete cases block release eligibility. An observation can include `latencyMs`, `ttftMs`, `inputTokens`, `outputTokens`, and `costUsd` inside `metrics`.
 
 For agent evaluation, score imported tool trajectories and isolate execution in the external runner. [The fixture-backed tool mock](scripts/replay-tools.mjs) rejects unmatched calls. Use a fresh fixture set per replay and record `toolIsolation` as `mock`, `read-only`, or `recorded` when submitting the observations.
@@ -129,13 +131,13 @@ Without `FLYWHEEL_URL`, the script runs the seeded demo regression in-process us
 
 GitHub Actions runs the test suite, Worker build, demo regression (`v2.4.0` vs `v2.3.1`), and demo experiment on Node.js 22 and 24 for pushes and pull requests.
 
-## Deploy on Cloudflare Workers
+## Deployment and availability
 
-This workbench needs a server and database, so it is not a static GitHub Pages app. Local demo:
+[GitHub Pages](https://plii05.github.io/llm-eval-flywheel/) is the primary demo. Run `npm run build:pages` and serve `dist/pages/` over HTTP to reproduce it. For persistent sessions, the [Cloudflare D1 demo](https://llm-eval-flywheel.lee00c-05.workers.dev/) keeps each visitor's workspace for 24 hours. The [original ChatGPT Sites demo](https://data-flywheel-studio.toastycrystal32.chatgpt.site/) remains a legacy link and may differ from main. If a secondary host is unreachable, use Pages.
 
-```bash
-npm run dev -- --host 127.0.0.1
-```
+[Deployment checks](docs/deployment.md) cover both languages, D1 readiness, a simulated run and JSONL export. Run `npm run check:public` to check the public sites without creating a session. The optional `-- --worker --smoke` opens a disposable demo workspace. Use a private server for real traffic or model credentials.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plii05/llm-eval-flywheel)
 
 ### Public demo
 

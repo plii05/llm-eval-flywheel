@@ -277,18 +277,19 @@ function startRelease(state, body, env) {
 function updateRelease(state, body, env) {
   const release = find(state.releases, body.id, '发布记录');
   if (release.status !== 'canary') bad('这条灰度已结束。', 409);
-  if (body.action === 'promote') {
+  const promote = body.action === 'promote';
+  const next = promote ? 100 : body.action === 'rollback' ? 0 : number(body.percent, 1, 50);
+  if (next > release.percent) {
     const run = find(state.runs, release.runId, '评测');
     if (!eligibleRun(state, run, env)) bad('基准集、裁判或门槛已更新，请重新评测。', 409);
+  }
+  if (promote) {
     release.status = 'promoted';
     state.config.baseline = release.version;
-    release.percent = 100;
-  } else if (body.action === 'rollback') {
+  } else if (next === 0) {
     release.status = 'rolledback';
-    release.percent = 0;
-  } else {
-    release.percent = number(body.percent, 1, 50);
   }
+  release.percent = next;
   release.updatedAt = now();
   return release;
 }
@@ -542,12 +543,19 @@ async function api(request, env, context) {
       const sample = find([...state.golden, ...state.sampleArchive], row.id, '样本');
       if (!replayComplete(row.candidate)) bad('回放完成后才能归因。', 409);
       if (row.candidate.passed) bad('通过的样本无需归因。');
+      const failedIndex = row.candidate.attempts?.findIndex(attempt => !attempt.passed) ?? -1;
+      const attempt = row.candidate.attempts?.[failedIndex];
+      const failure = failedIndex > 0 ? attempt : row.candidate;
+      if (typeof failure.output !== 'string') bad('历史评测未保留失败轮的回答，请重新评测。', 409);
       const traceId = run.id + '-' + row.id;
-      const trace = addTrace(state, { id: traceId, name: row.name, input: row.input, expected: row.reference, output: row.candidate.output,
+      const trace = addTrace(state, { id: traceId, name: row.name, input: row.input, expected: row.reference, output: failure.output,
+        metrics: failure.metrics, error: failure.error,
         kind: row.kind, version: run.candidate, context: sample.context ? [{ title: sample.document || '基准上下文', text: sample.context }] : [],
-        turns: sample.turns, tools: row.candidate.tools }, { demo: run.demo, source: 'evaluation' });
+        turns: sample.turns, tools: failure.tools }, { demo: run.demo, source: 'evaluation' });
       trace.familyId = sample.familyId;
-      return createCase(state, trace, '回归评测未通过', 'evaluation');
+      const note = failedIndex < 0 ? '回归评测未通过' :
+        ['第 ' + (failedIndex + 1) + ' 次回放未通过', ...(attempt.failedConditions || [])].join(' · ');
+      return createCase(state, trace, note, 'evaluation');
     },
     '/api/golden': state => {
       const prior = body.replaces ? find(state.golden, body.replaces, '样本') : null;

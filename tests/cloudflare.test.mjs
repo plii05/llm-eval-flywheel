@@ -48,3 +48,35 @@ test('direct deploy uses a provisionable D1 binding and reports missing DB clear
   const response = await demo.fetch(new Request('https://demo.example/api/state'), {});
   assert.equal(response.status, 503);
 });
+
+test('readiness checks D1 without starting a session and reports missing or broken bindings', async t => {
+  const DB = sqlite();
+  t.after(() => DB.close());
+  const check = (binding, method='GET') => demo.fetch(new Request('https://demo.example/health', {method}), {DB:binding});
+  assert.equal((await check()).status, 503);
+  const response = await check(DB);
+  assert.deepEqual(await response.json(), {ok:true, database:'ready'});
+  assert.equal(response.headers.get('set-cookie'), null);
+  assert.equal((await DB.prepare('SELECT COUNT(*) AS n FROM demo_sessions').first()).n, 0);
+  assert.equal(await (await check(DB,'HEAD')).text(), '');
+  await DB.prepare('DROP TABLE demo_sessions').run();
+  assert.equal((await check(DB)).status, 503);
+  const broken = await check({prepare(){ throw Error('private detail'); }});
+  assert.equal(broken.status, 503);
+  assert.doesNotMatch(await broken.text(), /private detail/);
+});
+
+test('public probe checks the packaged demo in an isolated D1 session without model requests', async t => {
+  const { checkWorker } = await import('../scripts/check-public.mjs');
+  const DB = sqlite();
+  t.after(() => DB.close());
+  t.mock.method(globalThis,'fetch', (url, options) => {
+    assert.equal(new URL(url).hostname,'llm-eval-flywheel.lee00c-05.workers.dev');
+    return demo.fetch(new Request(url,options),{DB});
+  });
+  const count = async () => (await DB.prepare('SELECT COUNT(*) AS n FROM demo_sessions').first()).n;
+  await checkWorker();
+  assert.equal(await count(),0);
+  await checkWorker(true);
+  assert.equal(await count(),1);
+});

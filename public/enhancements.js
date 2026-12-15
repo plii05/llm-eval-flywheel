@@ -143,7 +143,7 @@ export function fullGates(state) {
     decimalField(t('首字延迟 P95 上限 (ms)'), 'maxTtftP95', cfg.maxTtftP95, 1, 120000, true) +
     decimalField(t('单次成本增幅上限 (%)'), 'maxCostDelta', cfg.maxCostDelta, 0, 1000, true) +
     field(t('关键用例重复次数'), integer('criticalRepeats', cfg.criticalRepeats, 1, 10)) +
-    field(t('稳定性方差上限'), decimal('stabilityVariance', cfg.stabilityVariance, 0, 2500, true), t('留空时要求全部通过。配置后也需均分 ≥ 80。')) +
+    field(t('稳定性方差上限'), decimal('stabilityVariance', cfg.stabilityVariance, 0, 2500, true), t('留空时要求全部通过。方差容差仅用于综合评分，均分须 ≥ 80，规则、政策与忠实度必须逐次达标。')) +
     decimalField(t('输入 Token 估算单价 (USD / 百万)'), 'inputPrice', cfg.inputPrice, 0, 10000) +
     decimalField(t('输出 Token 估算单价 (USD / 百万)'), 'outputPrice', cfg.outputPrice, 0, 10000) + '</div>' +
     alert(t('启用的性能门槛需要候选回放提供对应指标。成本增幅需要两侧数据。保存后需重新回归。')), t('保存门槛')),
@@ -184,8 +184,16 @@ export function repeatDetail(result) {
     String(attempt.score), ms(attempt.metrics.latencyMs), ms(attempt.metrics.ttftMs), amount(attempt.metrics.costUsd),
     ...(hasTools ? [esc(t(toolIsolationLabels[attempt.toolIsolation] || '外部执行器未声明'))] : [])
   ])).join('');
+  const failures = result.attempts.map((attempt, index) => {
+    if (attempt.passed) return '';
+    const output = index === 0 ? result.output : attempt.output;
+    const reasons = (attempt.failedConditions || []).map(serviceText).join(' · ');
+    return '<details><summary>' + esc(t('第 {n} 次回放未通过', {n:index+1})) + '</summary>' +
+      pre(output ?? t('历史评测未保留失败轮的回答，请重新评测。')) +
+      (reasons ? '<p>' + esc(reasons) + '</p>' : '') + '</details>';
+  }).join('');
   return box(t('重复回放'), '<div class="actions">' + badge(outcome, allPassed ? 'ok' : count !== required ? '' : 'warn') +
-    '<p>' + esc(summary) + '</p></div>' + table(headings, rows));
+    '<p>' + esc(summary) + '</p></div>' + table(headings, rows) + failures);
 }
 
 export function fuseConfig(state) {

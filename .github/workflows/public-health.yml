@@ -1,0 +1,41 @@
+name: Public demo health
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      smoke:
+        type: boolean
+        description: Run one isolated synthetic Worker regression and verify its export
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    if: github.repository == 'plii05/llm-eval-flywheel' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [pages, worker]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check public endpoint
+        env:
+          TARGET: ${{ matrix.target }}
+          SMOKE: ${{ inputs.smoke }}
+        run: |
+          if [ "$TARGET" = worker ] && [ "$SMOKE" = true ]; then
+            npm run check:public -- --worker --smoke
+          else
+            npm run check:public -- "--$TARGET"
+          fi

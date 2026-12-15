@@ -14,6 +14,10 @@ export const gateSnapshot = state => ({ minPass: state.config.minPass, minCritic
 });
 export function eligibleRun(state, run, env) {
   const gates = gateSnapshot(state);
+  // Older runs lack mandatory-check evidence for variance-tolerated failures.
+  if (gates.stabilityVariance != null && run.rows.some(row => row.critical &&
+    [row.candidate, row.baseline].some(side => side.passed && side.stability?.allPassed !== true &&
+      side.stability?.mandatoryChecksPassed !== true))) return false;
   return run.passed && run.baseline === state.config.baseline && run.datasetRevision === state.datasetRevision &&
     Object.entries(gates).every(([key, value]) => run.gateConfig?.[key] === value) &&
     (run.judgeMode !== 'llm' || (run.judgeVersion === state.config.activeJudge && !!run.judgeModel &&

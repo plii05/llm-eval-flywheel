@@ -1,5 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
+import { refundEvidence } from './refund-evidence.mjs';
+
 const out = new URL('../dist/pages/', import.meta.url);
 const root = new URL('../', import.meta.url);
 await rm(out, { recursive: true, force: true });
@@ -10,6 +12,7 @@ for (const name of ['worker', 'evaluate', 'operations', 'governance', 'privacy',
 }
 await cp(new URL('scripts/browser-demo.mjs', root), new URL('scripts/browser-demo.mjs', out));
 await writeFile(new URL('.nojekyll', out), '');
+await writeFile(new URL('refunds.json', out), JSON.stringify(await refundEvidence()));
 for (const route of ['', 'zh/', 'workflow/', 'zh/workflow/']) {
   const source = route.startsWith('zh/') ? 'index.html' : 'index.en.html';
   const html = await readFile(new URL('public/' + source, root), 'utf8');
