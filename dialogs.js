@@ -134,7 +134,7 @@ function replayBadge(result) {
   return result.stability?.complete === false ? badge(t('回放未完成'), 'warn') : gateBadge(result.passed);
 }
 
-export function runDetail(run) {
+export function runDetail(run, canRelease) {
   const gates = run.gates.map(g => '<div><span>' + esc(serviceText(g.name)) + '</span>' + gateBadge(g.passed) + '</div>').join('');
   const rows = run.rows.map(r => row([
     mono(r.id), esc(r.name), tagKind(r.kind), r.critical ? badge(t('关键'), 'warn', false) : '—', replayBadge(r.baseline), replayBadge(r.candidate),
@@ -144,7 +144,7 @@ export function runDetail(run) {
     badge(run.demo ? t('演示回放') : t('实际回放'), '', false) +
     (run.datasetVersion ? btn(run.datasetVersion, 'database', 'dataset-detail', 'small', run.datasetVersion) : badge(t('历史批次无基准快照'), '', false)) +
     (run.judgeMode === 'llm' ? badge(t('裁判模型') + ' · ' + (run.judgeModel || t('模型标识未记录')), 'info', false) : '') +
-    (run.judgeVersion ? btn(t('裁判 Prompt 版本') + ' · ' + run.judgeVersion, 'flask', 'judge-detail', 'small', run.judgeVersion) : '') + (run.passed ? btn(t('创建灰度'), 'rocket', 'new-release', '', run.id) : '') + '</div>' +
+    (run.judgeVersion ? btn(t('裁判 Prompt 版本') + ' · ' + run.judgeVersion, 'flask', 'judge-detail', 'small', run.judgeVersion) : '') + (canRelease ? btn(t('创建灰度'), 'rocket', 'new-release', '', run.id) : '') + '</div>' +
     '<div class="inline-grid">' + box(t('批次指标'), ('<div class="detail-list"><div><span>' + t('候选通过率') + '</span><strong>') + pct(run.pass) + ('</strong></div><div><span>' + t('基线通过率') + '</span><strong>') +
     pct(run.baselinePass) + '</strong></div><div><span>' + t('未完成用例（基线 / 候选）') + '</span><strong>' +
     fmt(run.incomplete?.baseline ?? 0) + ' / ' + fmt(run.incomplete?.candidate ?? 0) +

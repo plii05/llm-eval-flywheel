@@ -214,17 +214,23 @@ async function evaluateSide(example, version, side, options) {
   const total = observations ? Math.min(required, supplied.length) : required;
   const attempts = [];
   let first;
+  let mandatoryChecksPassed = true;
   for (let index = 0; index < total; index++) {
     const response = await replay(example, version, side, env, supplied[index], index);
     const result = await grade(example, response, mode, env, judgeVersion);
     const metrics = replayMetrics(result.metrics, config);
     const agent = example.kind === 'agent' ? agentTrajectory(result.tools, example.agent?.steps || (example.tool ? [example.tool.name] : [])) : null;
     first ??= { ...result, metrics, agent };
+    // Variance tolerance applies to the aggregate score only.
+    if (!result.rules.every(rule => rule.passed) || !result.judge || result.judge.faithfulness < 70 ||
+        result.judge.policy?.mustMet === false || result.judge.policy?.violationQuote) mandatoryChecksPassed = false;
     attempts.push({ passed: result.passed, score: result.score, metrics, agent,
       ...(result.judge?.policy ? { policy: result.judge.policy } : {}),
       ...(result.judge?.usage ? { judgeUsage: result.judge.usage } : {}),
-      ...(index > 0 && result.judge?.policy && (!result.passed || result.judge.policy.unsupportedQuotes.length > 0)
-        ? { output: result.output, reasoning: result.judge.reasoning } : {}),
+      ...(!result.passed ? { failedConditions: result.failedConditions } : {}),
+      ...(index > 0 && (!result.passed || result.judge?.policy?.unsupportedQuotes.length)
+        ? { output: result.output, reasoning: result.judge?.reasoning,
+            tools: result.tools, error: result.error === true } : {}),
       ...(agent ? { toolIsolation: result.toolIsolation } : {}) });
   }
   const successes = attempts.filter(a => a.passed).length;
@@ -233,9 +239,9 @@ async function evaluateSide(example, version, side, options) {
   const k = Math.min(total, config.passAtK ?? 3);
   const complete = total === required;
   const stable = complete && (successes === total ||
-    (example.critical && config.stabilityVariance != null && average >= 80 && variance <= config.stabilityVariance));
+    (example.critical && mandatoryChecksPassed && config.stabilityVariance != null && average >= 80 && variance <= config.stabilityVariance));
   return { ...first, passed: stable, attempts, stability: {
-    count: total, required, successes, variance: Math.round(variance * 100) / 100,
+    count: total, required, successes, mandatoryChecksPassed, variance: Math.round(variance * 100) / 100,
     passRate: percent(successes, total), allPassed: complete ? successes === required : null, complete,
     // Legacy API consumers still receive the at-least-one-success estimate.
     k, passAtK: atLeastOne(total, successes, k)

@@ -1,5 +1,6 @@
 // Workspace copy is keyed by its original Chinese text so persisted labels can be localized at display time.
 const english = {
+  "退款实测报告": "Refund study",
   "重试": "Retry",
   "工作台加载失败": "Unable to Load Workspace",
   "处理中…": "Processing…",
@@ -383,7 +384,9 @@ const english = {
   "启用的性能门槛需要候选回放提供对应指标。成本增幅需要两侧数据。保存后需重新回归。": "Enabled performance gates require candidate metrics. Cost comparisons need both sides. Run a new regression after saving.",
   "输出 Token 估算单价 (USD / 百万)": "Estimated Output Token Price (USD / Million)",
   "输入 Token 估算单价 (USD / 百万)": "Estimated Input Token Price (USD / Million)",
-  "留空时要求全部通过。配置后也需均分 ≥ 80。": "Leave blank to require every replay to pass. A variance threshold also requires a mean score of at least 80.",
+  "第 {n} 次回放未通过": "Replay {n} failed",
+  "历史评测未保留失败轮的回答，请重新评测。": "This historical run lacks the failed response. Run the evaluation again.",
+  "留空时要求全部通过。方差容差仅用于综合评分，均分须 ≥ 80，规则、政策与忠实度必须逐次达标。": "Leave blank to require every replay to pass. Variance tolerance requires a mean of at least 80. Rules, policy and faithfulness must pass every time.",
   "稳定性方差上限": "Maximum Score Variance",
   "关键用例重复次数": "Critical Case Replays",
   "单次成本增幅上限 (%)": "Maximum Cost Increase per Call (%)",
