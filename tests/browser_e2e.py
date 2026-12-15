@@ -81,6 +81,18 @@ def exercise(page, base):
     locate('#home').click()
     expect(locate('.metrics')).to_contain_text('91.7%')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+    # The retry action must work even if app.js itself cannot install handlers.
+    page.route("**/app.js", lambda route: route.abort(), times=1)
+    page.goto(base + 'zh/')
+    recovery = locate('.slow-start')
+    expect(recovery).to_be_hidden()
+    expect(recovery).to_be_visible(timeout=12000)
+    expect(recovery.locator('a')).to_have_attribute('href', '../refunds.html')
+    recovery.locator('button').click()
+    expect(locate('.metrics')).to_contain_text('91.7%')
+    expect(recovery).to_have_count(0)
+    expect(locate('link[rel=modulepreload][href="../src/worker.js"]')).to_have_count(1)
     assert not errors, errors
 
 
@@ -94,4 +106,4 @@ if __name__ == '__main__':
                 browser.close()
         finally:
             server.shutdown()
-    print('PASS · bilingual regression, JSONL, refund decisions, filters, archive and mobile layouts')
+    print('PASS · startup recovery, bilingual regression, JSONL, refund decisions, filters, archive and mobile layouts')
