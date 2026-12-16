@@ -1,5 +1,6 @@
 // Public archive of the original run. This replay never contacts a model.
 import assert from 'node:assert/strict';
+import { archivedStudies } from './refund-retest.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -92,7 +93,9 @@ export async function refundEvidence() {
     return {output:answer.output, judge, score, passed};
   })}));
   assert.equal(pairs.flatMap(p => p.answers).length, replay.rows.length);
-  return {report, summary, dialogues, pairs, multiRun:labels.sourceRun, controlRun:replay.sourceRun};
+  const studies = await archivedStudies();
+  const questions = [...suite.cases, ...multi.cases, ...(await read('scope')).cases];
+  return {report, summary, dialogues, pairs, studies, questions, multiRun:labels.sourceRun, controlRun:replay.sourceRun};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

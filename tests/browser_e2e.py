@@ -43,6 +43,20 @@ def exercise(page, base):
     assert len(rows) == len({r['id'] for r in rows}) == 24
     page.goto(base + 'zh/')
     locate('a[href$="refunds.html"]').click()
+    for phase, total in [('context', 31), ('confirm', 31), ('retest', 25)]:
+        locate(f'[data-section={phase}]').click()
+        expect(locate('#rows > details')).to_have_count(total)
+        expect(locate('.checks .gate')).to_have_count(9)
+        saved = json.loads((ROOT / f'examples/refunds/{phase}-20261216.json').read_text())
+        assert json.loads(download(page, '#download')) == saved
+        locate('select').select_option('flag')
+        flagged = {t['id'] for t in saved['rows'] if not t['passed'] or t['judge']['policy']['unsupportedQuotes']}
+        expect(locate('#rows > details')).to_have_count(len(flagged))
+        locate('select').select_option('all')
+        locate('#rows summary').first.click()
+        expect(locate('#rows details[open] article')).to_have_count(3)
+        expect(locate('#rows details[open]')).to_contain_text(saved['rows'][0]['output'])
+    locate('[data-section=decision]').click()
     expect(locate('#intro')).to_contain_text('EV-484074')
     expect(locate('.gate')).to_have_count(9)
     expect(locate('.gate em')).to_have_count(1)
@@ -72,7 +86,7 @@ def exercise(page, base):
     expect(locate('#detail article')).to_have_count(6)
     page.set_viewport_size({'width': 375, 'height': 800})
     for language in ('en', 'zh'):
-        for key in ('decision', 'cases', 'dialogue', 'controls'):
+        for key in ('decision', 'cases', 'dialogue', 'controls', 'retest', 'confirm', 'context'):
             locate('[data-section=' + key + ']').click()
             expect(locate('[aria-pressed=true]')).to_have_attribute('data-section', key)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (language, key)

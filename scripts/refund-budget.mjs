@@ -1,14 +1,16 @@
 // Preload only for the bounded refunds-2 live experiment.
 const send = globalThis.fetch;
-const limits = { live: 128, 'multi-turn': 20, 'grounding-blind': 10, 'policy-controls': 6, 'judge-controls': 20, 'latency-block': 4 };
+const limits = { live: 128, 'multi-turn': 20, 'grounding-blind': 10, 'policy-controls': 6, 'judge-controls': 20, 'latency-block': 4, retest: 222, confirm: 258, context: 258 };
 const mode = process.env.REFUND_EVAL_MODE ?? 'live';
 if (!Object.hasOwn(limits, mode)) throw Error('Unknown refund evaluation mode');
 const maxRequests = limits[mode];
 let requests = 0;
 globalThis.fetch = async (url, options) => {
   const body = JSON.parse(options.body);
+  const lunaReplay = ['retest','confirm','context'].includes(mode) && body.model === 'gpt-6-luna' &&
+    body.stream === true && !body.response_format;
   if (url !== 'https://api.openai.com/v1/chat/completions' ||
-      body.model !== 'gpt-6.1-terra' || ++requests > maxRequests ||
+      (body.model !== 'gpt-6.1-terra' && !lunaReplay) || ++requests > maxRequests ||
       Buffer.byteLength(JSON.stringify(body.messages)) > 4800) {
     throw Error('Refund evaluation request exceeds the approved limits.');
   }

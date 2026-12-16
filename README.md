@@ -8,7 +8,13 @@ Flywheel turns failed replies into versioned regression cases. Compare prompts, 
 
 **Try the browser demo.** Run the 24 synthetic cases, inspect a failed answer and export a dataset. The workbench uses tab storage and needs no login or model key. Use sample data only.
 
-## Refund support study · Why hold a 20/20 release?
+## Refund support · Three live API comparisons
+
+On December 16, 2026, three experiments produced 369 replies and 369 judge decisions. In the final comparison Luna V5 reduced P95 time to first token from 1,554 to **934 ms** versus Terra V2, at an estimated 91.98% lower generation cost per reply. It passed 19/20 cases versus 20/20 for the baseline. **Release held.** Separately, it passed four of five follow-ups and all six policy probes.
+
+[Review all three runs](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#context) · [Method and costs (中文)](docs/refund-retest.md) · Verify offline with `node scripts/refund-retest.mjs --verify`.
+
+### Original study · December 9
 
 With the same model and fictional policy, both prompts passed 20/20 cases. The candidate passed 8 of 9 release checks. P95 time to first token fell from 1.703 s to 1.374 s, still above 1 s. Generation cost per reply rose 18.69%. **Hold the release.**
 
@@ -75,6 +81,8 @@ To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**,
 | Six policy grounding controls | 6 | 0.05 |
 
 The table uses the configured prices of $1 per million input tokens and $5 per million output tokens. The runner limits requests, input message bytes, and completion tokens per request. Actual charges depend on usage and provider pricing. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
+
+The separate [prompt and model retest](.github/workflows/refund-retest.yml) runs one paid phase per manual dispatch. The retest phase permits at most 222 API calls and the confirm and context phases each permit 258. Generation uses Terra or Luna, with Luna priced at $0.10 per million input tokens and $0.50 per million output tokens. Terra judges all replies.
 
 For the same bounded local regression, copy `examples/local.env.example` to `.env`, set `LLM_BASE_URL=https://api.openai.com/v1`, put your key in `LLM_API_KEY`, set both `REPLAY_MODEL` and `JUDGE_MODEL` to `gpt-6.1-terra`, and enter the token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 
@@ -156,7 +164,7 @@ The [public entry point](src/cloudflare.js) uses a 24-hour browser cookie and is
 | [scripts/](scripts/) | Local server, build, regression runners and review tools |
 | [tests/](tests/) | Offline workbench tests and refund judge controls |
 | [examples/](examples/) | Demo report and blind review ballot |
-| [Refund experiment index](examples/refunds/README.md) | Six experiments with their inputs, workflows and outputs |
+| [Refund experiment index](examples/refunds/README.md) | Experiment inputs, workflows and outputs |
 | [.github/workflows/](.github/workflows/) | Offline CI and manually dispatched live evaluations |
 | [docs/screenshots/](docs/screenshots/) | Workbench screenshots |
 | [drizzle/](drizzle/) · [wrangler.toml](wrangler.toml) | Database migrations and Worker deployment configuration |

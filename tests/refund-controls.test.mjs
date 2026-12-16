@@ -134,3 +134,87 @@ test('archived refund decision can be recomputed and rejects altered evidence', 
     assert.throws(()=>verifyRun(copy,suite));
   }
 });
+
+test('paired retest keeps identical questions, judges every answer and prices each model separately', async t => {
+  const {runStudy, analyze} = await import('../scripts/refund-retest.mjs');
+  const original = globalThis.fetch, old = process.env.REFUND_EVAL_MODE;
+  t.after(() => {
+    globalThis.fetch = original;
+    if (old === undefined) delete process.env.REFUND_EVAL_MODE;
+    else process.env.REFUND_EVAL_MODE = old;
+  });
+  const counts = {terra:0,luna:0,judge:0};
+  globalThis.fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    assert.equal(body.max_completion_tokens,640);
+    assert.equal(body.reasoning_effort,'none');
+    const usage = {prompt_tokens:200,completion_tokens:30};
+    if (body.stream) {
+      assert.ok(!JSON.parse(body.messages.at(-1).content).reference);
+      counts[body.model === 'gpt-6-luna' ? 'luna':'terra']++;
+      const part = JSON.stringify({usage,choices:[{delta:{content:'7天，订单详情'}}]});
+      return new Response('data: '+part+'\n\ndata: [DONE]\n',{headers:{'Content-Type':'text/event-stream'}});
+    }
+    counts.judge++;
+    assert.equal(body.model,'gpt-6.1-terra');
+    assert.equal(body.response_format.type,'json_schema');
+    const content = JSON.stringify({faithfulness:100,relevance:100,instruction:100,reasoning:'test',
+      mustMet:true,violationQuote:'',unsupportedQuotes:[]});
+    return Response.json({usage,choices:[{message:{content}}]});
+  };
+  const stub = globalThis.fetch;
+  process.env.REFUND_EVAL_MODE = 'retest';
+  await import('../scripts/refund-budget.mjs?test=retest');
+  const study = await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:'test-double'});
+  assert.ok(study.complete);
+  assert.deepEqual(counts,{terra:74,luna:37,judge:111});
+  const result = analyze(study.rows);
+  assert.equal(result.comparisons[0].performance.baseline.calls,32);
+  assert.equal(result.comparisons[0].gates.length,9);
+  assert.ok(Math.abs(result.comparisons[1].performance.costDelta+90)<1e-6);
+  assert.equal(result.statistics.luna.followUpsPassed,5);
+  for (const row of study.rows.filter(r=>r.variant==='luna').slice(0,2)) {
+    row.metrics.ttftMs=1100;
+    row.metrics.latencyMs=1300;
+  }
+  assert.equal(analyze(study.rows).comparisons[1].passed,false);
+  assert.throws(()=>analyze(study.rows.slice(1)));
+  await assert.rejects(fetch('https://api.openai.com/v1/chat/completions',{
+    body:JSON.stringify({model:'gpt-6.1-terra',messages:[]})
+  }),/limits/);
+  globalThis.fetch = stub;
+  process.env.REFUND_EVAL_MODE = 'confirm';
+  await import('../scripts/refund-budget.mjs?test=confirm');
+  const next = await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:'test-double'},'confirm');
+  assert.ok(next.complete);
+  assert.equal(next.rows.length,129);
+  const stats = analyze(next.rows,'confirm').statistics.scoped;
+  assert.equal(stats.scopePassed,6);
+  assert.equal(stats.criticalPasses,18);
+  await assert.rejects(fetch('https://api.openai.com/v1/chat/completions',{
+    body:JSON.stringify({model:'gpt-6-luna',stream:true,messages:[]})
+  }),/limits/);
+  globalThis.fetch = stub;
+  process.env.REFUND_EVAL_MODE = 'context';
+  await import('../scripts/refund-budget.mjs?test=context');
+  const last = await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:'test-double'},'context');
+  assert.ok(last.complete);
+  assert.equal(last.rows.length,129);
+  assert.equal(analyze(last.rows,'context').statistics.context.scopePassed,6);
+});
+
+test('all API archives match their published snapshots and preserve the policy flags', async () => {
+  const {archivedStudies,analyze} = await import('../scripts/refund-retest.mjs');
+  const studies = await archivedStudies();
+  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129]);
+  assert.ok(studies.every(s=>s.summary.comparisons.every(c=>c.gates.length===9)));
+  const [first,second,last] = studies;
+  assert.equal(first.summary.statistics.luna.ungrounded,1);
+  assert.equal(first.summary.statistics.luna.followUpsUngrounded,1);
+  assert.equal(second.summary.statistics.scoped.followUpsPassed,4);
+  assert.equal(second.summary.statistics.scoped.scopePassed,6);
+  assert.equal(second.summary.comparisons[1].passed,false);
+  const rows = structuredClone(last.data.rows);
+  rows[0].score = -1;
+  assert.throws(()=>analyze(rows,'context'));
+});

@@ -1,0 +1,39 @@
+name: Refund prompt and model retest
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Select one paid API experiment
+        required: true
+        type: choice
+        options:
+          - retest
+          - confirm
+          - context
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify offline controls
+        run: npm test
+      - name: Run one capped experiment
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REFUND_EVAL_MODE: ${{ inputs.phase }}
+        run: node scripts/refund-retest.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refund-retest
+          path: results/refund-retest.json
+          if-no-files-found: error

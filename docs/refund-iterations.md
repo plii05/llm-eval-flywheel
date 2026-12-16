@@ -1,6 +1,8 @@
 # 退款客服的发布决策
 
-[打开交互报告](https://plii05.github.io/llm-eval-flywheel/refunds.html) · [查看原始记录](../examples/refunds/EV-484074.json) · [查看四轮演练脚本](../scripts/refund-loop.mjs)
+[查看 12 月 16 日三轮 API 复测及发布结论](refund-retest.md)
+
+[打开交互报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#decision) · [查看原始记录](../examples/refunds/EV-484074.json) · [查看四轮演练脚本](../scripts/refund-loop.mjs)
 
 ## 实测结果如何影响发布
 

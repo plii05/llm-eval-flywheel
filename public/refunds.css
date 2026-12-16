@@ -47,3 +47,13 @@ footer{padding:18px 0 50px;font-size:13px}footer a{color:inherit}
  #sections{margin-top:20px}summary{gap:6px;flex-wrap:wrap}summary span{flex:1;min-width:120px}
  .filters input{flex-basis:100%}.bar-label{flex-wrap:wrap;gap:2px}
 }
+
+#sections {margin-bottom:0}
+#intro {padding-top:24px}
+#detail {margin-top:18px}
+#sections button {padding:7px 12px;font-size:14px}
+.track.within b {background:var(--green)}
+.measure {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:5px 0;font-size:14px}
+.steps article details {margin-top:12px;font-size:14px}
+.steps small {margin-bottom:12px}
+.eyebrow a {color:inherit}

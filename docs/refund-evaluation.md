@@ -1,10 +1,12 @@
 # 退款客服评测报告
 
+[查看 12 月 16 日三轮 API 复测及发布结论](refund-retest.md)
+
 本次单轮回归使用虚构商城政策、题集 `refunds-2` 和模型 `gpt-6.1-terra`（运行编号 `EV-484074`）。基线与候选使用不同的客服提示词。两版均通过 20/20 题。候选版通过 8/9 项发布条件，模型首字延迟 P95 为 1.374 秒，超过 1 秒上限，因此暂缓发布。
 
 通过率按题计算。每版有 14 道普通题各回放 1 次、6 道关键题各回放 3 次，共 32 次回答。关键题的 3 次回放须全部通过。首字延迟从发起模型请求计至收到首段文字；每版将 32 次耗时升序排列，取第 31 个值作为 P95。逐题明细展示首次回答及其裁判依据，并列出各次回放的首字延迟。
 
-[交互版报告](https://plii05.github.io/llm-eval-flywheel/refunds.html) · [实测记录](../examples/refunds/EV-484074.json) · [四轮迭代案例](refund-iterations.md) · [原报告存档](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)
+[交互版报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#decision) · [实测记录](../examples/refunds/EV-484074.json) · [四轮迭代案例](refund-iterations.md) · [原报告存档](https://flywheel-refund-report.bushyolive1024.chatgpt.site/)
 
 从仓库根目录运行 `npm run verify:refunds`，可离线核对快照摘要、64 次回答的延迟与计费估算、九项发布条件及独立对照。原报告没有完整保留后续每次回放的回答全文和裁判用量，无法据此复原完整账单。
 

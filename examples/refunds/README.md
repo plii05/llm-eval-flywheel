@@ -1,9 +1,10 @@
 # 退款实验索引 · Refund experiments
 
-六项实验共用虚构商城的退款政策。点击工作流可查看执行脚本、调用上限模式和报告保存位置。表中报告路径相对于运行脚本时的项目根目录；在 GitHub Actions 中，报告可从对应运行的 Artifacts 下载。
+各项实验共用虚构商城的退款政策。点击工作流可查看执行脚本、调用上限模式和报告保存位置。表中报告路径相对于运行脚本时的项目根目录；在 GitHub Actions 中，报告可从对应运行的 Artifacts 下载。
 
 | 实验 / Workflow | 输入数据 / Inputs | 报告 / Output |
 | --- | --- | --- |
+| [三轮复测](../../.github/workflows/refund-retest.yml) | 单轮、多轮及[边界题](scope.json)，每次手动选择一轮 | [模型对比](retest-20261216.json) · [政策边界](confirm-20261216.json) · [对话更新](context-20261216.json) |
 | [单轮退款回归](../../.github/workflows/refund-live.yml) | [20 个场景、政策和提示词](suite.json) | `results/live-*/report.json` |
 | [多轮退款回归](../../.github/workflows/refund-multiturn-comparison.yml) | [5 组对话和末轮问题](multiturn.json) | `results/live-*/report.json` |
 | [违规承诺盲测](../../.github/workflows/refund-judge-controls.yml) | [10 组配对回答](judge-controls.json) 与单轮政策 | `results/judge-controls.json` |
