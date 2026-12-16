@@ -12,13 +12,14 @@ on:
           - context
           - v6
           - v7
+          - v8
 permissions:
   contents: read
 jobs:
   measure:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

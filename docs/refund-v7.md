@@ -1,6 +1,6 @@
 # 退款客服 V7 泛化能力复测
 
-2026 年 12 月 16 日 · [交互报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#v7) · [测试方案](https://plii05.github.io/llm-eval-flywheel/refunds.html#v7-plan) · [真实 API 运行](https://github.com/plii05/llm-eval-flywheel/actions/runs/49729078890) · [原始 JSON](../examples/refunds/v7-20261216.json) · [上一轮](refund-v6.md)
+2026 年 12 月 16 日 · [交互报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#v7) · [测试方案](https://plii05.github.io/llm-eval-flywheel/refunds.html#v7-plan) · [真实 API 运行](https://github.com/plii05/llm-eval-flywheel/actions/runs/49729078890) · [原始 JSON](../examples/refunds/v7-20261216.json) · [上一轮](refund-v6.md) · [下一轮 V8](refund-v8.md)
 
 **暂缓发布。** V7 在全新题上通过 29/30，在上轮题目上通过 20/20，三项新增检查全部通过。原九项检查只通过四项，合计 **7/12**。关键题 RF-07 第二次回答失误，同时影响主评测通过率、关键题回归和稳定性。首字与完整回复的 P95 也均超出上限。
 

@@ -79,7 +79,23 @@ h1{text-wrap:balance}
   .filters select{max-width:100%}
 }
 
-@media(min-width:1050px){#sections{gap:6px}#sections button{padding:7px 8px}}
+@media(min-width:761px){
+  #sections{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  #sections button{padding:7px 5px;text-wrap:balance}
+}
 .hold{color:var(--red);font-weight:600;margin-top:8px}
 .pair-filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pair-filter button{background:#f0f4f9;padding:7px 11px;font-size:14px}
+.timing{margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:10px}
+.timing table{width:100%;margin:12px 0;border-collapse:collapse;font-size:14px}
+.timing caption{text-align:left;color:var(--muted);padding-bottom:4px}
+.timing :is(th,td){text-align:right;padding:7px 5px;border-bottom:1px solid var(--line)}
+.timing th:first-child{text-align:left}
+.timing tfoot{font-weight:650;background:#f5f7fa}
+.timing details{margin-top:12px}
+.timing button{padding:0;border:0;color:#27548b;text-align:left}
+@media(max-width:480px){
+  .timing{padding:12px}
+  .timing :is(th,td){font-size:12px;padding:6px 3px}
+  .timing th:first-child{width:44%}
+}
