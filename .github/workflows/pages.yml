@@ -12,6 +12,8 @@ on:
       - 'scripts/refund-audit.mjs'
       - 'scripts/refund-windows.mjs'
       - 'scripts/refund-transport.mjs'
+      - 'scripts/refund-stability.mjs'
+      - 'scripts/refund-v91.mjs'
       - 'scripts/check-public.mjs'
       - 'examples/refunds/**'
       - 'tests/browser_e2e.py'
@@ -62,7 +64,7 @@ jobs:
       - name: Sync browser demo to the Pages branch
         run: |
           git fetch origin gh-pages main
-          if ! git diff --quiet HEAD origin/main -- public src scripts/browser-demo.mjs scripts/build-pages.mjs scripts/refund-evidence.mjs scripts/refund-retest.mjs scripts/refund-audit.mjs scripts/refund-windows.mjs scripts/refund-transport.mjs scripts/check-public.mjs examples/refunds package.json .github/workflows/pages.yml; then
+          if ! git diff --quiet HEAD origin/main -- public src scripts/browser-demo.mjs scripts/build-pages.mjs scripts/refund-evidence.mjs scripts/refund-retest.mjs scripts/refund-audit.mjs scripts/refund-windows.mjs scripts/refund-transport.mjs scripts/refund-stability.mjs scripts/refund-v91.mjs scripts/check-public.mjs examples/refunds package.json .github/workflows/pages.yml; then
             echo "A newer web version is already on main"
             exit 1
           fi

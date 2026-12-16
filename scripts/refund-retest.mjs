@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { assessRegression, judgeInstruction, grade, mapLimited, modelResponse, replayMessages, replayMetrics } from '../src/evaluate.js';
 
+import { stabilityPlan, stabilitySummary, applyStability } from './refund-stability.mjs';
 import { runWindows, timingSummary, schedule } from './refund-windows.mjs';
 import { validateVerdict, runAudit, auditSummary, auditPrompt } from './refund-audit.mjs';
 
@@ -30,7 +31,8 @@ const options = {
   v6: {model:luna, prompt:complete},
   v7: {model:luna, prompt:general},
   v8: {model:luna, prompt:concise},
-  v9: {model:luna, prompt:perItem}
+  v9: {model:luna, prompt:perItem},
+  v91: {model:luna, prompt:perItem}
 };
 const [probes,unseen,audit] = await Promise.all(['scope','v6-unseen','v6-audit'].map(read));
 export const v6Fixtures = {unseen,audit};
@@ -45,7 +47,10 @@ const holdout9=await read('v9-unseen');
 const v9Audit={...audit,sample:['RF-07','SC-01','NV-11','HX-01','HX-08','JT-01','JT-06','JT-16']};
 const v9Probes=holdout8.cases.filter(s=>['HX-01','HX-06','HX-08'].includes(s.id));
 export const v9Fixtures={unseen:holdout9,previous:unseen,audit:v9Audit,diagnostics:v9Probes};
-const audited = phase => ['v6','v7','v8','v9'].includes(phase);
+const holdout91=await read('v91-unseen');
+export const v91Fixtures={unseen:holdout91,previous:unseen,diagnostics:v9Probes,
+  audit:{...audit,sample:['RF-07','SC-01','NV-11','HX-01','HX-08','LS-04','LS-11','LS-29']}};
+const audited = phase => ['v6','v7','v8','v9','v91'].includes(phase);
 const generalization = Object.freeze({minPrevious:90,minFresh:90,requireBaseline:true});
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const materialize = data => data.cases.map(row => ({...row, name:row.id, kind:'rag', context:data.context, forbidden:[]}));
@@ -55,8 +60,8 @@ assert.equal(suite.candidatePrompt, archive.versions[1].prompt);
 assert.equal(followUps.context, suite.context);
 assert.equal(limits.stabilityVariance, null);
 const repeats = sample => sample.critical ? limits.criticalRepeats : 1;
-function layout(phase) {
-  assert.ok(['retest','confirm','context','v6','v7','v8','v9'].includes(phase));
+export function layout(phase) {
+  assert.ok(['retest','confirm','context','v6','v7','v8','v9','v91'].includes(phase));
   const confirmation = phase !== 'retest';
   const names = {
     retest:['v2','v3','luna'],
@@ -65,13 +70,14 @@ function layout(phase) {
     v6:['v2','context','v6'],
     v7:['v2','v6','v7'],
     v8:['v2','v7','v8'],
-    v9:['v2','v8','v9']
+    v9:['v2','v8','v9'],
+    v91:['v2','v9','v91']
   }[phase];
   const variants = Object.fromEntries(names.map(name=>[name,options[name]]));
   const extra = confirmation ? materialize({...probes,context:suite.context}) : [];
-  const windowed=['v8','v9'].includes(phase);
+  const windowed=['v8','v9','v91'].includes(phase);
   const expanded=phase==='v7'||windowed;
-  const fixtures={v6:v6Fixtures,v7:v7Fixtures,v8:v8Fixtures,v9:v9Fixtures}[phase];
+  const fixtures={v6:v6Fixtures,v7:v7Fixtures,v8:v8Fixtures,v9:v9Fixtures,v91:v91Fixtures}[phase];
   const trials = data=>materialize({...data,context:suite.context});
   const previous = expanded ? trials(unseen) : [];
   const fresh = fixtures ? trials(fixtures.unseen) : [];
@@ -86,11 +92,11 @@ function layout(phase) {
     assert.equal(previous.length,20);
     assert.equal(fresh.length,30);
     assert.equal(fresh.filter(s=>s.turns).length,10);
-    assert.ok(fresh.every(s=>s.id.startsWith({v7:'GN-',v8:'HX-',v9:'JT-'}[phase]) && !s.critical && s.reference && s.policy));
+    assert.ok(fresh.every(s=>s.id.startsWith({v7:'GN-',v8:'HX-',v9:'JT-',v91:'LS-'}[phase]) && !s.critical && s.reference && s.policy));
     assert.ok(all.every(s=>!options[phase].prompt.includes(s.input)));
   }
   if(windowed) {
-    const history=phase==='v9'?[...holdout.cases,...holdout8.cases]:holdout.cases;
+    const history=phase==='v91'?[...holdout.cases,...holdout8.cases,...holdout9.cases]:phase==='v9'?[...holdout.cases,...holdout8.cases]:holdout.cases;
     const seen=new Set(history.map(normalized));
     assert.ok(fresh.every(s=>!seen.has(normalized(s)) && !options[phase].prompt.includes(s.reference)));
   }
@@ -103,7 +109,9 @@ function layout(phase) {
   if (fresh.length) Object.assign(design,{unseen:hash(fresh),audit:hash(controls),rubric:judgeInstruction(single[0]),auditPrompt:judgeInstruction(single[0],auditPrompt)});
   if (expanded) Object.assign(design,{previous:hash(previous),generalization,auditSample:controls.sample});
   if(phase==='v9') design.minWindowSpacingMs=240000;
-  if(windowed) Object.assign(design,{diagnostics:hash(trials(phase==='v9'?holdout8:holdout)),diagnosticIds:diagnosticsOnly.map(s=>s.id),
+  if(phase==='v91') Object.assign(design,{diagnostics:hash(trials(holdout8)),diagnosticIds:diagnosticsOnly.map(s=>s.id),
+    minWindowSpacingMs:240000,stability:stabilityPlan(plan)});
+  else if(windowed) Object.assign(design,{diagnostics:hash(trials(phase==='v9'?holdout8:holdout)),diagnosticIds:diagnosticsOnly.map(s=>s.id),
     windows:schedule(plan).windows.map(groups=>groups.map(({id,official,arms})=>({id,official,order:arms.map(t=>t.variant)})))});
   return {plan,design,names,extra,previous,fresh,controls,questions};
 }
@@ -122,7 +130,7 @@ function generalizationChecks(stats,base,test,previous,fresh) {
   const {minPrevious,minFresh,requireBaseline}=generalization;
   const gate=(name,actual,minimum,total)=>({name,actual,minimum,total,passed:actual>=minimum});
   const checks=[
-    gate((stats.v8?'固定回归题通过率 ≥ ':'上轮新题回归通过率 ≥ ')+minPrevious+'%',result.previousPassed,
+    gate(((stats.v8||stats.v91)?'固定回归题通过率 ≥ ':'上轮新题回归通过率 ≥ ')+minPrevious+'%',result.previousPassed,
       Math.ceil(previous.length*minPrevious/100),previous.length),
     gate('本轮全新题通过率 ≥ '+minFresh+'%',result.unseenPassed,
       Math.ceil(fresh.length*minFresh/100),fresh.length)
@@ -183,18 +191,21 @@ export function analyze(rows, phase='retest',reviews,timings) {
       followUpsUngrounded:b.filter(t=>t.judge.policy.unsupportedQuotes.length).length
     };
   }
-  const timing=design.windows?timingSummary(plan,names,rows,timings,design.minWindowSpacingMs):null;
+  const timing=design.stability?stabilitySummary(plan,design,rows,timings):design.windows?timingSummary(plan,names,rows,timings,design.minWindowSpacingMs):null;
   const timingUsd=timing?sum(timings.map(t=>cost(t.metrics,options[t.variant].model))):0;
   const generationUsd = sum(rows.map(t => cost(t.metrics,options[t.variant].model)));
   const judgeUsd = sum(rows.map(t => cost(t.judge.usage,terra)));
   const verification = fresh.length ? auditSummary(rows,controls,questions,reviews) : null;
   const auditUsd = verification ? sum(reviews.flatMap(g=>g.ratings.map(t=>cost(t.judge.usage,terra)))) : 0;
-  return {statistics,...(timing?{timing,timingUsd}:{}),...(verification?{verification,auditUsd}:{}), comparisons:[[0,1],[0,2],[1,2]].map(([a,b])=>compare(rows,names[a],names[b],statistics,previous,fresh)),
+  const comparisons=[[0,1],[0,2],[1,2]].map(([a,b])=>compare(rows,names[a],names[b],statistics,previous,fresh));
+  if(design.stability) for(const comparison of comparisons) applyStability(comparison,timing);
+  return {statistics,...(timing?{timing,timingUsd}:{}),...(verification?{verification,auditUsd}:{}), comparisons,
     generationUsd, judgeUsd, estimatedUsd:generationUsd+judgeUsd+auditUsd+timingUsd};
 }
 
 export async function runStudy(env, phase='retest',pause) {
   const {plan,design,questions,controls} = layout(phase);
+  assert.ok(!design.stability,'Use the isolated V9.1 runner');
   let spent=0, reserved=0;
   // Reserve for in-flight responses before admitting another request. The preload
   // also enforces the allowed models, endpoint, total requests and completion size.
@@ -255,7 +266,8 @@ const digests = {
   v6:'2134b4c58f3dc1858803376a1dcff77264f97f9c2ef4a57ff6c9d6b2fe5b52d5',
   v7:'b4cb4d2b25b00b31b1f68c9c6be47d344b85da6d06977cfc685bb06503582b57',
   v8:'6268113d30d869020cc179613587d486f486a7dfb2968d4a21a9271e1b473599',
-  v9:'03a057f5eaf2c59d191f1a8321cb037ee5eee4f48343aab83d9c5370e7c42193'
+  v9:'03a057f5eaf2c59d191f1a8321cb037ee5eee4f48343aab83d9c5370e7c42193',
+  v91:'da170a2d304d86b9e885af8145f01311e55bca05d2684a3029b8480b3c74d4fd'
 };
 export function verifyStudy(data,phase) {
   assert.equal(data.complete,true,'Incomplete study');

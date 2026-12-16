@@ -29,6 +29,7 @@ export function showLatency({data,summary},study,t) {
     <span>${esc(data.info.started.slice(0,10))}</span>
     <a href="https://github.com/plii05/llm-eval-flywheel/actions/runs/${esc(data.info.runId)}">GitHub Actions ↗</a>
     <a href="https://github.com/plii05/llm-eval-flywheel/blob/main/docs/refund-v9-latency.md">${t('详细分析','Analysis (中文)')} ↗</a>
+    <a href="#v91">${t('查看 V9.1 正式复测','See the V9.1 retest')} ↗</a>
     <a href="#v9">${t('返回 V9 发布判定','Back to V9 release checks')} ↗</a></div>
     <h1>${heading}</h1>
     <p>${t('固定 V9 模型、提示词和原题配比，轮换测试并发数量与连接复用。每组每轮 32 次，全部计时，包含首次建连。','Same V9 model, prompt and case mix. Each setup ran 32 requests per window in rotating order, including initial connections.')}</p>`;
@@ -37,7 +38,7 @@ export function showLatency({data,summary},study,t) {
   $('#story').innerHTML=`<div class="grid">
     <div class="card" id="transport-chart"><h2>${t('四轮合计 · 首字 P95','Pooled first-token P95')}</h2>
       ${keys.map(bar).join('')}<small class="legend">${t('每组 128 次，按耗时升序取第 122 个值。虚线为 1 秒目标。','Rank 122 of 128 per setup. The dashed line marks one second.')}</small></div>
-    <div class="card"><h2>${t('下一步验证哪种配置？','Which setup should we retest?')}</h2>
+    <div class="card"><h2>${t('哪种配置进入正式复测？','Which setup advanced to the retest?')}</h2>
       <p id="transport-finding">${t(`「${labels[best]}」首字 P95 最低，为 ${pooled[best].ttftP95} ms。全部 ${total('over1s')} 次超标中，${total('afterSetupOver1s')} 次扣除建连时间后仍超过 1 秒。`,`${labels[best]} had the lowest first-token P95 at ${pooled[best].ttftP95} ms. Of ${total('over1s')} slow requests, ${total('afterSetupOver1s')} still exceeded one second after subtracting setup time.`)}</p>
       <div class="stats">${metric(t('V9 正式首字 P95','Official V9 P95'),official.performance.candidate.ttftP95+' ms')}
       ${metric(t('原发布判定','Original checks'),passed+' / '+official.gates.length)}

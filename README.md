@@ -8,17 +8,19 @@ Flywheel turns failed replies into versioned regression cases. Compare prompts, 
 
 **Try the browser demo.** Run the 24 synthetic cases, inspect a failed answer and export a dataset. The workbench uses tab storage and needs no login or model key. Use sample data only.
 
-## Refund support · Seven live API comparisons
+## Refund support · Eight live API comparisons
 
-**Luna V9 passed 11/12 release checks. The rollout remains on hold.** First-token P95 was 1,088 ms against a 1,000 ms limit on 32 preselected replies. The wider 60-reply timing sample yielded 848 ms. Only the preselected sample determines release.
+**V9.1 passed 12/12 release checks. All criteria met. Traffic is unchanged.** The model and prompt stayed fixed. Each variant ran in separate blocks, with judging deferred until all replies were generated. First-token P95 was 718 ms across 96 calls. The three windows measured 768, 836 and 671 ms. The one-second limit applies overall and in every window.
 
-V9 passed 28/30 fresh cases (93.3%), compared with 27 each for Terra V2 and Luna V8. It passed all 18 critical replays and all 20 carryover cases. V9 asked for missing information more reliably in this set, but still conflated return eligibility with shipping costs. Blind triplicate verdicts agreed on 23/24 sampled replies.
+V9.1 passed 30/30 fresh cases (100.0%) against 28/30 for V2, 18/18 critical replays and 20/20 carryover cases. All three blind verdicts agreed on 24/24 sampled replies.
+
+The same-run V9 also passed all 12 checks with a lower P95 (642 ms). V9.1 had zero first tokens above one second. One scope probe failed and two answers need evidence review. These are visible separately in the report.
+
+[Compare all three variants](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#v91) · [Round 8 (中文)](docs/refund-v91.md) · [New cases](examples/refunds/v91-unseen.json) · [Raw JSON](examples/refunds/v91-20261216.json) · [Latency study](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#latency) · [Study design (中文)](docs/refund-v9-latency.md)
 
 [Compare V9 and V8](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#v9) · [Study and costs (中文)](docs/refund-v9.md) · [Raw V9 JSON](examples/refunds/v9-20261216.json) · [V8 (中文)](docs/refund-v8.md) · [V7 (中文)](docs/refund-v7.md) · [V6 (中文)](docs/refund-v6.md) · [First three rounds (中文)](docs/refund-retest.md)
 
-[First-token latency study](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#latency) · [Methods and results (中文)](docs/refund-v9-latency.md). In 512 separate API calls, four concurrent requests with fresh connections had the lowest first-token P95 (616 ms). Seven of eight slow requests still exceeded one second after subtracting connection setup. These timings guide the next test and leave the V9 decision unchanged. Recompute them offline with `npm run verify:latency`.
-
-Verify all seven reports offline with `node scripts/refund-retest.mjs --verify`.
+Recompute V9.1 offline with `npm run verify:v91`. Check all eight archives with `node scripts/refund-retest.mjs --verify` and the separate timing study with `npm run verify:latency`.
 
 ### Original study · December 9
 
@@ -89,6 +91,8 @@ To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**,
 The table uses the configured prices of $1 per million input tokens and $5 per million output tokens. The runner limits requests, input message bytes, and completion tokens per request. Actual charges depend on usage and provider pricing. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
 
 The separate [prompt and model retest](.github/workflows/refund-retest.yml) runs one paid phase per manual dispatch. The retest phase permits at most 222 API calls and the confirm and context phases each permit 258. V6 permits 468 requests, V7 permits 648, and V8 and V9 each permit 750. These four phases include 90 audit ratings each and enforce a $0.50 estimated budget per run. V8 and V9 each include 84 timing-only requests. Generation uses Terra or Luna, with Luna priced at $0.10 per million input tokens and $0.50 per million output tokens. Terra judges all replies.
+
+The manual [V9.1 comparison](.github/workflows/refund-v91.yml) permits up to 858 API calls across 480 generations, 288 initial ratings and 90 audit ratings. The estimated spending cap is $0.50 per run.
 
 For the same bounded local regression, copy `examples/local.env.example` to `.env`, set `LLM_BASE_URL=https://api.openai.com/v1`, put your key in `LLM_API_KEY`, set both `REPLAY_MODEL` and `JUDGE_MODEL` to `gpt-6.1-terra`, and enter the token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 

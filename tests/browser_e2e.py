@@ -194,11 +194,43 @@ def exercise(page, base):
         assert json.loads(download(page, '#download')) == dict(snapshot['v8Plan'], repeated=snapshot['repeated'])
         locate('#intro a[href="#v8"]').click()
         expect(locate('#rows > details')).to_have_count(84)
-    if snapshot['studies'][-1]['phase']=='v9':
-        phases.append(('v9',84))
+    if snapshot['studies'][-1]['phase']=='v91':
+        phases.append(('v91',84))
         page.goto(base+'refunds.html')
+        expect(locate('#sections [aria-pressed=true]')).to_have_attribute('data-section','v91')
+        case=snapshot['studies'][-1]
+        timing=case['summary']['timing']
+        verdict=case['summary']['comparisons'][1]
+        expect(locate('#intro h1')).to_contain_text('V9.1')
+        expect(locate('#intro h1')).to_contain_text(str(sum(g['passed'] for g in verdict['gates']))+'/12')
+        expect(locate('#stability-note')).to_contain_text(str(timing['pooled']['v91']['ttftP95']))
+        expect(locate('#detail')).to_contain_text('858')
+        expect(locate('.checks .gate em')).to_have_count(sum(not g['passed'] for g in verdict['gates']))
+        expect(locate('#audit .rating')).to_have_count(38)
+        for i,w in enumerate(timing['windows']):
+            cells=locate('#stability > table tbody tr').nth(i).locator('td').all_inner_texts()
+            assert cells==[str(w['stats'][key]['ttftP95']) for key in ['v2','v9','v91']]
+        locate('#sample-breakdown summary').click()
+        expect(locate('.timed-calls tbody tr th')).to_have_count(96)
+        records=[r for r in case['data']['rows']+case['data']['timings'] if r['variant']=='v91' and r['window']]
+        assert sorted(int(x) for x in locate('.timed-calls tbody tr td:nth-child(4)').all_inner_texts())==sorted(r['metrics']['ttftMs'] for r in records)
+        locate('#slow-only').check()
+        expect(locate('.timed-calls tbody tr th')).to_have_count(timing['pooled']['v91']['over1s'])
+        locate('#review-v91').click()
+        expect(locate('#rows > details')).to_have_count(3)
+        assert set(locate('#rows summary .tag').all_inner_texts())=={'RF-17','SC-01','NV-17'}
+        locate('select').select_option('LS')
+        expect(locate('#rows > details')).to_have_count(30)
+        locate('#intro a[href="#v91-plan"]').click()
+        expect(locate('#rows > details')).to_have_count(30)
+        assert json.loads(download(page,'#download'))==dict(snapshot['v91Plan'], repeated=snapshot['repeated'])
+        locate('#intro a[href="#v91"]').click()
+        expect(locate('#rows > details')).to_have_count(84)
+    if any(s['phase']=='v9' for s in snapshot['studies']):
+        phases.append(('v9',84))
+        page.goto(base+'refunds.html#v9')
         expect(locate('#sections [aria-pressed=true]')).to_have_attribute('data-section','v9')
-        latest=snapshot['studies'][-1]
+        latest=next(s for s in snapshot['studies'] if s['phase']=='v9')
         official=latest['summary']['comparisons'][1]
         expect(locate('#intro h1')).to_contain_text(str(sum(g['passed'] for g in official['gates']))+'/12')
         expect(locate('.checks .gate em')).to_have_count(sum(not g['passed'] for g in official['gates']))
@@ -280,7 +312,7 @@ def exercise(page, base):
     for phase, total in phases:
         locate(f'[data-section={phase}]').click()
         expect(locate('#rows > details')).to_have_count(total)
-        expect(locate('.checks .gate')).to_have_count(12 if phase in ('v7', 'v8', 'v9') else 9)
+        expect(locate('.checks .gate')).to_have_count(12 if phase in ('v7', 'v8', 'v9', 'v91') else 9)
         saved = json.loads((ROOT / f'examples/refunds/{phase}-20261216.json').read_text())
         assert json.loads(download(page, '#download')) == saved
         locate('select').select_option('flag')

@@ -206,8 +206,8 @@ test('paired retest keeps identical questions, judges every answer and prices ea
 test('all API archives match their published snapshots and preserve the policy flags', async () => {
   const {archivedStudies,analyze} = await import('../scripts/refund-retest.mjs');
   const studies = await archivedStudies();
-  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129,189,279,288,288]);
-  assert.ok(studies.every(s=>s.summary.comparisons.every(c=>c.gates.length===(['v7','v8','v9'].includes(s.phase)?12:9))));
+  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129,189,279,288,288,288]);
+  assert.ok(studies.every(s=>s.summary.comparisons.every(c=>c.gates.length===(['v7','v8','v9','v91'].includes(s.phase)?12:9))));
   const [first,second,last] = studies;
   assert.equal(first.summary.statistics.luna.ungrounded,1);
   assert.equal(first.summary.statistics.luna.followUpsUngrounded,1);
@@ -566,7 +566,7 @@ test('V9 separates targeted V8 replays from unseen cases and enforces spaced win
 
 test('live V9 results reproduce the release decision and the separate timing windows',async ()=>{
   const {archivedStudies}=await import('../scripts/refund-retest.mjs');
-  const {phase,data,summary}=(await archivedStudies()).at(-1);
+  const {phase,data,summary}=(await archivedStudies()).find(s=>s.phase==='v9');
   assert.equal(phase,'v9');
   assert.equal(data.info.runId,'49739550373');
   assert.equal(data.info.commit,'cd7e8b0bb0a0901e8d90436c9bb628f6f37283d9');

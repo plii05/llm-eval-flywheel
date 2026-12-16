@@ -1,6 +1,6 @@
 # 退款客服 V9 首字延迟专项
 
-2026 年 12 月 16 日 · [在线报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#latency) · [真实 API 运行记录](https://github.com/plii05/llm-eval-flywheel/actions/runs/49743331906) · [512 次原始计时](../examples/refunds/v9-latency-20261216.json) · [V9 正式发布判定](refund-v9.md)
+2026 年 12 月 16 日 · [在线报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#latency) · [真实 API 运行记录](https://github.com/plii05/llm-eval-flywheel/actions/runs/49743331906) · [512 次原始计时](../examples/refunds/v9-latency-20261216.json) · [V9 正式发布判定](refund-v9.md) · [后续 V9.1 实测](refund-v91.md)
 
 **保留首字 P95 ≤ 1,000 毫秒的要求，V9 仍为 11/12 项，暂缓发布。** 建议下一轮优先复测 4 路并发、每次新建连接的配置。它在 128 次请求中首字 P95 最低，四轮分别为 626、621、616 和 565 毫秒，没有一次超过 1 秒。串行连接池的合并 P95 仅高 21 毫秒，适合作为对照。
 

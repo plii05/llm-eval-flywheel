@@ -123,7 +123,7 @@ export function verifyTransport(data) {
 
 // Explicit per-block HTTPS agent so reuse is observed on the socket, not
 // inferred from request position. No redirects, retries or cached TLS sessions.
-function httpsClient({concurrency,pool}) {
+export function httpsClient({concurrency,pool}) {
   const agent=new Agent({keepAlive:pool,maxCachedSessions:0,maxSockets:pool?concurrency:Infinity});
   return {
     close:()=>agent.destroy(),

@@ -44,7 +44,7 @@ export function identicalReplies(studies) {
   for (const {phase,data} of studies) {
     const {dataset,followUps,probes,previous,unseen,judge,rubric} = data.design;
     const rubricId=rubric ? createHash('sha256').update(rubric).digest('hex') : historicalRubric;
-    const suites={RF:dataset,MT:followUps,SC:probes,NV:previous??unseen,GN:unseen,HX:unseen,JT:unseen};
+    const suites={RF:dataset,MT:followUps,SC:probes,NV:previous??unseen,GN:unseen,HX:unseen,JT:unseen,LS:unseen};
     for(const r of data.rows) {
       const suite=data.design.diagnosticIds?.includes(r.id)
         ? data.design.diagnostics : suites[r.id.split('-')[0]];

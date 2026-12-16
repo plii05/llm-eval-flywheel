@@ -1,6 +1,6 @@
 // Public archive of the original run. This replay never contacts a model.
 import assert from 'node:assert/strict';
-import { archivedStudies, studyDesign, v6Fixtures, v7Fixtures, v8Fixtures, v9Fixtures } from './refund-retest.mjs';
+import { archivedStudies, studyDesign, v6Fixtures, v7Fixtures, v8Fixtures, v9Fixtures, v91Fixtures } from './refund-retest.mjs';
 import { verifyTransport } from './refund-transport.mjs';
 import { identicalReplies } from './refund-audit.mjs';
 import { createHash } from 'node:crypto';
@@ -100,12 +100,13 @@ export async function refundEvidence() {
   assert.equal(createHash('sha256').update(bytes).digest('hex'),'94495f3b6cf7630dbd15ca601fa9a95a722fcb1ae8870e19bb176b1ca3dd95d1');
   const transportData=JSON.parse(bytes);
   const transport={data:transportData,summary:verifyTransport(transportData)};
-  const questions = [...suite.cases, ...multi.cases, ...(await read('scope')).cases, ...v6Fixtures.unseen.cases, ...v7Fixtures.unseen.cases, ...v8Fixtures.unseen.cases, ...v9Fixtures.unseen.cases];
+  const questions = [...suite.cases, ...multi.cases, ...(await read('scope')).cases, ...v6Fixtures.unseen.cases, ...v7Fixtures.unseen.cases, ...v8Fixtures.unseen.cases, ...v9Fixtures.unseen.cases, ...v91Fixtures.unseen.cases];
   const plan = {design:studyDesign('v6'), ...v6Fixtures, context:suite.context};
   const v7Plan = {design:studyDesign('v7'), ...v7Fixtures, context:suite.context};
   const v8Plan = {design:studyDesign('v8'), ...v8Fixtures, context:suite.context};
   const v9Plan = {design:studyDesign('v9'), ...v9Fixtures, context:suite.context};
-  return {report, summary, dialogues, pairs, studies, transport, questions, plan, v7Plan, v8Plan, v9Plan, repeated:identicalReplies(studies), multiRun:labels.sourceRun, controlRun:replay.sourceRun};
+  const v91Plan = {design:studyDesign('v91'), ...v91Fixtures, context:suite.context};
+  return {report, summary, dialogues, pairs, studies, transport, questions, plan, v7Plan, v8Plan, v9Plan, v91Plan, repeated:identicalReplies(studies), multiRun:labels.sourceRun, controlRun:replay.sourceRun};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

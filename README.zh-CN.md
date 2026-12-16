@@ -8,17 +8,19 @@
 
 **在线演示**内置 42 条链路、24 条基准用例和 3 次模拟回归。可以直接运行评测、审核样本、导出数据。演示仅使用当前标签页存储，无需登录或模型密钥。请只输入模拟数据。
 
-## 退款客服 · 七轮真实 API 复测
+## 退款客服 · 八轮真实 API 复测
 
-**V9 通过 11/12 项，暂缓发布。** 唯一未达标的检查是首字延迟。预先选定的 32 次回答首字 P95 为 1,088 毫秒，超过上限 88 毫秒。合并额外测速后 60 次的 P95 为 848 毫秒，发布仍按原定 32 次判定。
+**V9.1 通过 12/12 项，本轮达到发布条件，未切换流量。** 模型和提示词沿用 V9。三版各自分批生成，全部完成后统一评分。96 次首字 P95 为 718 毫秒，三个时段分别为 768、836、671 毫秒。总体和每个时段都须在 1 秒内。
 
-V9 通过 28/30 道新题（93.3%），同轮 V2 和 V8 各通过 27 道。18 次关键题回放和 20 道固定回归题全部通过。缺失信息和多商品两类新题各通过 5/5，普通商品退货资格与运费的区分仍需改进。24 份抽样回答各盲评三次，23 份通过判定一致。
+V9.1 通过 30/30 道新题（100.0%），同轮 V2 通过 28/30。关键题回放通过 18/18，固定回归题通过 20/20。24/24 份抽样回答的三次通过判定一致。
+
+同轮 V9 也通过 12 项，首字 P95 更低，为 642 毫秒。V9.1 的 96 次首字均未超过 1 秒，另有 1 道条款边界题未通过、2 条回答的依据待复核。
+
+[在线复测](https://plii05.github.io/llm-eval-flywheel/refunds.html#v91) · [第八轮分析](docs/refund-v91.md) · [新题](examples/refunds/v91-unseen.json) · [原始数据](examples/refunds/v91-20261216.json) · [独立测速](https://plii05.github.io/llm-eval-flywheel/refunds.html#latency) · [测速方法](docs/refund-v9-latency.md)
 
 [在线对比 V9 与 V8](https://plii05.github.io/llm-eval-flywheel/refunds.html#v9) · [第七轮分析与费用](docs/refund-v9.md) · [V9 原始记录](examples/refunds/v9-20261216.json) · [V8 稳定性](docs/refund-v8.md) · [V7 泛化评测](docs/refund-v7.md) · [V6 复测](docs/refund-v6.md) · [前三轮实测](docs/refund-retest.md)
 
-[首字延迟专项](https://plii05.github.io/llm-eval-flywheel/refunds.html#latency) · [实验方法与分析](docs/refund-v9-latency.md)。另测 512 次真实 API 请求，4 路并发、每次新建连接的首字 P95 最低，为 616 毫秒。8 次超标中有 7 次扣除建连时间后仍超过 1 秒。该配置将优先复测，V9 发布结论保持不变。运行 `npm run verify:latency` 可离线复算。
-
-运行 `node scripts/refund-retest.mjs --verify` 可离线复核七轮记录。
+运行 `npm run verify:v91` 可离线复算最新评测，`node scripts/refund-retest.mjs --verify` 复核八轮归档，`npm run verify:latency` 复核独立测速。
 
 ### 12 月 9 日的原始评测
 
@@ -85,6 +87,8 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 表中预算按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算。脚本限制请求次数、输入消息字节数和单次输出 Token 数，实际费用取决于用量和计费单价。启动前请核对模型单价。六项工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
 
 另有 [Refund prompt and model retest](.github/workflows/refund-retest.yml) 供手动复测。每次选择一轮，retest 最多 222 次调用，confirm 和 context 每轮最多 258 次，V6 最多 468 次，V7 最多 648 次，V8 和 V9 每轮最多 750 次。后四轮各含 90 次复评，V8 和 V9 每轮另含 84 次纯测速请求。V6 至 V9 的预算上限均为每轮 0.50 美元，按预设单价估算。回答模型使用 Terra 或 Luna，后者按每百万输入 0.10 美元、输出 0.50 美元估算。裁判固定为 Terra。每次手动启动均另计费用。
+
+[V9.1 分时段复测](.github/workflows/refund-v91.yml)单独手动启动，最多 858 次真实 API 调用，包含 480 次生成、288 次初评与 90 次复评。按仓库单价估算的总预算上限为 0.50 美元。
 
 如需本地执行相同限额的退款回归，复制 `examples/local.env.example` 为 `.env`，设置 `LLM_BASE_URL=https://api.openai.com/v1`，将密钥填入 `LLM_API_KEY`，把 `REPLAY_MODEL` 和 `JUDGE_MODEL` 均设为 `gpt-6.1-terra`，并填写 Token 单价，再运行：
 
