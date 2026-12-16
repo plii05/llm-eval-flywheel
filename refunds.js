@@ -8,6 +8,7 @@ const label = side => side === 'baseline' ? t('基线','Baseline') : t('候选',
 const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
 const seconds = n => (n/1000).toFixed(3)+' s';
 const sections = {
+  v7:t('V7 · 泛化能力','V7 · Generalization'),
   v6:t('V6 · 裁判复核','V6 · Judge audit'),
   context:t('第三轮 · 对话更新','Context retest'), confirm:t('第二轮 · 政策边界','Policy retest'), retest:t('第一轮 · 模型对比','Model comparison'),
   decision:t('原始评测','Original study'), cases:t('单轮回放 · 20','Single turn · 20'),
@@ -20,7 +21,7 @@ $('#lang').textContent = t('English','中文');
 $('#download').textContent = t('下载原始报告','Run JSON');
 $('#sections').ariaLabel = t('实测与复核','Evidence');
 
-function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,repeated}) {
+function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,v7Plan,repeated}) {
   const {run,gatesConfigured:limits} = report;
   const {metrics:{baseline:b,candidate:c},change,gatesPassed} = summary;
   $('#intro').innerHTML = `<div class="eyebrow"><em>${t('暂缓发布','Release held')}</em> ${esc(run.id)} · ${esc(run.judgeModel)} · ${run.createdAt.slice(0,10)}</div>
@@ -87,16 +88,18 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questi
   let current=report;
   function render(){
     const requested=location.hash.slice(1);
-    const key=requested==='v6-plan'||Object.hasOwn(sections,requested)?requested:studies.at(-1).phase;
+    const plans = {'v6-plan':plan,'v7-plan':v7Plan};
+    const key=Object.hasOwn(plans,requested)||Object.hasOwn(sections,requested)?requested:studies.at(-1).phase;
+    const preview=Object.hasOwn(plans,key);
+    const active=preview?key.split('-')[0]:key;
     $('#lang').href=(en?'./refunds.html':'?lang=en')+'#'+key;
-    $('#sections').innerHTML=Object.entries(sections).map(([id,text])=>`<button aria-pressed="${id===key||(key==='v6-plan'&&id==='v6')}" data-section="${id}">${text}</button>`).join('');
+    $('#sections').innerHTML=Object.entries(sections).map(([id,text])=>`<button aria-pressed="${id===active}" data-section="${id}">${text}</button>`).join('');
     const study=studies.find(s=>s.phase===key);
     current=study?.data || report;
-    const preview = key==='v6-plan' || (key==='v6' && !study);
     $('#download').textContent=preview?t('下载测试方案','Test plan'):t('下载原始报告','Run JSON');
     if (preview) {
-      current={...plan,repeated};
-      showPlan(current,t,studies.some(s=>s.phase==='v6'));
+      current={...plans[key],repeated};
+      showPlan(current,t);
       return;
     }
     if(study) {
@@ -125,7 +128,7 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questi
     const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
     const link=document.createElement('a');
     link.href=url;
-    link.download=(current===report ? run.id : current.info?.runId || 'refund-v6-plan')+'.json';
+    link.download=(current===report ? run.id : current.info?.runId || (current.design.variants.v7?'refund-v7-plan':'refund-v6-plan'))+'.json';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
