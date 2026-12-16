@@ -1,6 +1,7 @@
 """Run after npm run build:pages. Playwright is a test-only dependency."""
 import json
 import os
+import subprocess
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +21,41 @@ def download(page, selector):
     with page.expect_download() as event:
         page.locator(selector).click()
     return event.value.path().read_text(encoding='utf-8')
+
+
+
+def exercise_offline_v6(page, base):
+    # Stub a completed study in one browser request. Never write it into dist.
+    study = json.loads(subprocess.check_output(['node', 'tests/refund-v6-fixture.mjs'], cwd=ROOT))
+    payload = json.loads((ROOT / 'dist/pages/refunds.json').read_text())
+    payload['studies'] = [s for s in payload['studies'] if s['phase'] != 'v6'] + [study]
+    page.route('**/refunds.json', lambda route: route.fulfill(json=payload))
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    for lang in ('zh', 'en'):
+        page.goto(base + 'refunds.html?lang=' + lang + '#v6')
+        expect(page.locator('#rows > details')).to_have_count(51)
+        expect(page.locator('.checks .gate')).to_have_count(9)
+        expect(page.locator('#audit .rating')).to_have_count(38)
+        expect(page.locator('#detail')).to_contain_text('468')
+        expect(page.locator('#detail')).to_contain_text('0/20')
+        page.locator('#audit > details > summary').first.click()
+        page.locator('.rating summary').first.click()
+        expect(page.locator('.rating[open] article')).to_have_count(3)
+        expect(page.locator('.rating[open]')).to_contain_text('offline')
+        page.locator('select').select_option('NV')
+        expect(page.locator('#rows > details')).to_have_count(20)
+        page.locator('#rows summary').last.click()
+        expect(page.locator('#rows details[open]')).to_contain_text('NV-20')
+        assert json.loads(download(page, '#download')) == study['data']
+        page.locator('#intro a[href="#v6-plan"]').click()
+        expect(page.locator('#rows > details')).to_have_count(20)
+        assert json.loads(download(page, '#download'))['unseen'] == payload['plan']['unseen']
+        page.locator('#intro a[href="#v6"]').click()
+        expect(page.locator('#audit .rating')).to_have_count(38)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors, errors
+    page.close()
 
 
 def exercise(page, base):
@@ -43,7 +79,33 @@ def exercise(page, base):
     assert len(rows) == len({r['id'] for r in rows}) == 24
     page.goto(base + 'zh/')
     locate('a[href$="refunds.html"]').click()
-    for phase, total in [('context', 31), ('confirm', 31), ('retest', 25)]:
+    locate('[data-section=v6]').click()
+    phases = [('context', 31), ('confirm', 31), ('retest', 25)]
+    snapshot = json.loads((ROOT / 'dist/pages/refunds.json').read_text())
+    if snapshot['studies'][-1]['phase'] == 'v6':
+        phases.insert(0, ('v6', 51))
+        expect(locate('#audit .rating')).to_have_count(38)
+        expect(locate('#intro')).to_contain_text('9/9')
+        locate('#review-v6').click()
+        expect(locate('#rows > details')).to_have_count(5)
+        assert locate('#rows summary .tag').all_inner_texts() == ['RF-11', 'NV-01', 'NV-03', 'NV-04', 'NV-11']
+        locate('#rows summary').first.click()
+        expect(locate('#rows details[open] blockquote')).to_contain_text('从签收次日起算')
+        locate('select').select_option('NV')
+        expect(locate('#rows > details')).to_have_count(20)
+        locate('select').select_option('all')
+    else:
+        expect(locate('#intro')).to_contain_text('待实测')
+        expect(locate('#rows > details')).to_have_count(20)
+        expect(locate('.checks')).to_have_count(0)
+        plan = json.loads(download(page, '#download'))
+        assert plan == dict(snapshot['plan'], repeated=snapshot['repeated'])
+        assert 'rows' not in plan
+    locate('.history summary').click()
+    expect(locate('.history')).to_contain_text('RF-16')
+    expect(locate('.history')).to_contain_text('87/100')
+    expect(locate('.history')).to_contain_text('必答点遗漏')
+    for phase, total in phases:
         locate(f'[data-section={phase}]').click()
         expect(locate('#rows > details')).to_have_count(total)
         expect(locate('.checks .gate')).to_have_count(9)
@@ -86,7 +148,7 @@ def exercise(page, base):
     expect(locate('#detail article')).to_have_count(6)
     page.set_viewport_size({'width': 375, 'height': 800})
     for language in ('en', 'zh'):
-        for key in ('decision', 'cases', 'dialogue', 'controls', 'retest', 'confirm', 'context'):
+        for key in ('decision', 'cases', 'dialogue', 'controls', 'retest', 'confirm', 'context', 'v6'):
             locate('[data-section=' + key + ']').click()
             expect(locate('[aria-pressed=true]')).to_have_attribute('data-section', key)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (language, key)
@@ -117,6 +179,8 @@ if __name__ == '__main__':
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                 exercise(browser.new_page(), f'http://127.0.0.1:{server.server_port}/pages/')
+                exercise_offline_v6(browser.new_page(viewport={'width': 375, 'height': 800}),
+                                    f'http://127.0.0.1:{server.server_port}/pages/')
                 browser.close()
         finally:
             server.shutdown()

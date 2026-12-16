@@ -38,7 +38,16 @@ export async function checkPages(revision) {
   assert.equal(report.report.run.id,'EV-484074');
   assert.equal(report.report.run.passed,false);
   assert.equal(report.summary.gatesPassed,8);
-  assert.deepEqual(report.studies.map(s=>[s.data.info.runId,s.data.rows.length]),[['49711420619',111],['49711988851',129],['49712490550',129]]);
+  assert.deepEqual(report.studies.map(s=>[s.data.info.runId,s.data.rows.length]),[['49711420619',111],['49711988851',129],['49712490550',129],['49717658853',189]]);
+  const latest = report.studies.at(-1);
+  assert.equal(latest.phase,'v6');
+  assert.equal(latest.data.reviews.length,38);
+  assert.equal(latest.summary.statistics.v6.unseenPassed,16);
+  assert.equal(latest.summary.verification.replays.stable,24);
+  assert.equal(latest.summary.comparisons[1].gates.filter(g=>g.passed).length,9);
+  assert.equal(report.plan.unseen.cases.length,20);
+  assert.equal(report.plan.audit.controls.length,7);
+  assert.ok(report.repeated.some(group=>group.id==='RF-16' && group.split));
   for (const path of ['app.js','refunds.html','refunds.js','retest.js','scripts/browser-demo.mjs']) {
     const res=await get(pages+path);
     assert.match(res.headers.get('content-type')||'',path.endsWith('html')?/html/:/javascript/);

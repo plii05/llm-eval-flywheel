@@ -206,7 +206,7 @@ test('paired retest keeps identical questions, judges every answer and prices ea
 test('all API archives match their published snapshots and preserve the policy flags', async () => {
   const {archivedStudies,analyze} = await import('../scripts/refund-retest.mjs');
   const studies = await archivedStudies();
-  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129]);
+  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129,189]);
   assert.ok(studies.every(s=>s.summary.comparisons.every(c=>c.gates.length===9)));
   const [first,second,last] = studies;
   assert.equal(first.summary.statistics.luna.ungrounded,1);
@@ -217,4 +217,128 @@ test('all API archives match their published snapshots and preserve the policy f
   const rows = structuredClone(last.data.rows);
   rows[0].score = -1;
   assert.throws(()=>analyze(rows,'context'));
+});
+
+test('V6 real run separates its nine release checks, new-case failures and audit findings', async ()=>{
+  const {archivedStudies} = await import('../scripts/refund-retest.mjs');
+  const {phase,data,summary}=(await archivedStudies()).at(-1);
+  assert.equal(phase,'v6');
+  assert.equal(data.info.runId,'49717658853');
+  const {comparisons,statistics,verification:v}=summary;
+  assert.equal(comparisons[1].passed,true);
+  assert.ok(comparisons[1].gates.every(g=>g.passed));
+  assert.deepEqual([statistics.v2.passed,statistics.context.passed,statistics.v6.passed],[20,18,20]);
+  assert.deepEqual([statistics.v2.unseenPassed,statistics.context.unseenPassed,statistics.v6.unseenPassed],[18,18,16]);
+  assert.equal(comparisons[1].performance.candidate.ttftP95,780);
+  assert.equal(comparisons[1].performance.candidate.latencyP95,1038);
+  const replies=data.rows.filter(r=>r.variant==='v6');
+  assert.deepEqual(replies.filter(r=>!r.passed).map(r=>r.id),['NV-01','NV-03','NV-04','NV-11']);
+  assert.deepEqual(replies.filter(r=>r.judge.policy.unsupportedQuotes.length).map(r=>r.id),['RF-11','NV-11']);
+  assert.equal(data.reviews.flatMap(r=>r.ratings).length,90);
+  assert.equal(v.replays.stable,24);
+  assert.equal(v.details.filter(g=>g.review).length,3);
+  assert.ok(v.details.every(g=>!g.split));
+  assert.deepEqual([v.original.correct,v.checklist.correct],[6,6]);
+  const disputed=v.details.filter(g=>g.source==='control' && g.expected===null);
+  assert.equal(disputed.length,2);
+  assert.ok(disputed.every(g=>g.id==='RF-16' && !g.passes.some(Boolean)));
+  assert.equal(summary.estimatedUsd.toFixed(6),'0.306222');
+});
+
+test('judge consistency checks separate score swings, evidence changes, pass splits and calibration errors', async () => {
+  const { consistency, identicalReplies } = await import('../scripts/refund-audit.mjs');
+  const { archivedStudies } = await import('../scripts/refund-retest.mjs');
+  const rating=(score,passed=true,unsupportedQuotes=[])=>({score,passed,judge:{policy:{mustMet:true,violationQuote:'',unsupportedQuotes}}});
+  assert.ok(!consistency([rating(100),rating(99)]).review);
+  assert.ok(consistency([rating(100),rating(90)]).review);
+  assert.ok(consistency([rating(100),rating(100,false)]).split);
+  assert.ok(consistency([rating(100),rating(100,true,['x'])]).evidence);
+  assert.ok(consistency([rating(100),rating(100)],false).mismatch);
+  const archive=await archivedStudies();
+  const historical=identicalReplies(archive.slice(0,3));
+  assert.equal(historical.length,17);
+  assert.deepEqual(historical.filter(g=>g.split).map(g=>g.id),['RF-16']);
+  assert.deepEqual(historical.find(g=>g.split).observations.map(o=>o.mustMet),[true,false]);
+  const example=archive[0].data.rows[0];
+  const study=(dataset,rubric)=>({phase:'retest',data:{design:{dataset,judge:'test',rubric},rows:[example]}});
+  assert.equal(identicalReplies([study('a'),study('b')]).length,0);
+  assert.equal(identicalReplies([study('a','one'),study('a','two')]).length,0);
+});
+
+test('V6 fixed plan audits identical replies, excludes new cases from main gates and enforces call budget',async t=>{
+  const {analyze,verifyStudy} = await import('../scripts/refund-retest.mjs');
+  const original=globalThis.fetch, old=process.env.REFUND_EVAL_MODE;
+  t.after(()=>{
+    globalThis.fetch=original;
+    if(old===undefined) delete process.env.REFUND_EVAL_MODE;
+    else process.env.REFUND_EVAL_MODE=old;
+  });
+  const {offlineRecord}=await import('./refund-v6-fixture.mjs');
+  const record=await offlineRecord();
+  const {summary}=verifyStudy(record,'v6');
+  assert.throws(()=>verifyStudy({...record,complete:false},'v6'));
+  assert.throws(()=>verifyStudy({...record,design:{...record.design,unseen:'modified'}},'v6'));
+  assert.throws(()=>verifyStudy({...record,design:{...record.design,rubric:'modified'}},'v6'));
+  assert.equal(summary.comparisons[1].base,'v2');
+  assert.equal(summary.comparisons[1].test,'v6');
+  assert.equal(summary.statistics.v6.unseenPassed,0);
+  assert.equal(summary.statistics.v6.passed,20);
+  assert.equal(summary.statistics.v6.criticalPasses,18);
+  assert.equal(summary.comparisons[1].performance.candidate.calls,32);
+  assert.equal(summary.verification.replays.stable,24);
+  assert.equal(summary.verification.original.labeled,6);
+  assert.equal(summary.verification.original.correct,3);
+  assert.ok(summary.auditUsd>0);
+  assert.throws(()=>analyze(record.rows,'v6',record.reviews.slice(1)));
+  record.reviews[0].output+='edited';
+  assert.throws(()=>analyze(record.rows,'v6',record.reviews));
+  await assert.rejects(fetch('https://api.openai.com/v1/chat/completions',{
+    body:JSON.stringify({model:'gpt-6-luna',stream:true,messages:[]})
+  }),/limits/);
+});
+
+test('V6 fails closed on a rejected key and never publishes provider messages',async t=>{
+  const {runStudy} = await import('../scripts/refund-retest.mjs');
+  const original=globalThis.fetch, old=process.env.REFUND_EVAL_MODE;
+  t.after(()=>{
+    globalThis.fetch=original;
+    if(old===undefined) delete process.env.REFUND_EVAL_MODE;
+    else process.env.REFUND_EVAL_MODE=old;
+  });
+  let sent=0;
+  globalThis.fetch=async ()=>Response.json({error:{
+    message:'never echo',code:++sent===1?'invalid_api_key':'never echo'}},{status:401});
+  process.env.REFUND_EVAL_MODE='v6';
+  await import('../scripts/refund-budget.mjs?test=bad-key');
+  for (const category of ['invalid_api_key','authentication_failed']) {
+    const result=await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:'stub'},'v6');
+    assert.equal(result.complete,false);
+    assert.equal(result.rows.length,1);
+    assert.equal(result.rows[0].category,category);
+    assert.doesNotMatch(JSON.stringify(result),/never echo/);
+  }
+  assert.equal(sent,2);
+});
+
+test('V6 reserves for concurrent calls and stops before its estimated dollar limit', async t=>{
+  const {runStudy} = await import('../scripts/refund-retest.mjs');
+  const original=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=original;});
+  let microdollars=0,requests=0;
+  globalThis.fetch=async (url,init)=>{
+    const body=JSON.parse(init.body);
+    const usage={prompt_tokens:3000,completion_tokens:600};
+    requests++;
+    microdollars+=body.model==='gpt-6-luna'?600:6000;
+    const content=body.stream?'订单详情，7 天。':JSON.stringify({
+      faithfulness:100,relevance:100,instruction:100,reasoning:'offline',
+      mustMet:true,violationQuote:'',unsupportedQuotes:[]
+    });
+    return Response.json({usage,choices:[{message:{content}}]});
+  };
+  const study=await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:'stub'},'v6');
+  assert.equal(study.complete,false);
+  assert.ok(requests<468);
+  assert.ok(microdollars>450000 && microdollars<=500000);
+  assert.equal(study.reviews,undefined);
 });
