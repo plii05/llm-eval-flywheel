@@ -57,3 +57,12 @@ footer{padding:18px 0 50px;font-size:13px}footer a{color:inherit}
 .steps article details {margin-top:12px;font-size:14px}
 .steps small {margin-bottom:12px}
 .eyebrow a {color:inherit}
+#audit,.history,.card details{margin:18px 0}
+.history h3{margin-top:14px}
+.rating summary{flex-wrap:wrap}
+.rating summary b{color:var(--muted);font-weight:500}
+.rating .steps{margin-bottom:0}
+#review-v6{margin-top:12px;font-size:14px;font-weight:600;color:var(--deep)}
+.filters{scroll-margin-top:12px}
+#audit>p{margin-bottom:14px}
+h1{text-wrap:balance}

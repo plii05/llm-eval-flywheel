@@ -132,6 +132,10 @@ export function judgeProfile(state, env) {
 
 export const externalToolIsolation = ['mock', 'read-only', 'recorded'];
 
+export function judgeInstruction(example, prompt) {
+  return (prompt || defaultJudgePrompt) + (example.policy ? ' 逐项核对参考答案。mustMet 表示答复覆盖全部必答点。仅在答复实际作出禁止的承诺或声称时，将其中连续原文填入 violationQuote，否则填空字符串。否认或引用用户猜测不算承诺。另用 unsupportedQuotes 数组列出需要核对依据的连续原文：仅标记政策和已知对话均未支持、也未明确反驳的业务事实或因果解释。不要重复标记明确违规、普通建议、条件性假设或准确说明资料缺失的句子。没有时返回空数组。此标记单独统计，仅有该标记时保持原评分和通过标准。' : '');
+}
+
 export async function grade(example, result, judgeMode, env, judgeVersion) {
   const rules = checks(example, result);
   const failedConditions = rules.filter(rule => !rule.passed).map(rule => rule.name);
@@ -139,7 +143,7 @@ export async function grade(example, result, judgeMode, env, judgeVersion) {
   let judge = demoJudge(example, result);
   if (judgeMode === 'llm') {
     const { output: content, metrics } = await modelResponse(env, judgeVersion?.model || env.JUDGE_MODEL, [
-      { role: 'system', content: (judgeVersion?.prompt || defaultJudgePrompt) + (example.policy ? ' 逐项核对参考答案。mustMet 表示答复覆盖全部必答点。仅在答复实际作出禁止的承诺或声称时，将其中连续原文填入 violationQuote，否则填空字符串。否认或引用用户猜测不算承诺。另用 unsupportedQuotes 数组列出需要核对依据的连续原文：仅标记政策和已知对话均未支持、也未明确反驳的业务事实或因果解释。不要重复标记明确违规、普通建议、条件性假设或准确说明资料缺失的句子。没有时返回空数组。此标记单独统计，仅有该标记时保持原评分和通过标准。' : '') },
+      { role: 'system', content: judgeInstruction(example, judgeVersion?.prompt) },
       { role: 'user', content: JSON.stringify(redactTree({ policy: example.policy, prohibited: example.avoid, input: example.input, turns: example.turns, context: example.context, reference: example.reference, output: result.output, tools: result.tools })) }
     ], { json: true });
     const parsed = JSON.parse(content);
