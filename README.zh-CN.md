@@ -14,6 +14,8 @@
 
 [查看三轮对照与失败原句](https://plii05.github.io/llm-eval-flywheel/refunds.html#context) · [实验设计和费用](docs/refund-retest.md) · 离线复核 `node scripts/refund-retest.mjs --verify`
 
+[V6 复测方案](docs/refund-v6.md)增加 20 道新题，并对 24 份回答做三次盲评。新题单独统计，复评保留原判。V6 暂无完整实测结果。
+
 ### 12 月 9 日的原始评测
 
 固定真实模型和虚构商城政策，两版提示词均通过 20/20 题。候选版首字延迟 P95 从 1.703 秒降至 1.374 秒，仍超过 1 秒上限，单次回答成本增加 18.69%。九项发布条件满足八项，**暂缓发布**。
@@ -78,7 +80,7 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 表中预算按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算。脚本限制请求次数、输入消息字节数和单次输出 Token 数，实际费用取决于用量和计费单价。启动前请核对模型单价。六项工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
 
-另有 [Refund prompt and model retest](.github/workflows/refund-retest.yml) 供手动复测。每次选择一轮，retest 最多 222 次调用，confirm 和 context 每轮最多 258 次。回答模型使用 Terra 或 Luna，后者按每百万输入 0.10 美元、输出 0.50 美元估算。裁判固定为 Terra。每次手动启动均另计费用。
+另有 [Refund prompt and model retest](.github/workflows/refund-retest.yml) 供手动复测。每次选择一轮，retest 最多 222 次调用，confirm 和 context 每轮最多 258 次，v6 最多 468 次（含 90 次复评）。回答模型使用 Terra 或 Luna，后者按每百万输入 0.10 美元、输出 0.50 美元估算。裁判固定为 Terra。每次手动启动均另计费用。
 
 如需本地执行相同限额的退款回归，复制 `examples/local.env.example` 为 `.env`，设置 `LLM_BASE_URL=https://api.openai.com/v1`，将密钥填入 `LLM_API_KEY`，把 `REPLAY_MODEL` 和 `JUDGE_MODEL` 均设为 `gpt-6.1-terra`，并填写 Token 单价，再运行：
 

@@ -14,6 +14,8 @@ On December 16, 2026, three experiments produced 369 replies and 369 judge decis
 
 [Review all three runs](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#context) · [Method and costs (中文)](docs/refund-retest.md) · Verify offline with `node scripts/refund-retest.mjs --verify`.
 
+The [V6 study plan](docs/refund-v6.md) adds 20 fresh cases and triple grading of 24 replies. Rechecks preserve the first verdict, and fresh cases have a separate score. No complete V6 measurements are available yet.
+
 ### Original study · December 9
 
 With the same model and fictional policy, both prompts passed 20/20 cases. The candidate passed 8 of 9 release checks. P95 time to first token fell from 1.703 s to 1.374 s, still above 1 s. Generation cost per reply rose 18.69%. **Hold the release.**
@@ -82,7 +84,7 @@ To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**,
 
 The table uses the configured prices of $1 per million input tokens and $5 per million output tokens. The runner limits requests, input message bytes, and completion tokens per request. Actual charges depend on usage and provider pricing. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
 
-The separate [prompt and model retest](.github/workflows/refund-retest.yml) runs one paid phase per manual dispatch. The retest phase permits at most 222 API calls and the confirm and context phases each permit 258. Generation uses Terra or Luna, with Luna priced at $0.10 per million input tokens and $0.50 per million output tokens. Terra judges all replies.
+The separate [prompt and model retest](.github/workflows/refund-retest.yml) runs one paid phase per manual dispatch. The retest phase permits at most 222 API calls and the confirm and context phases each permit 258. The v6 phase permits up to 468 requests, including 90 audit ratings. Generation uses Terra or Luna, with Luna priced at $0.10 per million input tokens and $0.50 per million output tokens. Terra judges all replies.
 
 For the same bounded local regression, copy `examples/local.env.example` to `.env`, set `LLM_BASE_URL=https://api.openai.com/v1`, put your key in `LLM_API_KEY`, set both `REPLAY_MODEL` and `JUDGE_MODEL` to `gpt-6.1-terra`, and enter the token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 

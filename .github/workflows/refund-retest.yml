@@ -10,6 +10,7 @@ on:
           - retest
           - confirm
           - context
+          - v6
 permissions:
   contents: read
 jobs:

@@ -4,6 +4,7 @@
 
 | 实验 / Workflow | 输入数据 / Inputs | 报告 / Output |
 | --- | --- | --- |
+| [V6 复测方案](../../docs/refund-v6.md) | [20 道新题](v6-unseen.json)与[裁判抽样和对照](v6-audit.json) | 完整运行后核对 `results/refund-retest.json` |
 | [三轮复测](../../.github/workflows/refund-retest.yml) | 单轮、多轮及[边界题](scope.json)，每次手动选择一轮 | [模型对比](retest-20261216.json) · [政策边界](confirm-20261216.json) · [对话更新](context-20261216.json) |
 | [单轮退款回归](../../.github/workflows/refund-live.yml) | [20 个场景、政策和提示词](suite.json) | `results/live-*/report.json` |
 | [多轮退款回归](../../.github/workflows/refund-multiturn-comparison.yml) | [5 组对话和末轮问题](multiturn.json) | `results/live-*/report.json` |
