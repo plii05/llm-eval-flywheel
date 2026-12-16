@@ -1,0 +1,29 @@
+name: V9 first-token latency experiment
+on:
+  create:
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'plii05/llm-eval-flywheel' && github.event.ref_type == 'branch' && github.event.ref == 'run/v9-transport-20261216-80e1686' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify offline controls
+        run: npm test
+      - name: Run one bounded V9 transport experiment
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REFUND_EVAL_MODE: v9-transport
+        run: node scripts/refund-transport.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v9-latency
+          path: results/v9-latency.json
+          if-no-files-found: error
