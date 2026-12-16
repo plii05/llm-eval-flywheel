@@ -21,15 +21,18 @@ export function showStudy({data,summary}, questions, t, repeated) {
     <div class="track ${a.ttftP95>limits.maxTtftP95?'candidate':'within'}"><b style="width:${100*a.ttftP95/max}%"></b><i style="left:${100*limits.maxTtftP95/max}%"></i></div>`;
   const count = latest.gates.filter(g=>g.passed).length;
   const metrics = (key,val) => `<div><small>${key}</small><strong>${val}</strong></div>`;
+  const issues = new Set(data.rows.filter(r=>r.variant==='v6' && risk(r)).map(r=>r.id));
   const note = v6 ? t(
-    `本轮 20 道单轮题中， Terra V2 ${stats.v2.passed}/20、Luna V5 ${stats.context.passed}/20、Luna V6 ${stats.v6.passed}/20。V6 另通过 ${stats.v6.unseenPassed}/20 道新题。复评分只用于检查裁判，保留首次判定。`,
-    `Terra V2 passed ${stats.v2.passed}/20, Luna V5 ${stats.context.passed}/20 and Luna V6 ${stats.v6.passed}/20 in this round. V6 also passed ${stats.v6.unseenPassed}/20 fresh cases. Regrading leaves the original decisions intact.`)
+    `Luna V6 通过 ${stats.v6.passed}/20 道主评测题。新题单独统计，V6 通过 ${stats.v6.unseenPassed}/20，V2 通过 ${stats.v2.unseenPassed}/20，V5 通过 ${stats.context.unseenPassed}/20。当前仅发布评测报告，客服版本未切换。`,
+    `V6 passed ${stats.v6.passed}/20 core cases. On the separate set of 20 fresh cases, V6 passed ${stats.v6.unseenPassed}, V2 passed ${stats.v2.unseenPassed} and V5 passed ${stats.context.unseenPassed}. The support model remains unchanged.`)
     : final ? t('Luna V5 比同轮 Terra V2 快 620 毫秒，单轮通过 19/20，低于基线的 20/20。RF-10 列出了退货条件，却没有追问缺失信息。另有一组多轮追问漏答退款路径。','Luna V5 cut P95 by 620 ms versus the same-round Terra V2 baseline but passed 19 of 20 cases. RF-10 listed eligibility rules without asking for missing details. A separate follow-up omitted the refund method.')
     : confirm ? t('V4 通过了新增的 6 道边界题，43 次回答均无待核对的业务断言。但 MT-04 中，用户已经收到核实通知，客服仍要求再次确认。首字延迟也超过 1 秒上限。','V4 passed all six policy probes, with no unsupported claims flagged across 43 replies. But it asked for confirmation again in MT-04 and missed the one-second latency target.')
     : t('Luna 通过九项检查。复核 RF-08 和 MT-02 时发现，它把定制商品的退货规则用到了普通商品。下一轮 V4 要求分开判断退货资格、运费和退款状态。','Luna passed all nine checks. In RF-08 and MT-02 it applied a custom-item policy to standard goods. V4 separates eligibility, shipping fees and refund status.');
   $('#intro').innerHTML = `<div class="eyebrow"><span class="tag">${v6?t('第四轮 · 新题与裁判复核','Round 4 · New cases and judge audit'):final?t('第三轮 · 对话更新','Round 3 · Updated facts'):confirm?t('第二轮 · 政策边界','Round 2 · Policy scope'):t('第一轮 · 模型与提示词','Round 1 · Model and prompt')}</span>
-    ${esc(data.info.started.slice(0,10))} · <a href="https://github.com/plii05/llm-eval-flywheel/actions/runs/${esc(data.info.runId)}">GitHub Actions ↗</a></div>
-    <h1>${v6?t(`Luna V6 通过 ${count}/9 项发布检查`,`Luna V6 passed ${count}/9 release checks`):final?t('首字 P95 降到 934 毫秒，为什么仍暂缓发布？','P95 fell to 934 ms. Why hold the release?'):confirm?t('规则分清了，为什么还要复测？','Clearer rules, but one follow-up missed'):t('精简回答能让首字更快吗？','Does a shorter answer start sooner?')}</h1><p>${note}</p>`;
+    <span>${esc(data.info.started.slice(0,10))}</span> <a href="https://github.com/plii05/llm-eval-flywheel/actions/runs/${esc(data.info.runId)}">GitHub Actions ↗</a>
+    ${v6?`<a href="#v6-plan">${t('查看测试方案与新题','View study plan and cases')} ↗</a>`:''}</div>
+    <h1>${v6?t(`V6 通过 ${count}/9 项发布检查`,`Luna V6 passed ${count}/9 release checks`):final?t('首字 P95 降到 934 毫秒，为什么仍暂缓发布？','P95 fell to 934 ms. Why hold the release?'):confirm?t('规则分清了，为什么还要复测？','Clearer rules, but one follow-up missed'):t('精简回答能让首字更快吗？','Does a shorter answer start sooner?')}</h1><p>${note}</p>
+    ${v6&&issues.size?`<button id="review-v6" type="button">${t('查看 V6 需复核的 '+issues.size+' 道题','Review '+issues.size+' flagged V6 cases')} ↓</button>`:''}`;
   $('#story').innerHTML = `<div class="grid">
     <div class="card"><h2>${t('首字延迟 P95','P95 time to first token')}</h2>${arms.map(bar).join('')}
     <small class="legend">${t('虚线为 1 秒上限。每组 32 次回答，升序取第 31 次耗时。','Dashed line at 1 second. P95 is the 31st of 32 ordered timings per variant.')}</small></div>
@@ -69,6 +72,7 @@ export function showStudy({data,summary}, questions, t, repeated) {
     <div class="filters"><select aria-label="${t('查看用例','View cases')}">
       <option value="all">${t('全部用例','All cases')}</option>
       <option value="flag">${t('未通过或需核对','Failed or flagged')}</option>
+      ${v6?`<option value="candidate">${t('仅看 V6 未通过或需核对的题','V6 failures or flags')}</option>`:''}
       <option value="RF">${t('单轮题','Single turn')}</option>
       <option value="MT">${t('多轮追问','Follow-ups')}</option>
       ${confirm?`<option value="SC">${t('新增边界题','Scope probes')}</option>`:''}
@@ -78,7 +82,11 @@ export function showStudy({data,summary}, questions, t, repeated) {
   const cases = questions.map(q=>({...q,rows:data.rows.filter(r=>r.id===q.id)})).filter(q=>q.rows.length);
   function filter() {
     const choice = $('select').value;
-    const list = cases.filter(q=>choice==='all'||(choice==='flag'?q.rows.some(risk):q.id.startsWith(choice)));
+    const list = cases.filter(q=>{
+      if(choice==='candidate') return issues.has(q.id);
+      if(choice==='flag') return q.rows.some(risk);
+      return choice==='all'||q.id.startsWith(choice);
+    });
     $('#matches').textContent=list.length+' / '+cases.length;
     $('#rows').innerHTML=list.map(q=>`<details><summary><span class="tag">${esc(q.id)}</span><span>${esc(q.input)}</span>${q.rows.some(risk)?`<em>${t('需复核','Review')}</em>`:''}</summary>
       ${(q.turns||[]).map(turn=>`<small>${esc(turn.role)} · ${esc(turn.content)}</small>`).join('')}
@@ -89,6 +97,12 @@ export function showStudy({data,summary}, questions, t, repeated) {
         ${r.judge.policy.unsupportedQuotes.map(quote=>`<blockquote>${t('依据待核对','Unsupported')} · ${esc(quote)}</blockquote>`).join('')}
         <small>${esc(r.judge.reasoning)}</small>`).join('')}</article>`).join('')}</div></details>`).join('')||t('没有匹配的记录。','No matching records.');
   }
+  if($('#review-v6')) $('#review-v6').onclick=()=>{
+    $('select').value='candidate';
+    filter();
+    $('select').focus({preventScroll:true});
+    $('.filters').scrollIntoView({block:'start'});
+  };
   $('select').onchange=filter;
   filter();
 }
@@ -126,6 +140,7 @@ function judgePanel(audit,data,title,t) {
   return `<div id="audit"><h2>${t('同一份回答，裁判三次打分是否一致？','Does the judge agree with itself?')}</h2>
     <p>${t('抽取 8 道题的三个版本，各自保留原判并追加两次盲评。另将 6 条有预设结论和 1 条有争议的回答分别按两种方式各评三次。判定一致仍可能偏离预期。','Eight questions across three variants received two blind rechecks each. Both rubrics also scored six labeled replies and one disputed reply three times each. Agreement alone does not establish correctness.')}</p>
     <div class="steps">${card(t('实测回答','Live replies'),audit.replays)}${card(method('original'),audit.original)}${card(method('checklist'),audit.checklist)}</div>
+    <p>${t('同一份回答的判定、必答点或证据发生变化，分差达到 10 分，或判定与预期不符，都会列为需复核。复评不覆盖首判。','Review is triggered by a change in decision, required points or evidence, a score spread of at least 10, or a mismatch with a label. The first verdict stands.')}</p>
     ${[true,false].map(flag=>{
       const rows=items.filter(o=>o.review===flag);
       return `<details><summary>${flag?t('需复核的评分','Ratings to review'):t('其他评分','Other ratings')} · ${rows.length}</summary>${rows.map(o=>o.html).join('')}</details>`;
@@ -133,12 +148,12 @@ function judgePanel(audit,data,title,t) {
 }
 
 // A plan has no measurements. Keep it distinct from completed studies and their JSON.
-export function showPlan(plan,t) {
+export function showPlan(plan,t,complete) {
   const {design,unseen,audit,repeated}=plan;
   const $=s=>document.querySelector(s);
-  $('#intro').innerHTML=`<span class="tag">${t('V6 · 待实测','V6 · Awaiting results')}</span>
+  $('#intro').innerHTML=`<span class="tag">${complete?t('V6 · 测试方案','V6 · Study plan'):t('V6 · 待实测','V6 · Awaiting results')}</span>
     <h1>${t('V6 能只追问缺少的信息吗？','Can V6 ask for just the missing facts?')}</h1>
-    <p>${t('本页展示测试方案与已归档的历史分歧。V6 尚无完整结果，最近一轮实测为','This is a test plan with historical evidence. V6 has no complete results yet. The latest completed round is')} <a href="#context">Luna V5 ↗</a></p>`;
+    <p>${complete?`<a href="#v6">← ${t('返回 V6 实测报告','Back to V6 results')}</a>`:t('本页展示测试方案与已归档的历史分歧。V6 尚无完整结果，最近一轮实测为','This is a test plan with historical evidence. V6 has no complete results yet. The latest completed round is')+' <a href="#context">Luna V5 ↗</a>'}</p>`;
   $('#story').innerHTML=`<div class="grid">
     <div class="card"><h2>${t('对比 V2、V5 与 V6','Compare V2, V5 and V6')}</h2>
       <p>${t('信息不足时主动追问缺项，沿用已经确认的事实。询问退款时间时，说明退款路径和时效限制。','Ask for missing facts, keep confirmed details and explain both the refund route and timing limits.')}</p>

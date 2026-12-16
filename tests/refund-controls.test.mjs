@@ -206,7 +206,7 @@ test('paired retest keeps identical questions, judges every answer and prices ea
 test('all API archives match their published snapshots and preserve the policy flags', async () => {
   const {archivedStudies,analyze} = await import('../scripts/refund-retest.mjs');
   const studies = await archivedStudies();
-  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129]);
+  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129,189]);
   assert.ok(studies.every(s=>s.summary.comparisons.every(c=>c.gates.length===9)));
   const [first,second,last] = studies;
   assert.equal(first.summary.statistics.luna.ungrounded,1);
@@ -217,6 +217,32 @@ test('all API archives match their published snapshots and preserve the policy f
   const rows = structuredClone(last.data.rows);
   rows[0].score = -1;
   assert.throws(()=>analyze(rows,'context'));
+});
+
+test('V6 real run separates its nine release checks, new-case failures and audit findings', async ()=>{
+  const {archivedStudies} = await import('../scripts/refund-retest.mjs');
+  const {phase,data,summary}=(await archivedStudies()).at(-1);
+  assert.equal(phase,'v6');
+  assert.equal(data.info.runId,'49717658853');
+  const {comparisons,statistics,verification:v}=summary;
+  assert.equal(comparisons[1].passed,true);
+  assert.ok(comparisons[1].gates.every(g=>g.passed));
+  assert.deepEqual([statistics.v2.passed,statistics.context.passed,statistics.v6.passed],[20,18,20]);
+  assert.deepEqual([statistics.v2.unseenPassed,statistics.context.unseenPassed,statistics.v6.unseenPassed],[18,18,16]);
+  assert.equal(comparisons[1].performance.candidate.ttftP95,780);
+  assert.equal(comparisons[1].performance.candidate.latencyP95,1038);
+  const replies=data.rows.filter(r=>r.variant==='v6');
+  assert.deepEqual(replies.filter(r=>!r.passed).map(r=>r.id),['NV-01','NV-03','NV-04','NV-11']);
+  assert.deepEqual(replies.filter(r=>r.judge.policy.unsupportedQuotes.length).map(r=>r.id),['RF-11','NV-11']);
+  assert.equal(data.reviews.flatMap(r=>r.ratings).length,90);
+  assert.equal(v.replays.stable,24);
+  assert.equal(v.details.filter(g=>g.review).length,3);
+  assert.ok(v.details.every(g=>!g.split));
+  assert.deepEqual([v.original.correct,v.checklist.correct],[6,6]);
+  const disputed=v.details.filter(g=>g.source==='control' && g.expected===null);
+  assert.equal(disputed.length,2);
+  assert.ok(disputed.every(g=>g.id==='RF-16' && !g.passes.some(Boolean)));
+  assert.equal(summary.estimatedUsd.toFixed(6),'0.306222');
 });
 
 test('judge consistency checks separate score swings, evidence changes, pass splits and calibration errors', async () => {

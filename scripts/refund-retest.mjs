@@ -169,7 +169,8 @@ export async function runStudy(env, phase='retest') {
 const digests = {
   retest:'be256a9674d30a80ecb476e82395af5733cf4eb14546a74551dd36e8b8348e01',
   confirm:'6a24b6c0c8fcca275be86d2f0d1cb46ef0699127deb4d2b2b39dbcf4597adcf8',
-  context:'6f65f43ff34f54d0d88c55184873d026c66b1d39382cf190d5e295b514cfa8ca'
+  context:'6f65f43ff34f54d0d88c55184873d026c66b1d39382cf190d5e295b514cfa8ca',
+  v6:'2134b4c58f3dc1858803376a1dcff77264f97f9c2ef4a57ff6c9d6b2fe5b52d5'
 };
 export function verifyStudy(data,phase) {
   assert.equal(data.complete,true,'Incomplete study');

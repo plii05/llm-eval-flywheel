@@ -86,16 +86,17 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questi
   const originalStory = $('#story').innerHTML;
   let current=report;
   function render(){
-    const key = Object.hasOwn(sections,location.hash.slice(1)) ? location.hash.slice(1) : studies.at(-1).phase;
+    const requested=location.hash.slice(1);
+    const key=requested==='v6-plan'||Object.hasOwn(sections,requested)?requested:studies.at(-1).phase;
     $('#lang').href=(en?'./refunds.html':'?lang=en')+'#'+key;
-    $('#sections').innerHTML=Object.entries(sections).map(([id,text])=>`<button aria-pressed="${id===key}" data-section="${id}">${text}</button>`).join('');
+    $('#sections').innerHTML=Object.entries(sections).map(([id,text])=>`<button aria-pressed="${id===key||(key==='v6-plan'&&id==='v6')}" data-section="${id}">${text}</button>`).join('');
     const study=studies.find(s=>s.phase===key);
     current=study?.data || report;
-    const preview = key==='v6' && !study;
+    const preview = key==='v6-plan' || (key==='v6' && !study);
     $('#download').textContent=preview?t('下载测试方案','Test plan'):t('下载原始报告','Run JSON');
     if (preview) {
       current={...plan,repeated};
-      showPlan(current,t);
+      showPlan(current,t,studies.some(s=>s.phase==='v6'));
       return;
     }
     if(study) {

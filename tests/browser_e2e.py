@@ -48,6 +48,11 @@ def exercise_offline_v6(page, base):
         page.locator('#rows summary').last.click()
         expect(page.locator('#rows details[open]')).to_contain_text('NV-20')
         assert json.loads(download(page, '#download')) == study['data']
+        page.locator('#intro a[href="#v6-plan"]').click()
+        expect(page.locator('#rows > details')).to_have_count(20)
+        assert json.loads(download(page, '#download'))['unseen'] == payload['plan']['unseen']
+        page.locator('#intro a[href="#v6"]').click()
+        expect(page.locator('#audit .rating')).to_have_count(38)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
     page.close()
@@ -80,6 +85,12 @@ def exercise(page, base):
     if snapshot['studies'][-1]['phase'] == 'v6':
         phases.insert(0, ('v6', 51))
         expect(locate('#audit .rating')).to_have_count(38)
+        expect(locate('#intro')).to_contain_text('9/9')
+        locate('#review-v6').click()
+        expect(locate('#rows > details')).to_have_count(5)
+        assert locate('#rows summary .tag').all_inner_texts() == ['RF-11', 'NV-01', 'NV-03', 'NV-04', 'NV-11']
+        locate('#rows summary').first.click()
+        expect(locate('#rows details[open] blockquote')).to_contain_text('从签收次日起算')
         locate('select').select_option('NV')
         expect(locate('#rows > details')).to_have_count(20)
         locate('select').select_option('all')

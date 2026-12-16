@@ -8,13 +8,15 @@ Flywheel turns failed replies into versioned regression cases. Compare prompts, 
 
 **Try the browser demo.** Run the 24 synthetic cases, inspect a failed answer and export a dataset. The workbench uses tab storage and needs no login or model key. Use sample data only.
 
-## Refund support · Three live API comparisons
+## Refund support · Four live API comparisons
 
-On December 16, 2026, three experiments produced 369 replies and 369 judge decisions. In the final comparison Luna V5 reduced P95 time to first token from 1,554 to **934 ms** versus Terra V2, at an estimated 91.98% lower generation cost per reply. It passed 19/20 cases versus 20/20 for the baseline. **Release held.** Separately, it passed four of five follow-ups and all six policy probes.
+Luna V6 passed **9/9 release checks** on December 16, 2026. It matched Terra V2 on the 20 original cases. Its P95 time to first token was **780 ms** versus 1,792 ms for V2. Estimated generation cost per reply fell 90.05% against V2.
 
-[Review all three runs](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#context) · [Method and costs (中文)](docs/refund-retest.md) · Verify offline with `node scripts/refund-retest.mjs --verify`.
+**Hold the rollout.** V6 passed 16/20 fresh cases versus 18/20 for both V2 and V5. Three misses involved asking for the right missing information. Another reply treated an unspecified courier requirement as permission to choose any carrier. The three blind verdicts agreed for all 24 sampled replies. The first verdict remains the one used for release checks.
 
-The [V6 study plan](docs/refund-v6.md) adds 20 fresh cases and triple grading of 24 replies. Rechecks preserve the first verdict, and fresh cases have a separate score. No complete V6 measurements are available yet.
+[Review V6 and the five flagged cases](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#v6) · [Study and costs (中文)](docs/refund-v6.md) · [First three rounds (中文)](docs/refund-retest.md) · [Raw V6 JSON](examples/refunds/v6-20261216.json)
+
+Verify all four reports offline with `node scripts/refund-retest.mjs --verify`.
 
 ### Original study · December 9
 

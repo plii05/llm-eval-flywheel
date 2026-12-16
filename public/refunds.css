@@ -62,3 +62,7 @@ footer{padding:18px 0 50px;font-size:13px}footer a{color:inherit}
 .rating summary{flex-wrap:wrap}
 .rating summary b{color:var(--muted);font-weight:500}
 .rating .steps{margin-bottom:0}
+#review-v6{margin-top:12px;font-size:14px;font-weight:600;color:var(--deep)}
+.filters{scroll-margin-top:12px}
+#audit>p{margin-bottom:14px}
+h1{text-wrap:balance}
