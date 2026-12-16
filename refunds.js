@@ -9,6 +9,7 @@ const label = side => side === 'baseline' ? t('基线','Baseline') : t('候选',
 const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
 const seconds = n => (n/1000).toFixed(3)+' s';
 const sections = {
+  v91:t('V9.1 · 分时段复测','V9.1 · Three windows'),
   v9:t('V9 · 逐件判断与追问','V9 · Items and follow-ups'),
   latency:t('首字延迟专项','Latency test'),
   v8:t('V8 · 稳定性与延迟','V8 · Stability and latency'),
@@ -25,7 +26,7 @@ $('#lang').textContent = t('English','中文');
 $('#download').textContent = t('下载原始报告','Run JSON');
 $('#sections').ariaLabel = t('实测与复核','Evidence');
 
-function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,v7Plan,v8Plan,v9Plan,repeated,transport}) {
+function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,v7Plan,v8Plan,v9Plan,v91Plan,repeated,transport}) {
   const {run,gatesConfigured:limits} = report;
   const {metrics:{baseline:b,candidate:c},change,gatesPassed} = summary;
   $('#intro').innerHTML = `<div class="eyebrow"><em>${t('暂缓发布','Release held')}</em> ${esc(run.id)} · ${esc(run.judgeModel)} · ${run.createdAt.slice(0,10)}</div>
@@ -92,7 +93,7 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questi
   let current=report;
   function render(){
     const requested=location.hash.slice(1);
-    const plans = {'v6-plan':plan,'v7-plan':v7Plan,'v8-plan':v8Plan,'v9-plan':v9Plan};
+    const plans = {'v6-plan':plan,'v7-plan':v7Plan,'v8-plan':v8Plan,'v9-plan':v9Plan,'v91-plan':v91Plan};
     const key=Object.hasOwn(plans,requested)||Object.hasOwn(sections,requested)?requested:studies.at(-1).phase;
     const preview=Object.hasOwn(plans,key);
     const active=preview?key.split('-')[0]:key;
