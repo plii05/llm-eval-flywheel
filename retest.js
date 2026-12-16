@@ -5,11 +5,12 @@ export function showStudy({data,summary}, questions, t, repeated) {
   const {variants,limits} = data.design;
   const names = Object.keys(variants);
   const confirm = Boolean(data.design.probes);
-  const v7 = Boolean(variants.v7);
-  const v6 = !v7 && Boolean(variants.v6);
-  const audited = v6 || v7;
+  const v8 = Boolean(variants.v8);
+  const expanded = Boolean(variants.v7);
+  const v6 = !expanded && Boolean(variants.v6);
+  const audited = v6 || expanded;
   const final = Boolean(variants.context);
-  const title = {v2:'Terra · V2',v3:'Terra · V3',luna:'Luna · V3',scoped:'Luna · V4',context:'Luna · V5',v6:'Luna · V6',v7:'Luna · V7'};
+  const title = {v2:'Terra · V2',v3:'Terra · V3',luna:'Luna · V3',scoped:'Luna · V4',context:'Luna · V5',v6:'Luna · V6',v7:'Luna · V7',v8:'Luna · V8'};
   const seconds = n => (n/1000).toFixed(3)+' s';
   const stats = summary.statistics;
   const paired = summary.comparisons.filter(c=>c.base==='v2');
@@ -26,32 +27,37 @@ export function showStudy({data,summary}, questions, t, repeated) {
   const version=latest.test.toUpperCase();
   const issues = new Set(data.rows.filter(r=>r.variant===latest.test && risk(r)).map(r=>r.id));
   const total=latest.gates.length;
-  const fresh = data.rows.filter(r=>r.id.startsWith('GN-'));
-  const changed = pass=>fresh.filter(r=>r.variant==='v7'&&r.passed===pass &&
-    fresh.some(other=>other.id===r.id&&other.variant==='v6'&&other.passed!==pass)).map(r=>r.id);
+  const prefix=v8?'HX':'GN', prior=names[1].toUpperCase();
+  const fresh = data.rows.filter(r=>r.id.startsWith(prefix+'-'));
+  const changed = pass=>fresh.filter(r=>r.variant===latest.test&&r.passed===pass &&
+    fresh.some(other=>other.id===r.id&&other.variant===names[1]&&other.passed!==pass)).map(r=>r.id);
   const gains=changed(true), losses=changed(false);
   const freshRate=key=>(stats[key].unseenPassed*100/30).toFixed(1)+'%';
-  const note = v7 ? t(
-    `30 道全新题中，V7 通过 ${stats.v7.unseenPassed} 道（${freshRate('v7')}），V6 通过 ${stats.v6.unseenPassed} 道，V2 通过 ${stats.v2.unseenPassed} 道。上轮 20 题单独回归，V7 通过 ${stats.v7.previousPassed} 道。客服版本未切换。`,
-    `On 30 fresh cases, V7 passed ${stats.v7.unseenPassed} (${freshRate('v7')}), V6 passed ${stats.v6.unseenPassed} and V2 passed ${stats.v2.unseenPassed}. V7 also passed ${stats.v7.previousPassed}/20 carryover cases. No production model was switched.`)
+  const candidate=stats[latest.test];
+  const failedFresh=fresh.filter(r=>r.variant===latest.test&&!r.passed).map(r=>r.id);
+  const note = expanded ? t(
+    `30 道全新题中，${version} 通过 ${candidate.unseenPassed} 道（${freshRate(latest.test)}），${prior} 通过 ${stats[names[1]].unseenPassed} 道，V2 通过 ${stats.v2.unseenPassed} 道。固定回归题通过 ${candidate.previousPassed}/20。客服版本未切换。`,
+    `On 30 fresh cases, ${version} passed ${candidate.unseenPassed} (${freshRate(latest.test)}), ${prior} passed ${stats[names[1]].unseenPassed} and V2 passed ${stats.v2.unseenPassed}. ${version} also passed ${candidate.previousPassed}/20 carryover cases. No production model was switched.`)
     : v6 ? t(
     `Luna V6 通过 ${stats.v6.passed}/20 道主评测题。新题单独统计，V6 通过 ${stats.v6.unseenPassed}/20，V2 通过 ${stats.v2.unseenPassed}/20，V5 通过 ${stats.context.unseenPassed}/20。当前仅发布评测报告，客服版本未切换。`,
     `V6 passed ${stats.v6.passed}/20 core cases. On the separate set of 20 fresh cases, V6 passed ${stats.v6.unseenPassed}, V2 passed ${stats.v2.unseenPassed} and V5 passed ${stats.context.unseenPassed}. The support model remains unchanged.`)
     : final ? t('Luna V5 比同轮 Terra V2 快 620 毫秒，单轮通过 19/20，低于基线的 20/20。RF-10 列出了退货条件，却没有追问缺失信息。另有一组多轮追问漏答退款路径。','Luna V5 cut P95 by 620 ms versus the same-round Terra V2 baseline but passed 19 of 20 cases. RF-10 listed eligibility rules without asking for missing details. A separate follow-up omitted the refund method.')
     : confirm ? t('V4 通过了新增的 6 道边界题，43 次回答均无待核对的业务断言。但 MT-04 中，用户已经收到核实通知，客服仍要求再次确认。首字延迟也超过 1 秒上限。','V4 passed all six policy probes, with no unsupported claims flagged across 43 replies. But it asked for confirmation again in MT-04 and missed the one-second latency target.')
     : t('Luna 通过九项检查。复核 RF-08 和 MT-02 时发现，它把定制商品的退货规则用到了普通商品。下一轮 V4 要求分开判断退货资格、运费和退款状态。','Luna passed all nine checks. In RF-08 and MT-02 it applied a custom-item policy to standard goods. V4 separates eligibility, shipping fees and refund status.');
-  $('#intro').innerHTML = `<div class="eyebrow"><span class="tag">${v7?t('第五轮 · 泛化能力','Round 5 · Generalization'):v6?t('第四轮 · 新题与裁判复核','Round 4 · New cases and judge audit'):final?t('第三轮 · 对话更新','Round 3 · Updated facts'):confirm?t('第二轮 · 政策边界','Round 2 · Policy scope'):t('第一轮 · 模型与提示词','Round 1 · Model and prompt')}</span>
+  $('#intro').innerHTML = `<div class="eyebrow"><span class="tag">${v8?t('第六轮 · 稳定性与延迟','Round 6 · Stability and latency'):expanded?t('第五轮 · 泛化能力','Round 5 · Generalization'):v6?t('第四轮 · 新题与裁判复核','Round 4 · New cases and judge audit'):final?t('第三轮 · 对话更新','Round 3 · Updated facts'):confirm?t('第二轮 · 政策边界','Round 2 · Policy scope'):t('第一轮 · 模型与提示词','Round 1 · Model and prompt')}</span>
     <span>${esc(data.info.started.slice(0,10))}</span> <a href="https://github.com/plii05/llm-eval-flywheel/actions/runs/${esc(data.info.runId)}">GitHub Actions ↗</a>
     ${audited?`<a href="#${latest.test}-plan">${t('查看测试方案与新题','View study plan and cases')} ↗</a>`:''}</div>
     <h1>${audited?t(`${version} 通过 ${count}/${total} 项发布检查`,`Luna ${version} passed ${count}/${total} release checks`):final?t('首字 P95 降到 934 毫秒，为什么仍暂缓发布？','P95 fell to 934 ms. Why hold the release?'):confirm?t('规则分清了，为什么还要复测？','Clearer rules, but one follow-up missed'):t('精简回答能让首字更快吗？','Does a shorter answer start sooner?')}</h1><p>${note}</p>
-    ${v7&&!latest.passed?`<p class="hold">${t('暂缓发布。','Release held. ')}${t('原有九项通过 ','Original checks passed ')}${latest.gates.slice(0,9).filter(g=>g.passed).length}/9 · ${t('新增三项通过 ','New checks passed ')}${latest.gates.slice(9).filter(g=>g.passed).length}/3</p>`:''}
+    ${expanded&&!latest.passed?`<p class="hold">${t('暂缓发布。','Release held. ')}${t('原有九项通过 ','Original checks passed ')}${latest.gates.slice(0,9).filter(g=>g.passed).length}/9 · ${t('新增三项通过 ','New checks passed ')}${latest.gates.slice(9).filter(g=>g.passed).length}/3</p>`:''}
+    ${v8?`<p>${t('关键题回放通过 '+candidate.criticalPasses+'/18，首字 P95 为 '+arms[2].ttftP95+' 毫秒（上限 '+limits.maxTtftP95+' 毫秒）。新题需至少通过 27 道，并追平同轮 V2。','Critical replies passed '+candidate.criticalPasses+'/18. First-token P95 was '+arms[2].ttftP95+' ms (limit '+limits.maxTtftP95+' ms). At least 27 fresh cases must pass and the result must match or beat V2.')}</p>`:''}
+    ${v8&&failedFresh.length?`<button class="review-issues" type="button" data-change="fresh-fail">${t('查看未通过的新题','Review fresh misses')} · ${failedFresh.length} ↓</button>`:''}
     ${audited&&issues.size?`<button class="review-issues" id="review-${latest.test}" type="button">${t('查看 '+version+' 需复核的 '+issues.size+' 道题','Review '+issues.size+' flagged '+version+' cases')} ↓</button>`:''}`;
   $('#story').innerHTML = `<div class="grid">
     <div class="card"><h2>${t('首字延迟 P95','P95 time to first token')}</h2>${arms.map(bar).join('')}
     <small class="legend">${t('虚线为 1 秒上限。每组 32 次回答，升序取第 31 次耗时。','Dashed line at 1 second. P95 is the 31st of 32 ordered timings per variant.')}</small></div>
     <div class="card"><h2>${title[latest.test]} vs Terra · V2</h2><div class="stats">
     ${metrics(t('单轮通过','Cases passed'),stats[latest.test].passed+' / 20')}
-    ${v7?metrics(t('全新题通过率','Fresh pass rate'),freshRate('v7')):metrics(t('通过的发布条件','Release checks passed'),count+' / '+total)}
+    ${expanded?metrics(t('全新题通过率','Fresh pass rate'),freshRate(latest.test)):metrics(t('通过的发布条件','Release checks passed'),count+' / '+total)}
     ${metrics(t('完整回复 P95','P95 full reply'),seconds(arms[2].latencyP95))}
     ${metrics(t('单次回答估算成本变化','Generation cost change'),latest.performance.costDelta.toFixed(2)+'%')}</div>
     <p>${t('同轮对照。单次回答成本不含裁判费，未获条款支持的说法另行标注。','Same-round baseline. Generation cost excludes judging. Unsupported claims are reviewed separately.')}</p></div></div>`;
@@ -68,13 +74,14 @@ export function showStudy({data,summary}, questions, t, repeated) {
       ${line(t('每千次回答估算','Est. per 1k replies'),'$'+(a.costPerCall*1000).toFixed(4))}
       ${line(t('多轮追问','Follow-ups'),s.followUpsPassed+'/5')}
       ${confirm?line(t('新增边界题','Scope probes'),s.scopePassed+'/6'):''}
-      ${v7?line(t('上轮回归题','Carryover cases'),s.previousPassed+'/20'):''}
-      ${audited?line(t('全新测试题','Fresh cases'),s.unseenPassed+(v7?'/30':'/20')):''}
+      ${expanded?line(t('固定回归题','Carryover cases'),s.previousPassed+'/20'):''}
+      ${audited?line(t('全新测试题','Fresh cases'),s.unseenPassed+(expanded?'/30':'/20')):''}
       ${line(t('需核对依据的回答','Flagged for review'),flags(key)+'/'+data.rows.filter(r=>r.variant===key).length)}
       <details><summary>${t('客服提示词','System prompt')}</summary>${esc(variants[key].prompt)}</details></article>`;
     }).join('')}</div>
-    ${v7?generalizationPanel(stats,names,title,t,gains,losses):''}
-    <details class="checks" ${v7&&!latest.passed?'open':''}><summary>${title[latest.test]} · ${t('发布检查','Release checks')} · ${count}/${total}</summary>
+    ${v8?timingPanel(summary.timing,data,t):''}
+    ${expanded?generalizationPanel(stats,names,title,t,gains,losses):''}
+    <details class="checks" ${expanded&&!latest.passed?'open':''}><summary>${title[latest.test]} · ${t('发布检查','Release checks')} · ${count}/${total}</summary>
       ${latest.gates.map((g,i)=>`<div class="gate"><span>${t(esc(g.name),[
         'Pass rate ≥ 90%', 'Pass rate ≥ baseline', 'Critical failure recovery ≥ '+limits.minCritical+'%',
         'No critical regressions', 'Three replays per critical case', 'All critical replies pass',
@@ -92,19 +99,23 @@ export function showStudy({data,summary}, questions, t, repeated) {
       <option value="RF">${t('单轮题','Single turn')}</option>
       <option value="MT">${t('多轮追问','Follow-ups')}</option>
       ${confirm?`<option value="SC">${t('新增边界题','Scope probes')}</option>`:''}
-      ${v7?`<option value="NV">${t('上轮回归题','Carryover cases')}</option>
-        <option value="GN">${t('本轮全新题','Fresh cases')}</option>
-        <option value="gains">${t('新题 · V7 通过且 V6 未通过','Fresh · V7 passed, V6 failed')}</option>
-        <option value="losses">${t('新题 · V6 通过且 V7 未通过','Fresh · V6 passed, V7 failed')}</option>
-        ${stats.v7.breakdown.map((b,i)=>`<option value="group-${i}">${groupName(b.policy,t)}</option>`).join('')}`:''}
+      ${expanded?`<option value="NV">${t('固定回归题','Carryover cases')}</option>
+        ${v8?`<option value="GN">${t('V7 专项复查','V7 follow-up probes')}</option>
+        <option value="RF-07">${t('期限判断 · RF-07','Time limit · RF-07')}</option>`:''}
+        <option value="${prefix}">${t('本轮全新题','Fresh cases')}</option>
+        <option value="gains">${t(`新题 · ${version} 通过且 ${prior} 未通过`,`Fresh · ${version} passed, ${prior} failed`)}</option>
+        <option value="losses">${t(`新题 · ${prior} 通过且 ${version} 未通过`,`Fresh · ${prior} passed, ${version} failed`)}</option>
+        ${candidate.breakdown.map((b,i)=>`<option value="group-${i}">${groupName(b.policy,t)}</option>`).join('')}`:''}
+      ${v8?`<option value="fresh-fail">${t('本轮新题 · V8 未通过','Fresh · V8 failed')}</option>`:''}
       ${v6?`<option value="NV">${t('全新测试题','Fresh cases')}</option>`:''}
     </select><span id="matches" aria-live="polite"></span></div><div id="rows"></div>
-    <small>${t('本轮估算总费用','Round estimate')} $${summary.estimatedUsd.toFixed(6)} · ${t('含裁判评分','including judging')} · ${data.rows.length*2+(data.reviews||[]).reduce((n,g)=>n+g.ratings.length,0)} ${t('次 API 调用','API calls')}</small>`;
+    <small>${t('本轮估算总费用','Round estimate')} $${summary.estimatedUsd.toFixed(6)} · ${t('含裁判评分','including judging')} · ${data.rows.length*2+(data.timings?.length||0)+(data.reviews||[]).reduce((n,g)=>n+g.ratings.length,0)} ${t('次 API 调用','API calls')}</small>`;
   const cases = questions.map(q=>({...q,rows:data.rows.filter(r=>r.id===q.id)})).filter(q=>q.rows.length);
   function filter() {
     const choice = $('select').value;
     const list = cases.filter(q=>{
-      if(choice.startsWith('group-')) return q.id.startsWith('GN-') && q.policy===stats.v7.breakdown[Number(choice.slice(6))]?.policy;
+      if(choice.startsWith('group-')) return q.id.startsWith(prefix+'-') && q.policy===candidate.breakdown[Number(choice.slice(6))]?.policy;
+      if(choice==='fresh-fail') return failedFresh.includes(q.id);
       if(choice==='gains') return gains.includes(q.id);
       if(choice==='losses') return losses.includes(q.id);
       if(choice==='candidate') return issues.has(q.id);
@@ -127,7 +138,8 @@ export function showStudy({data,summary}, questions, t, repeated) {
     $('select').focus({preventScroll:true});
     $('.filters').scrollIntoView({block:'start'});
   };
-  if($('.review-issues')) $('.review-issues').onclick=()=>reveal('candidate');
+  const review=$('#review-'+latest.test);
+  if(review) review.onclick=()=>reveal('candidate');
   for (const button of document.querySelectorAll('[data-group]')) button.onclick=()=>reveal('group-'+button.dataset.group);
   for (const button of document.querySelectorAll('[data-change]')) button.onclick=()=>reveal(button.dataset.change);
   $('select').onchange=filter;
@@ -136,7 +148,7 @@ export function showStudy({data,summary}, questions, t, repeated) {
 
 function historyPanel(repeated,t) {
   const split=repeated.filter(g=>g.split);
-  const phases={retest:1,confirm:2,context:3,v6:4,v7:5};
+  const phases={retest:1,confirm:2,context:3,v6:4,v7:5,v8:6};
   return `<details class="history"><summary>${t('历史记录中相同回答的判定分歧','Identical archived replies with conflicting verdicts')} · ${split.length}/${repeated.length}</summary>
     <p>${t('只比较题目、上下文、评分规则和回答完全相同的记录。自然重复的样本单列，未计入计划内的三次评分。','Only exact matches on case, context, grading rules and reply qualify. Historical duplicates are separate from planned triplicates.')}</p>
     ${split.map(g=>`<h3>${esc(g.id)}</h3><blockquote>${esc(g.output)}</blockquote>${g.observations.map(r=>
@@ -178,19 +190,20 @@ function judgePanel(audit,data,title,t) {
 export function showPlan(plan,t) {
   const {design,unseen,audit,repeated}=plan;
   const $=s=>document.querySelector(s);
-  const v7=Boolean(design.variants.v7), key=v7?'v7':'v6', version=key.toUpperCase();
+  const key=Object.keys(design.variants).at(-1), version=key.toUpperCase();
+  const v8=key==='v8', expanded=v8||key==='v7';
   $('#intro').innerHTML=`<span class="tag">${version} · ${t('测试方案','Study plan')}</span>
-    <h1>${v7?t('新题怎样影响发布决定？','How do fresh cases affect release?'):t('V6 能只追问缺少的信息吗？','Can V6 ask for just the missing facts?')}</h1>
+    <h1>${v8?t('精简提示词后，回答更快、更稳定吗？','Does a shorter prompt improve speed and stability?'):expanded?t('新题怎样影响发布决定？','How do fresh cases affect release?'):t('V6 能只追问缺少的信息吗？','Can V6 ask for just the missing facts?')}</h1>
     <p><a href="#${key}">← ${t('返回 '+version+' 实测报告','Back to '+version+' results')}</a></p>`;
   $('#story').innerHTML=`<div class="grid">
-    <div class="card"><h2>${v7?t('对比 V2、V6 与 V7','Compare V2, V6 and V7'):t('对比 V2、V5 与 V6','Compare V2, V5 and V6')}</h2>
-      <p>${v7?t('逐项判断条件是否满足，区分信息缺失和条款未规定。只追问确实需要的事实。','Check each condition. Ask only for missing facts and acknowledge gaps in the policy.'):t('信息不足时主动追问缺项，沿用已经确认的事实。询问退款时间时，说明退款路径和时效限制。','Ask for missing facts, keep confirmed details and explain both the refund route and timing limits.')}</p>
+    <div class="card"><h2>${v8?t('对比 V2、V7 与 V8','Compare V2, V7 and V8'):expanded?t('对比 V2、V6 与 V7','Compare V2, V6 and V7'):t('对比 V2、V5 与 V6','Compare V2, V5 and V6')}</h2>
+      <p>${v8?t('每轮同时对照三版，每版回答相同的 20 道题。关键题每轮都评分，普通题预先指定一轮评分。其余样本仅测速。','Each of three windows pairs all versions on 20 cases. Score critical cases every time and ordinary cases in one predetermined window. Other calls measure timing only.'):expanded?t('逐项判断条件是否满足，区分信息缺失和条款未规定。只追问确实需要的事实。','Check each condition. Ask only for missing facts and acknowledge gaps in the policy.'):t('信息不足时主动追问缺项，沿用已经确认的事实。询问退款时间时，说明退款路径和时效限制。','Ask for missing facts, keep confirmed details and explain both the refund route and timing limits.')}</p>
       <details><summary>${version} ${t('客服提示词','prompt')}</summary>${esc(design.variants[key].prompt)}</details></div>
     <div class="card"><h2>${t('相同回答独立评三次','Three ratings per reply')}</h2>
       <p>${t('保留原判。判定或依据变化、分差达到 10 分、与预设结论不符时，标记复核。','Keep the original decision. Flag changes in verdict or evidence, a score range of 10 or more, or a mismatch with the expected label.')}</p>
       ${historyPanel(repeated,t)}</div></div>`;
   $('#detail').innerHTML=`<h2>${t(unseen.cases.length+' 道全新测试题',unseen.cases.length+' fresh test cases')}</h2>
-    <p>${v7?t('20 道单轮题与 10 道多轮题。保留前九项要求，另需上轮题通过至少 18/20、本轮新题通过至少 27/30，且本轮新题通过率不低于同轮 V2。','20 single turns and 10 follow-ups. In addition to the original nine checks, pass at least 18/20 carryover cases and 27/30 fresh cases, matching or beating V2 on the fresh set.'):t('15 道单轮题，5 道多轮题。与原 20 题分开统计，保留原有九项发布条件。','15 single turns and five follow-ups, scored separately from the original 20 cases and nine release checks.')}</p>
+    <p>${expanded?t('20 道单轮题与 10 道多轮题。保留前九项要求，另需固定回归题通过至少 18/20、本轮新题通过至少 27/30，且本轮新题通过率不低于同轮 V2。','20 single turns and 10 follow-ups. In addition to the original nine checks, pass at least 18/20 carryover cases and 27/30 fresh cases, matching or beating V2 on the fresh set.'):t('15 道单轮题，5 道多轮题。与原 20 题分开统计，保留原有九项发布条件。','15 single turns and five follow-ups, scored separately from the original 20 cases and nine release checks.')}</p>
     <details><summary>${t('商城条款','Store terms')}</summary>${esc(plan.context)}</details>
     <details><summary>${t('裁判对照样本','Judge controls')} · ${audit.controls.length}</summary>
     ${audit.controls.map(c=>`<p><b>${esc(c.id)} · ${c.expected===null?t('争议样本','Disputed'):c.expected?t('预期通过','Expected pass'):t('预期未通过','Expected fail')}</b>　${esc(c.output)}</p>`).join('')}</details>
@@ -209,15 +222,16 @@ function groupName(policy,t) {
 }
 
 function generalizationPanel(stats,names,title,t,gains,losses) {
+  const candidate=stats[names[2]], version=names[2].toUpperCase(), prior=names[1].toUpperCase();
   return `<div class="generalization">
     <h2>${t('30 道新题，哪些场景容易出错？','Where did the models struggle on fresh cases?')}</h2>
-    <p>${t('新题至少通过 27 道，且通过数不能低于同轮 V2。上轮的 20 题另算，至少通过 18 道。点击场景查看原始回答。','Pass at least 27 fresh cases and match or beat V2. At least 18 of 20 carryover cases must also pass. Select a topic to inspect replies.')}</p>
+    <p>${t('新题至少通过 27 道，且通过数不能低于同轮 V2。固定回归的 20 题另算，至少通过 18 道。点击场景查看原始回答。','Pass at least 27 fresh cases and match or beat V2. At least 18 of 20 carryover cases must also pass. Select a topic to inspect replies.')}</p>
     <div class="pair-filter">
-      <button data-change="gains" type="button">${t('V7 通过、V6 未通过','V7 passed, V6 failed')} · ${gains.length} ↘</button>
-      <button data-change="losses" type="button">${t('V6 通过、V7 未通过','V6 passed, V7 failed')} · ${losses.length} ↘</button>
+      <button data-change="gains" type="button">${t(`${version} 通过、${prior} 未通过`,`${version} passed, ${prior} failed`)} · ${gains.length} ↘</button>
+      <button data-change="losses" type="button">${t(`${prior} 通过、${version} 未通过`,`${prior} passed, ${version} failed`)} · ${losses.length} ↘</button>
     </div>
     <table><thead><tr><th scope="col">${t('场景','Topic')}</th>${names.map(k=>`<th scope="col">${title[k].split(' · ')[1]}</th>`).join('')}</tr></thead>
-    <tbody>${stats.v7.breakdown.map((group,i)=>`<tr><th scope="row">
+    <tbody>${candidate.breakdown.map((group,i)=>`<tr><th scope="row">
       <button type="button" data-group="${i}">${groupName(group.policy,t)} ↘</button></th>
       ${names.map(k=>{
         const b=stats[k].breakdown[i];
@@ -226,4 +240,32 @@ function generalizationPanel(stats,names,title,t,gains,losses) {
     <tfoot><tr><th scope="row">${t('新题合计','Fresh total')}</th>${names.map(k=>`<td>${stats[k].unseenPassed}/30</td>`).join('')}</tr></tfoot>
     </table>
     <small>${t('每类仅 5 题，用于定位错误。各题只生成一次，抽样复评沿用首次判定。','Five cases per topic help locate failures. Each reply is generated once. Blind rechecks preserve its first verdict.')}</small></div>`;
+}
+
+function timingPanel({windows,pooled},data,t) {
+  const clock=ms=>new Date(ms+8*3600000).toISOString().slice(11,19);
+  const passed=(key,prefix)=>data.rows.filter(r=>r.variant===key&&r.id.startsWith(prefix)&&r.passed).length;
+  const versions=['v2','v7','v8'];
+  const headings=versions.map(key=>`<th scope="col">${key.toUpperCase()}</th>`).join('');
+  const row=(label,stats,metric)=>`<tr><th scope="row">${label}</th>${versions.map(key=>`<td>${stats[key][metric]}</td>`).join('')}</tr>`;
+  const {v7,v8}=data.design.variants;
+  return `<div class="timing">
+    <h2>${t('提示词缩短后，首字更快了吗？','Did the shorter prompt start faster?')}</h2>
+    <p>${t(
+      `同一款 Luna 模型，提示词从 ${v7.prompt.length} 字缩短到 ${v8.prompt.length} 字。60 对同题请求中，V8 有 ${pooled.faster} 次首字更快，${pooled.ties} 次持平。逐对相减（V8 − V7）的中位数为 ${pooled.medianDelta} 毫秒。`,
+      `Same Luna model, ${v7.prompt.length} vs ${v8.prompt.length} characters. V8 delivered the first token sooner in ${pooled.faster} of 60 pairs, with ${pooled.ties} ties. Median paired difference (V8 − V7) was ${pooled.medianDelta} ms.`)}</p>
+    <table><caption>${t('每轮首字 P95（毫秒）· 北京时间','First-token P95 in ms · UTC+8')}</caption>
+    <thead><tr><th scope="col">${t('测量时段','Window')}</th>${headings}</tr></thead>
+    <tbody>${windows.map(w=>row(clock(w.start)+' – '+clock(w.end),w.stats,'ttftP95')).join('')}</tbody>
+    <tfoot>${row(t('三轮合计','Pooled'),pooled.stats,'ttftP95')}</tfoot></table>
+    <small>${t('同一次实验分三轮，每版每轮测同样的 20 题，P95 取第 19 个值。正式延迟指标只看预先选定的 32 次，额外 28 次仅测速。短期波动无法单独归因于提示词或 API。','Three windows in one run. Each version saw the same 20 cases per window. P95 uses rank 19. Release timing uses 32 preselected replies. The extra 28 measure speed. Short-term fluctuations cannot isolate prompt and API effects.')}</small>
+    <details><summary>${t('查看响应头、完整回复与重点题','Headers, full replies and targeted replays')}</summary>
+    <table><thead><tr><th scope="col">${t('三轮合计','Pooled')}</th>${headings}</tr></thead><tbody>
+    ${row(t('响应头 P95 (ms)','Headers P95 (ms)'),pooled.stats,'headersP95')}
+    ${row(t('完整回复 P95 (ms)','Full P95 (ms)'),pooled.stats,'latencyP95')}
+    ${['RF-07','GN'].map((k,i)=>`<tr><th scope="row"><button type="button" data-change="${k}">${i?t('V7 专项复查','V7 follow-up'):'RF-07'} ↘</button></th>
+      ${versions.map(key=>`<td>${passed(key,k)}/3</td>`).join('')}</tr>`).join('')}
+    </tbody></table>
+    <small>${t('RF-07 每轮评分一次。GN-03、GN-14 和 GN-25 只做复查，不计入 30 道新题。','RF-07 was graded once per window. GN-03, GN-14 and GN-25 are follow-ups excluded from the 30 fresh cases.')}</small></details>
+  </div>`;
 }
