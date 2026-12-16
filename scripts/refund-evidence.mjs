@@ -1,6 +1,6 @@
 // Public archive of the original run. This replay never contacts a model.
 import assert from 'node:assert/strict';
-import { archivedStudies, studyDesign, v6Fixtures } from './refund-retest.mjs';
+import { archivedStudies, studyDesign, v6Fixtures, v7Fixtures } from './refund-retest.mjs';
 import { identicalReplies } from './refund-audit.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -95,9 +95,10 @@ export async function refundEvidence() {
   })}));
   assert.equal(pairs.flatMap(p => p.answers).length, replay.rows.length);
   const studies = await archivedStudies();
-  const questions = [...suite.cases, ...multi.cases, ...(await read('scope')).cases, ...v6Fixtures.unseen.cases];
+  const questions = [...suite.cases, ...multi.cases, ...(await read('scope')).cases, ...v6Fixtures.unseen.cases, ...v7Fixtures.unseen.cases];
   const plan = {design:studyDesign('v6'), ...v6Fixtures, context:suite.context};
-  return {report, summary, dialogues, pairs, studies, questions, plan, repeated:identicalReplies(studies), multiRun:labels.sourceRun, controlRun:replay.sourceRun};
+  const v7Plan = {design:studyDesign('v7'), ...v7Fixtures, context:suite.context};
+  return {report, summary, dialogues, pairs, studies, questions, plan, v7Plan, repeated:identicalReplies(studies), multiRun:labels.sourceRun, controlRun:replay.sourceRun};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

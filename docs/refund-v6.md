@@ -1,6 +1,6 @@
 # 退款客服 V6 复测与裁判一致性
 
-2026 年 12 月 16 日 · [在线报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#v6) · [GitHub Actions](https://github.com/plii05/llm-eval-flywheel/actions/runs/49717658853) · [原始 JSON](../examples/refunds/v6-20261216.json) · [前三轮](refund-retest.md)
+2026 年 12 月 16 日 · [在线报告](https://plii05.github.io/llm-eval-flywheel/refunds.html#v6) · [GitHub Actions](https://github.com/plii05/llm-eval-flywheel/actions/runs/49717658853) · [原始 JSON](../examples/refunds/v6-20261216.json) · [前三轮](refund-retest.md) · [后续 V7 复测](refund-v7.md)
 
 **V6 通过原有 9 项发布检查，建议暂缓切换线上客服。** 原 20 题上，V6 补回了同轮 V5 漏掉的两个必答点。换成 20 道新题后，V6 比 V2 和 V5 各少通过两题。三次漏问或问错信息，一次把条款未提及的事项答成确定结论。新题单独计分，沿用原判和原阈值。
 

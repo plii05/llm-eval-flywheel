@@ -24,34 +24,43 @@ def download(page, selector):
 
 
 
-def exercise_offline_v6(page, base):
+def exercise_offline(page, base, phase):
+    v7 = phase == 'v7'
+    prefix = 'GN' if v7 else 'NV'
+    size = 30 if v7 else 20
     # Stub a completed study in one browser request. Never write it into dist.
-    study = json.loads(subprocess.check_output(['node', 'tests/refund-v6-fixture.mjs'], cwd=ROOT))
+    study = json.loads(subprocess.check_output(['node', 'tests/refund-v6-fixture.mjs', phase], cwd=ROOT))
     payload = json.loads((ROOT / 'dist/pages/refunds.json').read_text())
-    payload['studies'] = [s for s in payload['studies'] if s['phase'] != 'v6'] + [study]
+    payload['studies'] = [s for s in payload['studies'] if s['phase'] != phase] + [study]
     page.route('**/refunds.json', lambda route: route.fulfill(json=payload))
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     for lang in ('zh', 'en'):
-        page.goto(base + 'refunds.html?lang=' + lang + '#v6')
-        expect(page.locator('#rows > details')).to_have_count(51)
-        expect(page.locator('.checks .gate')).to_have_count(9)
+        page.goto(base + 'refunds.html?lang=' + lang + '#' + phase)
+        expect(page.locator('#rows > details')).to_have_count(81 if v7 else 51)
+        expect(page.locator('.checks .gate')).to_have_count(12 if v7 else 9)
         expect(page.locator('#audit .rating')).to_have_count(38)
-        expect(page.locator('#detail')).to_contain_text('468')
-        expect(page.locator('#detail')).to_contain_text('0/20')
+        expect(page.locator('#detail')).to_contain_text('648' if v7 else '468')
+        expect(page.locator('#detail')).to_contain_text(f'0/{size}')
+        if v7:
+            expect(page.locator('.checks')).to_have_attribute('open','')
+            expect(page.locator('.checks .gate em')).to_have_count(1)
+            expect(page.locator('.checks .gate').nth(10)).to_contain_text('27/30')
+            page.locator('.generalization [data-group]').last.click()
+            expect(page.locator('#rows > details')).to_have_count(5)
         page.locator('#audit > details > summary').first.click()
         page.locator('.rating summary').first.click()
         expect(page.locator('.rating[open] article')).to_have_count(3)
         expect(page.locator('.rating[open]')).to_contain_text('offline')
-        page.locator('select').select_option('NV')
-        expect(page.locator('#rows > details')).to_have_count(20)
+        page.locator('select').select_option(prefix)
+        expect(page.locator('#rows > details')).to_have_count(size)
         page.locator('#rows summary').last.click()
-        expect(page.locator('#rows details[open]')).to_contain_text('NV-20')
+        expect(page.locator('#rows details[open]')).to_contain_text(f'{prefix}-{size}')
         assert json.loads(download(page, '#download')) == study['data']
-        page.locator('#intro a[href="#v6-plan"]').click()
-        expect(page.locator('#rows > details')).to_have_count(20)
-        assert json.loads(download(page, '#download'))['unseen'] == payload['plan']['unseen']
-        page.locator('#intro a[href="#v6"]').click()
+        page.locator(f'#intro a[href="#{phase}-plan"]').click()
+        expect(page.locator('#rows > details')).to_have_count(size)
+        assert json.loads(download(page, '#download'))['unseen'] == payload['v7Plan' if v7 else 'plan']['unseen']
+        page.locator(f'#intro a[href="#{phase}"]').click()
         expect(page.locator('#audit .rating')).to_have_count(38)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
@@ -82,7 +91,7 @@ def exercise(page, base):
     locate('[data-section=v6]').click()
     phases = [('context', 31), ('confirm', 31), ('retest', 25)]
     snapshot = json.loads((ROOT / 'dist/pages/refunds.json').read_text())
-    if snapshot['studies'][-1]['phase'] == 'v6':
+    if any(s['phase']=='v6' for s in snapshot['studies']):
         phases.insert(0, ('v6', 51))
         expect(locate('#audit .rating')).to_have_count(38)
         expect(locate('#intro')).to_contain_text('9/9')
@@ -105,10 +114,36 @@ def exercise(page, base):
     expect(locate('.history')).to_contain_text('RF-16')
     expect(locate('.history')).to_contain_text('87/100')
     expect(locate('.history')).to_contain_text('必答点遗漏')
+    if snapshot['studies'][-1]['phase'] == 'v7':
+        phases.append(('v7',81))
+        locate('[data-section=v7]').click()
+        expect(locate('.generalization [data-group]')).to_have_count(6)
+        expect(locate('#audit .rating')).to_have_count(38)
+        expect(locate('.checks .gate small')).to_have_count(3)
+        expect(locate('#detail')).to_contain_text('648')
+        for index in range(6):
+            locate('.generalization [data-group]').nth(index).click()
+            expect(locate('#rows > details')).to_have_count(5)
+            assert locate('#rows .tag').all_inner_texts()==[f'GN-{n:02d}' for n in range(5*index+1,5*index+6)]
+        for action, ids in [('gains',['GN-03','GN-14']),('losses',['GN-25'])]:
+            locate(f'[data-change={action}]').click()
+            assert locate('#rows summary .tag').all_inner_texts()==ids
+        expect(locate('.hold')).to_contain_text('4/9')
+        expect(locate('.hold')).to_contain_text('3/3')
+        for prefix, count in [('NV',20),('GN',30)]:
+            locate('select').select_option(prefix)
+            expect(locate('#rows > details')).to_have_count(count)
+        locate('#intro a[href="#v7-plan"]').click()
+        expect(locate('#rows > details')).to_have_count(30)
+        plan = json.loads(download(page, '#download'))
+        assert plan == dict(snapshot['v7Plan'], repeated=snapshot['repeated'])
+        assert plan['design']['generalization']['minFresh']==90
+        locate('#intro a[href="#v7"]').click()
+        expect(locate('#rows > details')).to_have_count(81)
     for phase, total in phases:
         locate(f'[data-section={phase}]').click()
         expect(locate('#rows > details')).to_have_count(total)
-        expect(locate('.checks .gate')).to_have_count(9)
+        expect(locate('.checks .gate')).to_have_count(12 if phase=='v7' else 9)
         saved = json.loads((ROOT / f'examples/refunds/{phase}-20261216.json').read_text())
         assert json.loads(download(page, '#download')) == saved
         locate('select').select_option('flag')
@@ -148,7 +183,7 @@ def exercise(page, base):
     expect(locate('#detail article')).to_have_count(6)
     page.set_viewport_size({'width': 375, 'height': 800})
     for language in ('en', 'zh'):
-        for key in ('decision', 'cases', 'dialogue', 'controls', 'retest', 'confirm', 'context', 'v6'):
+        for key in ('decision', 'cases', 'dialogue', 'controls', 'retest', 'confirm', 'context', 'v6', 'v7'):
             locate('[data-section=' + key + ']').click()
             expect(locate('[aria-pressed=true]')).to_have_attribute('data-section', key)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (language, key)
@@ -179,8 +214,9 @@ if __name__ == '__main__':
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                 exercise(browser.new_page(), f'http://127.0.0.1:{server.server_port}/pages/')
-                exercise_offline_v6(browser.new_page(viewport={'width': 375, 'height': 800}),
-                                    f'http://127.0.0.1:{server.server_port}/pages/')
+                for phase in ['v6', 'v7']:
+                    exercise_offline(browser.new_page(viewport={'width': 375, 'height': 800}),
+                                     f'http://127.0.0.1:{server.server_port}/pages/', phase)
                 browser.close()
         finally:
             server.shutdown()

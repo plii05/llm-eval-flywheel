@@ -8,15 +8,15 @@
 
 **在线演示**内置 42 条链路、24 条基准用例和 3 次模拟回归。可以直接运行评测、审核样本、导出数据。演示仅使用当前标签页存储，无需登录或模型密钥。请只输入模拟数据。
 
-## 退款客服 · 四轮真实 API 复测
+## 退款客服 · 五轮真实 API 复测
 
-2026 年 12 月 16 日，Luna V6 **通过原有 9 项发布检查**，主评测与同轮 Terra V2 均为 20/20。首字延迟 P95 从 V2 的 1,792 ms 降至 **780 ms**，单次回答估算成本降低 90.05%。
+**V7 在 30 道新题中通过 29 道（96.7%）**，同轮 V2 和 V6 各通过 28 道。上轮 20 道题单独回归，V7 全部通过。新增三项发布要求均达标，新题通过率和回归通过率分别要求达到 90%，同时新题通过率不得低于同轮 V2。
 
-**建议暂缓上线。** 单独统计的 20 道新题中，V6 通过 16 道，V2 和 V5 各通过 18 道。V6 有三次漏问或问错缺失条件，一次把未规定是否指定快递解释为不需要指定快递。抽取的 24 份回答各评三次，通过判定全部一致。复评保留原判。
+**总体 7/12，暂缓发布。** 关键题 RF-07 在三次回答中失败一次，影响三项检查。首字延迟 P95 为 2,267 ms，完整回复 P95 为 2,567 ms，均超过上限。对 24 份回答做三次盲评，23 份通过判定一致。初评和复评均保留。
 
-[查看 V6 及 5 道待核对题](https://plii05.github.io/llm-eval-flywheel/refunds.html#v6) · [第四轮分析和费用](docs/refund-v6.md) · [前三轮实测](docs/refund-retest.md) · [V6 原始记录](examples/refunds/v6-20261216.json)
+[在线对比 V7 与 V6](https://plii05.github.io/llm-eval-flywheel/refunds.html#v7) · [第五轮分析与费用](docs/refund-v7.md) · [V7 原始记录](examples/refunds/v7-20261216.json) · [V6 复测](docs/refund-v6.md) · [前三轮实测](docs/refund-retest.md)
 
-运行 `node scripts/refund-retest.mjs --verify` 可离线复核四轮记录。
+运行 `node scripts/refund-retest.mjs --verify` 可离线复核五轮记录。
 
 ### 12 月 9 日的原始评测
 
@@ -82,7 +82,7 @@ GitHub Actions 会在推送和拉取请求时使用 Node.js 22 和 24 运行测�
 
 表中预算按配置的每百万输入 Token 1 美元、输出 Token 5 美元估算。脚本限制请求次数、输入消息字节数和单次输出 Token 数，实际费用取决于用量和计费单价。启动前请核对模型单价。六项工作流均使用 `gpt-6.1-terra`，每次最多输出 640 个 Token。运行完成后可下载 JSON 报告。工作流成功表示报告已生成，是否达到发布要求请查看回归报告中的 `run.passed` 和 `run.gates`。普通 CI 使用离线样例。
 
-另有 [Refund prompt and model retest](.github/workflows/refund-retest.yml) 供手动复测。每次选择一轮，retest 最多 222 次调用，confirm 和 context 每轮最多 258 次，v6 最多 468 次（含 90 次复评）。回答模型使用 Terra 或 Luna，后者按每百万输入 0.10 美元、输出 0.50 美元估算。裁判固定为 Terra。每次手动启动均另计费用。
+另有 [Refund prompt and model retest](.github/workflows/refund-retest.yml) 供手动复测。每次选择一轮，retest 最多 222 次调用，confirm 和 context 每轮最多 258 次，v6 最多 468 次，v7 最多 648 次（均含 90 次复评）。回答模型使用 Terra 或 Luna，后者按每百万输入 0.10 美元、输出 0.50 美元估算。裁判固定为 Terra。每次手动启动均另计费用。
 
 如需本地执行相同限额的退款回归，复制 `examples/local.env.example` 为 `.env`，设置 `LLM_BASE_URL=https://api.openai.com/v1`，将密钥填入 `LLM_API_KEY`，把 `REPLAY_MODEL` 和 `JUDGE_MODEL` 均设为 `gpt-6.1-terra`，并填写 Token 单价，再运行：
 

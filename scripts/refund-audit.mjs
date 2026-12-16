@@ -42,10 +42,10 @@ const historicalRubric = '4aab17378f59e383fe6ad102cd7849422641845719731903cacc00
 export function identicalReplies(studies) {
   const groups = new Map();
   for (const {phase,data} of studies) {
-    const {dataset,followUps,probes,unseen,judge,rubric} = data.design;
+    const {dataset,followUps,probes,previous,unseen,judge,rubric} = data.design;
     const rubricId=rubric ? createHash('sha256').update(rubric).digest('hex') : historicalRubric;
     for(const r of data.rows) {
-      const suite = {RF:dataset,MT:followUps,SC:probes,NV:unseen}[r.id.split('-')[0]];
+      const suite = {RF:dataset,MT:followUps,SC:probes,NV:previous??unseen,GN:unseen}[r.id.split('-')[0]];
       assert.ok(suite);
       const key = JSON.stringify([suite,r.id,r.output,judge,rubricId]);
       if(!groups.has(key)) groups.set(key,[]);

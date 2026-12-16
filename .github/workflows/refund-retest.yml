@@ -11,6 +11,7 @@ on:
           - confirm
           - context
           - v6
+          - v7
 permissions:
   contents: read
 jobs:

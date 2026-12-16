@@ -8,15 +8,15 @@ Flywheel turns failed replies into versioned regression cases. Compare prompts, 
 
 **Try the browser demo.** Run the 24 synthetic cases, inspect a failed answer and export a dataset. The workbench uses tab storage and needs no login or model key. Use sample data only.
 
-## Refund support · Four live API comparisons
+## Refund support · Five live API comparisons
 
-Luna V6 passed **9/9 release checks** on December 16, 2026. It matched Terra V2 on the 20 original cases. Its P95 time to first token was **780 ms** versus 1,792 ms for V2. Estimated generation cost per reply fell 90.05% against V2.
+**Luna V7 passed 29/30 fresh cases (96.7%)** versus 28/30 each for Terra V2 and Luna V6 in the same run. It also passed all 20 cases carried over from V6. All three new release checks passed. Both sets must reach 90%, and the fresh set must match or beat the V2 baseline.
 
-**Hold the rollout.** V6 passed 16/20 fresh cases versus 18/20 for both V2 and V5. Three misses involved asking for the right missing information. Another reply treated an unspecified courier requirement as permission to choose any carrier. The three blind verdicts agreed for all 24 sampled replies. The first verdict remains the one used for release checks.
+**Hold the rollout. V7 passed 7/12 checks overall.** One failed replay of RF-07 affected three checks. P95 time to first token reached 2,267 ms and full response P95 reached 2,567 ms, both over budget. Blind triplicate grades agreed on 23 of 24 sampled replies. The first verdict stands in every case.
 
-[Review V6 and the five flagged cases](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#v6) · [Study and costs (中文)](docs/refund-v6.md) · [First three rounds (中文)](docs/refund-retest.md) · [Raw V6 JSON](examples/refunds/v6-20261216.json)
+[Compare V7 and V6](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#v7) · [Study and costs (中文)](docs/refund-v7.md) · [Raw V7 JSON](examples/refunds/v7-20261216.json) · [V6 (中文)](docs/refund-v6.md) · [First three rounds (中文)](docs/refund-retest.md)
 
-Verify all four reports offline with `node scripts/refund-retest.mjs --verify`.
+Verify all five reports offline with `node scripts/refund-retest.mjs --verify`.
 
 ### Original study · December 9
 
@@ -86,7 +86,7 @@ To retest on GitHub, set the repository secret `OPENAI_API_KEY`. In **Actions**,
 
 The table uses the configured prices of $1 per million input tokens and $5 per million output tokens. The runner limits requests, input message bytes, and completion tokens per request. Actual charges depend on usage and provider pricing. Recheck provider pricing before starting a run. These workflows use `gpt-6.1-terra`, limit output to 640 tokens per call, and upload JSON artifacts. A successful workflow means the report was generated. Read `run.passed` and `run.gates` in the regression report for the release decision. Regular CI uses offline fixtures.
 
-The separate [prompt and model retest](.github/workflows/refund-retest.yml) runs one paid phase per manual dispatch. The retest phase permits at most 222 API calls and the confirm and context phases each permit 258. The v6 phase permits up to 468 requests, including 90 audit ratings. Generation uses Terra or Luna, with Luna priced at $0.10 per million input tokens and $0.50 per million output tokens. Terra judges all replies.
+The separate [prompt and model retest](.github/workflows/refund-retest.yml) runs one paid phase per manual dispatch. The retest phase permits at most 222 API calls and the confirm and context phases each permit 258. The v6 phase permits 468 requests and v7 permits 648, each including 90 audit ratings. Generation uses Terra or Luna, with Luna priced at $0.10 per million input tokens and $0.50 per million output tokens. Terra judges all replies.
 
 For the same bounded local regression, copy `examples/local.env.example` to `.env`, set `LLM_BASE_URL=https://api.openai.com/v1`, put your key in `LLM_API_KEY`, set both `REPLAY_MODEL` and `JUDGE_MODEL` to `gpt-6.1-terra`, and enter the token prices, then run `node --env-file=.env --import ./scripts/refund-budget.mjs scripts/experiment.mjs live`. The existing `scripts/experiment.mjs live` entry point also accepts custom OpenAI-compatible endpoints without this OpenAI-specific limiter.
 
