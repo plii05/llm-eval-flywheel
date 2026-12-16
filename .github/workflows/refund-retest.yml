@@ -1,0 +1,40 @@
+name: Refund prompt and model retest
+on:
+  create:
+permissions:
+  contents: read
+jobs:
+  measure:
+    # This run only. No regular push, pull request or re-run can spend credit.
+    if: github.repository == 'plii05/llm-eval-flywheel' && github.event.ref_type == 'branch' && github.event.ref == 'run/refund-context-20261216-bdabbc6' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify offline controls
+        run: npm test
+      - name: Run one paired retest with a 258-call limit
+        env:
+          LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REFUND_EVAL_MODE: context
+        run: node scripts/refund-retest.mjs
+      - name: Show public synthetic-case evidence
+        if: always() && hashFiles('results/refund-retest.json') != ''
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const {rows, ...meta} = JSON.parse(readFileSync('results/refund-retest.json'));
+          console.log('Study metadata', JSON.stringify(meta));
+          for (const row of rows) if (row) console.log('Trial', JSON.stringify(row));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refund-retest
+          path: results/refund-retest.json
+          if-no-files-found: error
