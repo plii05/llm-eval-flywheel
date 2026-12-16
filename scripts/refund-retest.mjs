@@ -17,16 +17,23 @@ const compact = '商城客服，只据条款和已知事实。先答结论，再
 const scoped = '商城客服。只按条款和已知事实，用一两句中文逐项回答所问。只引用适用于当前商品和请求的条款，不补充假设情形。退货资格、运费归属、退款状态分开判断，不可互推。缺条件就追问，条款未规定就明说。';
 const contextual = '商城客服。依据对话最新事实和条款，一两句只答所问。已确认的事实不再追问。区分商品类别，不从运费推断退货资格。条款没写就明说，不主动补充其他情形。';
 const complete = '商城客服。仅据条款和对话最新事实，简洁答全所问，明确能否。条件不足时主动问全缺项，已确认的不再问。区分普通与定制，运费不推资格。问退款去向或时效时，按条款说明审核前提与退款路径，未规定时效就明说。无依据不承诺，不补其他情形。';
+const general = '商城客服，只据条款与最新事实，简短答全所问，不补无关规则。按商品分别核对申请资格、运费、退款进度，互不推断。判断普通无理由退货时，逐项核对签收距今、是否使用、包装完整性：任一不符就说明原因；都满足才说可申请；否则先说暂不能确定，必须直接问用户每个缺项，不能只列条件，已知不再问。定制品单看质量问题是否核实。退款去向或时效须交代审核前提和退款路径。条款没写就明确说未规定，不推断允许、禁止、起算细节或时限。';
 const options = {
   v2: {model:terra, prompt:suite.candidatePrompt},
   v3: {model:terra, prompt:compact},
   luna: {model:luna, prompt:compact},
   scoped: {model:luna, prompt:scoped},
   context: {model:luna, prompt:contextual},
-  v6: {model:luna, prompt:complete}
+  v6: {model:luna, prompt:complete},
+  v7: {model:luna, prompt:general}
 };
 const [probes,unseen,audit] = await Promise.all(['scope','v6-unseen','v6-audit'].map(read));
 export const v6Fixtures = {unseen,audit};
+const holdout=await read('v7-unseen');
+const v7Audit={...audit,sample:['RF-10','RF-11','NV-03','NV-11','GN-01','GN-13','GN-22','GN-26']};
+export const v7Fixtures={unseen:holdout,previous:unseen,audit:v7Audit};
+const audited = phase => phase==='v6' || phase==='v7';
+const generalization = Object.freeze({minPrevious:90,minFresh:90,requireBaseline:true});
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const materialize = data => data.cases.map(row => ({...row, name:row.id, kind:'rag', context:data.context, forbidden:[]}));
 const single = materialize(suite), multi = materialize(followUps);
@@ -36,29 +43,43 @@ assert.equal(followUps.context, suite.context);
 assert.equal(limits.stabilityVariance, null);
 const repeats = sample => sample.critical ? limits.criticalRepeats : 1;
 function layout(phase) {
-  assert.ok(['retest','confirm','context','v6'].includes(phase));
+  assert.ok(['retest','confirm','context','v6','v7'].includes(phase));
   const confirmation = phase !== 'retest';
   const names = {
     retest:['v2','v3','luna'],
     confirm:['v2','luna','scoped'],
     context:['v2','scoped','context'],
-    v6:['v2','context','v6']
+    v6:['v2','context','v6'],
+    v7:['v2','v6','v7']
   }[phase];
   const variants = Object.fromEntries(names.map(name=>[name,options[name]]));
   const extra = confirmation ? materialize({...probes,context:suite.context}) : [];
-  const fresh = phase==='v6' ? materialize({...unseen,context:suite.context}) : [];
-  const all = [...single,...multi,...extra,...fresh];
+  const v7=phase==='v7';
+  const trials = data=>materialize({...data,context:suite.context});
+  const previous = v7 ? trials(unseen) : [];
+  const fresh = audited(phase) ? trials(v7?holdout:unseen) : [];
+  const controls = v7 ? v7Audit : audit;
+  const all = [...single,...multi,...extra,...previous,...fresh];
   const questions = new Map(all.map(s=>[s.id,s]));
   assert.equal(questions.size,all.length);
-  assert.equal(new Set(all.map(s=>s.input)).size,all.length);
+  const normalized = s=>s.input.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]/gu,'');
+  assert.equal(new Set(all.map(normalized)).size,all.length);
+  if (v7) {
+    assert.equal(previous.length,20);
+    assert.equal(fresh.length,30);
+    assert.equal(fresh.filter(s=>s.turns).length,10);
+    assert.ok(fresh.every(s=>s.id.startsWith('GN-') && !s.critical && s.reference && s.policy));
+    assert.ok(all.every(s=>!options.v7.prompt.includes(s.input)));
+  }
   const plan = all.flatMap(sample => Array.from({length:repeats(sample)}, (_,i) => ({sample, repeat:i+1})))
     .flatMap(({sample, repeat}, k) => names.map((_,i) => ({sample, repeat, variant:names[(i+k)%names.length]})));
-  assert.equal(plan.length, phase==='v6' ? 189 : confirmation ? 129 : 111);
+  assert.equal(plan.length, v7 ? 279 : phase==='v6' ? 189 : confirmation ? 129 : 111);
   assert.equal(new Set(plan.map(item=>[item.sample.id,item.repeat,item.variant].join('/'))).size, plan.length);
   const design = {dataset:hash(single), followUps:hash(multi), variants, prices, judge:terra, limits, concurrency:4};
   if (confirmation) design.probes = hash(extra);
-  if (fresh.length) Object.assign(design,{unseen:hash(fresh),audit:hash(audit),rubric:judgeInstruction(single[0]),auditPrompt:judgeInstruction(single[0],auditPrompt)});
-  return {plan,design,names,extra,fresh,questions};
+  if (fresh.length) Object.assign(design,{unseen:hash(fresh),audit:hash(controls),rubric:judgeInstruction(single[0]),auditPrompt:judgeInstruction(single[0],auditPrompt)});
+  if (v7) Object.assign(design,{previous:hash(previous),generalization,auditSample:controls.sample});
+  return {plan,design,names,extra,previous,fresh,controls,questions};
 }
 
 export const studyDesign = phase => layout(phase).design;
@@ -69,16 +90,33 @@ function measure(trials) {
   const attempts = trials.map(t => ({...t, metrics:{...t.metrics, costUsd:cost(t.metrics,options[t.variant].model)}}));
   return {passed:attempts.every(t => t.passed), attempts, stability:{complete:true}};
 }
-function compare(rows, base, test) {
+// Exact integer counts prevent a rounded rate or a missing reply from passing.
+function generalizationChecks(stats,base,test,previous,fresh) {
+  const result=stats[test], comparator=stats[base];
+  const {minPrevious,minFresh,requireBaseline}=generalization;
+  const gate=(name,actual,minimum,total)=>({name,actual,minimum,total,passed:actual>=minimum});
+  const checks=[
+    gate('上轮新题回归通过率 ≥ '+minPrevious+'%',result.previousPassed,
+      Math.ceil(previous.length*minPrevious/100),previous.length),
+    gate('本轮全新题通过率 ≥ '+minFresh+'%',result.unseenPassed,
+      Math.ceil(fresh.length*minFresh/100),fresh.length)
+  ];
+  if(requireBaseline) checks.push(gate('本轮全新题通过率 ≥ 同轮基线',result.unseenPassed,
+    comparator.unseenPassed,fresh.length));
+  return checks;
+}
+
+function compare(rows, base, test, stats,previous,fresh) {
   const pairs = single.map(s => {
     const arm = name => measure(rows.filter(t => t.id === s.id && t.variant === name));
     return {id:s.id, critical:s.critical, baseline:arm(base), candidate:arm(test)};
   });
   const {summary, performance, gates} = assessRegression(pairs, limits);
-  return {base, test, summary, performance, gates, passed:gates.every(g => g.passed)};
+  const all=previous.length ? [...gates,...generalizationChecks(stats,base,test,previous,fresh)] : gates;
+  return {base, test, summary, performance, gates:all, passed:all.every(g => g.passed)};
 }
 export function analyze(rows, phase='retest',reviews) {
-  const {plan,names,extra,fresh,questions} = layout(phase);
+  const {plan,names,extra,previous,fresh,controls,questions} = layout(phase);
   assert.equal(rows.length, plan.length);
   for (const [i, {sample, repeat, variant}] of plan.entries()) {
     const t = rows[i];
@@ -98,7 +136,14 @@ export function analyze(rows, phase='retest',reviews) {
     const ttft = a.map(t=>t.metrics.ttftMs).sort((x,y)=>x-y);
     const c = subset.filter(t => extra.some(s=>s.id===t.id));
     const n = subset.filter(t=>fresh.some(s=>s.id===t.id));
+    const old = subset.filter(t=>previous.some(s=>s.id===t.id));
+    const breakdown = [...new Set(fresh.map(s=>s.policy))].map(policy=>{
+      const group=n.filter(r=>questions.get(r.id).policy===policy);
+      return {policy,passed:group.filter(t=>t.passed).length,total:group.length};
+    });
     statistics[key] = {
+      ...(previous.length?{previousPassed:old.filter(t=>t.passed).length,
+        previousUngrounded:old.filter(t=>t.judge.policy.unsupportedQuotes.length).length,breakdown}:{}),
       ...(fresh.length?{unseenPassed:n.filter(t=>t.passed).length,
         unseenUngrounded:n.filter(t=>t.judge.policy.unsupportedQuotes.length).length}:{}),
       ...(extra.length ? {scopePassed:c.filter(t=>t.passed).length,
@@ -114,19 +159,19 @@ export function analyze(rows, phase='retest',reviews) {
   }
   const generationUsd = sum(rows.map(t => cost(t.metrics,options[t.variant].model)));
   const judgeUsd = sum(rows.map(t => cost(t.judge.usage,terra)));
-  const verification = fresh.length ? auditSummary(rows,audit,questions,reviews) : null;
+  const verification = fresh.length ? auditSummary(rows,controls,questions,reviews) : null;
   const auditUsd = verification ? sum(reviews.flatMap(g=>g.ratings.map(t=>cost(t.judge.usage,terra)))) : 0;
-  return {statistics,...(verification?{verification,auditUsd}:{}), comparisons:[[0,1],[0,2],[1,2]].map(([a,b])=>compare(rows,names[a],names[b])),
+  return {statistics,...(verification?{verification,auditUsd}:{}), comparisons:[[0,1],[0,2],[1,2]].map(([a,b])=>compare(rows,names[a],names[b],statistics,previous,fresh)),
     generationUsd, judgeUsd, estimatedUsd:generationUsd+judgeUsd+auditUsd};
 }
 
 export async function runStudy(env, phase='retest') {
-  const {plan,design,questions} = layout(phase);
+  const {plan,design,questions,controls} = layout(phase);
   let spent=0, reserved=0;
   // Reserve for in-flight responses before admitting another request. The preload
   // also enforces the allowed models, endpoint, total requests and completion size.
   async function bounded(model,send,usage) {
-    if (phase!=='v6') return send();
+    if (!audited(phase)) return send();
     const ceiling = model===luna ? 0.001 : 0.010;
     if (spent+reserved+ceiling>0.50) throw Error('Estimated API cost limit reached');
     reserved+=ceiling;
@@ -155,12 +200,12 @@ export async function runStudy(env, phase='retest') {
     }
   };
   // Keep the first measured reply. Stop on auth failure before fanning out.
-  const start = phase==='v6' ? 1 : 0;
+  const start = audited(phase) ? 1 : 0;
   if (start) await trial(plan[0],0);
   if (!failed) await mapLimited(plan.slice(start),design.concurrency,(entry,i)=>trial(entry,i+start));
   let reviews;
-  if (!failed && phase==='v6') {
-    try { reviews=await runAudit(rows,audit,questions,env,terra,bounded); }
+  if (!failed && audited(phase)) {
+    try { reviews=await runAudit(rows,controls,questions,env,terra,bounded); }
     catch(e) { failed=true; console.error('Incomplete audit',e.name); }
   }
   return {design,rows,...(reviews?{reviews}:{}),complete:!failed};
@@ -179,7 +224,7 @@ export function verifyStudy(data,phase) {
   assert.ok(Number.isFinite(Date.parse(data.info.started)));
   assert.deepEqual(data.design,studyDesign(phase));
   const summary=analyze(data.rows,phase,data.reviews);
-  if(phase==='v6') assert.ok(summary.estimatedUsd<=0.50);
+  if(audited(phase)) assert.ok(summary.estimatedUsd<=0.50);
   return {phase,data,summary};
 }
 
@@ -192,9 +237,9 @@ export async function archivedStudies() {
 }
 
 async function main() {
-  if (process.argv[2] === '--verify-v6') {
+  if (['--verify-v6','--verify-v7'].includes(process.argv[2])) {
     const bytes = await readFile(process.argv[3]);
-    const {data,summary}=verifyStudy(JSON.parse(bytes),'v6');
+    const {data,summary}=verifyStudy(JSON.parse(bytes),process.argv[2].slice(-2));
     const {details,...auditStats}=summary.verification;
     console.log({run:data.info.runId,digest:createHash('sha256').update(bytes).digest('hex'),
       statistics:summary.statistics,checks:summary.comparisons[1].gates,auditStats,estimatedUsd:summary.estimatedUsd});
@@ -208,7 +253,7 @@ async function main() {
     return;
   }
   const phase = process.env.REFUND_EVAL_MODE;
-  if (!['retest','confirm','context','v6'].includes(phase) || !process.env.LLM_API_KEY?.trim()) throw Error('Missing retest mode or API configuration');
+  if (!['retest','confirm','context','v6','v7'].includes(phase) || !process.env.LLM_API_KEY?.trim()) throw Error('Missing retest mode or API configuration');
   await import('./refund-budget.mjs');
   const info = {runId:process.env.GITHUB_RUN_ID, commit:process.env.GITHUB_SHA, started:new Date().toISOString()};
   const data = await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:process.env.LLM_API_KEY.trim()},phase);

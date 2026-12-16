@@ -1,21 +1,11 @@
 name: Refund prompt and model retest
 on:
-  workflow_dispatch:
-    inputs:
-      phase:
-        description: Select one paid API experiment
-        required: true
-        type: choice
-        options:
-          - retest
-          - confirm
-          - context
-          - v6
+  create:
 permissions:
   contents: read
 jobs:
   measure:
-    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: github.repository == 'plii05/llm-eval-flywheel' && github.event.ref_type == 'branch' && github.event.ref == 'run/refund-v7-20261216-ad494d5' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,7 +20,7 @@ jobs:
       - name: Run one capped experiment
         env:
           LLM_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          REFUND_EVAL_MODE: ${{ inputs.phase }}
+          REFUND_EVAL_MODE: v7
         run: node scripts/refund-retest.mjs
       - uses: actions/upload-artifact@v4
         if: always()

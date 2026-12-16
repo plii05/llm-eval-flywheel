@@ -342,3 +342,54 @@ test('V6 reserves for concurrent calls and stops before its estimated dollar lim
   assert.ok(microdollars>450000 && microdollars<=500000);
   assert.equal(study.reviews,undefined);
 });
+
+test('V7 measures generalization on a separate frozen batch without weakening any original checks',async t=>{
+  const {verifyStudy,v7Fixtures}=await import('../scripts/refund-retest.mjs');
+  const original=globalThis.fetch,old=process.env.REFUND_EVAL_MODE;
+  t.after(()=>{
+    globalThis.fetch=original;
+    if(old===undefined) delete process.env.REFUND_EVAL_MODE;
+    else process.env.REFUND_EVAL_MODE=old;
+  });
+  const {offlineRecord}=await import('./refund-v6-fixture.mjs');
+  const record=await offlineRecord('v7');
+  const {design,rows,reviews}=record;
+  const assess=()=>verifyStudy(record,'v7').summary;
+  const official=()=>assess().comparisons[1];
+  assert.equal(design.unseen,'03c8ee6cb3cdc2248790e75034cd5df06eab85c251353ad4f70c8bbc443dc561');
+  assert.equal(v7Fixtures.unseen.cases.length,30);
+  assert.ok(v7Fixtures.unseen.cases.every(q=>!design.variants.v7.prompt.includes(q.reference)));
+  assert.equal(reviews.length,38);
+  assert.ok(reviews.some(g=>g.id.startsWith('GN-')));
+  assert.ok(official().gates.slice(0,9).every(g=>g.passed));
+  assert.equal(official().gates.length,12);
+  assert.equal(official().passed,false);
+  assert.equal(official().performance.candidate.calls,32);
+  const setPasses=(key,prefix,count)=>{
+    rows.filter(t=>t.variant===key && t.id.startsWith(prefix)).forEach((r,i)=>{
+      r.passed=r.judge.policy.mustMet=i<count;
+      r.failedConditions=r.passed?[]:['未覆盖全部必答点'];
+    });
+  };
+  setPasses('v2','GN-',27);
+  setPasses('v7','GN-',27);
+  setPasses('v7','NV-',18);
+  assert.equal(official().passed,true);
+  assert.deepEqual(official().gates.slice(9).map(g=>[g.actual,g.minimum,g.total]),[[18,18,20],[27,27,30],[27,27,30]]);
+  assert.deepEqual(assess().statistics.v7.breakdown.map(b=>b.total),[5,5,5,5,5,5]);
+  setPasses('v2','GN-',28);
+  assert.equal(official().passed,false);
+  assert.deepEqual(official().gates.slice(9).map(g=>g.passed),[true,true,false]);
+  setPasses('v2','GN-',26);
+  setPasses('v7','GN-',26);
+  assert.deepEqual(official().gates.slice(9).map(g=>g.passed),[true,false,true]);
+  setPasses('v7','GN-',30);
+  setPasses('v7','NV-',17);
+  assert.deepEqual(official().gates.slice(9).map(g=>g.passed),[false,true,true]);
+  assert.equal(official().passed,false);
+  assert.throws(()=>verifyStudy({...record,design:{...design,generalization:{minFresh:0}}},'v7'));
+  assert.throws(()=>verifyStudy({...record,rows:rows.slice(1)},'v7'));
+  await assert.rejects(fetch('https://api.openai.com/v1/chat/completions',{
+    body:JSON.stringify({model:'gpt-6-luna',stream:true,messages:[]})
+  }),/limits/);
+});
