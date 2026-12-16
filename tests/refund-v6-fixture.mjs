@@ -1,14 +1,14 @@
 // In-memory test double. No credentials, network, published output or cached results.
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { runStudy, verifyStudy, v6Fixtures, v7Fixtures } from '../scripts/refund-retest.mjs';
+import { runStudy, verifyStudy, v6Fixtures, v7Fixtures, v8Fixtures } from '../scripts/refund-retest.mjs';
 
 export async function offlineRecord(phase='v6') {
-  const v7=phase==='v7';
+  const v8=phase==='v8',expanded=v8||phase==='v7';
   let replays=0,judges=0;
-  const answers=(v7?v7Fixtures:v6Fixtures).unseen.cases;
-  assert.equal(answers.length,v7?30:20);
-  assert.equal(answers.filter(s=>s.turns).length,v7?10:5);
+  const answers=(v8?v8Fixtures:expanded?v7Fixtures:v6Fixtures).unseen.cases;
+  assert.equal(answers.length,expanded?30:20);
+  assert.equal(answers.filter(s=>s.turns).length,expanded?10:5);
   globalThis.fetch=async (url,init)=>{
     const body=JSON.parse(init.body);
     assert.equal(url,'https://api.openai.com/v1/chat/completions');
@@ -32,7 +32,7 @@ export async function offlineRecord(phase='v6') {
   await import('../scripts/refund-budget.mjs?test='+phase);
   const result=await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:'stub'},phase);
   assert.ok(result.complete);
-  assert.deepEqual([replays,judges],v7?[279,369]:[189,279]);
+  assert.deepEqual([replays,judges],v8?[372,378]:expanded?[279,369]:[189,279]);
   const record={...result,info:{runId:'123',commit:'0'.repeat(40),started:'2026-12-16T00:00:00Z'}};
   return record;
 }

@@ -417,3 +417,49 @@ test('live V7 results pass the three generalization checks but retain the critic
   assert.deepEqual(summary.verification.details.filter(g=>g.split).map(g=>g.id),['NV-11','RF-16']);
   assert.equal(summary.estimatedUsd.toFixed(7),'0.4152167');
 });
+
+test('V8 keeps the 12 checks independent of 84 additional matched latency samples',async t=>{
+  const {verifyStudy,v8Fixtures}=await import('../scripts/refund-retest.mjs');
+  const original=globalThis.fetch,old=process.env.REFUND_EVAL_MODE;
+  t.after(()=>{
+    globalThis.fetch=original;
+    if(old===undefined) delete process.env.REFUND_EVAL_MODE;
+    else process.env.REFUND_EVAL_MODE=old;
+  });
+  const {offlineRecord}=await import('./refund-v6-fixture.mjs');
+  const record=await offlineRecord('v8');
+  const {rows,design,timings}=record;
+  const assess=(changes={})=>verifyStudy({...record,...changes},'v8').summary;
+  const {timing,comparisons,statistics}=assess();
+  assert.equal(design.unseen,'4f58db7f475517a72a029c8af5ed01f4c76102ab414477fcc2b195842c45a72f');
+  assert.ok(design.variants.v8.prompt.length<design.variants.v7.prompt.length);
+  assert.equal(design.variants.v8.model,design.variants.v7.model);
+  assert.equal(v8Fixtures.unseen.cases.length,30);
+  assert.deepEqual(design.diagnosticIds,['GN-03','GN-14','GN-25']);
+  assert.equal(rows.length,288);
+  assert.equal(timings.length,84);
+  assert.deepEqual(timing.windows.map(w=>w.official),[11,11,10]);
+  for(const v of ['v2','v7','v8']) {
+    assert.deepEqual(timing.windows.map(w=>w.stats[v].calls),[20,20,20]);
+    assert.equal(timing.pooled.stats[v].calls,60);
+    assert.deepEqual(rows.filter(r=>r.variant===v&&r.id==='RF-07').map(r=>r.repeat),[1,2,3]);
+    assert.equal(statistics[v].unseenPassed,0);
+    assert.equal(statistics[v].previousPassed,20);
+  }
+  const official=comparisons[1];
+  assert.equal(official.performance.candidate.calls,32);
+  assert.equal(official.gates.length,12);
+  assert.deepEqual(official.gates.slice(9).map(g=>[g.actual,g.minimum,g.total]),[[20,18,20],[0,27,30],[0,0,30]]);
+  assert.equal(official.passed,false);
+  assert.throws(()=>assess({timings:timings.slice(1)}));
+  assert.throws(()=>assess({timings:timings.with(0,timings[1])}));
+  assert.throws(()=>assess({design:{...design,windows:design.windows.toReversed()}}));
+  for(const r of timings.filter(r=>r.variant==='v8')) {
+    r.metrics.latencyMs=r.metrics.ttftMs=9999;
+  }
+  assert.equal(assess().timing.pooled.stats.v8.ttftP95,9999);
+  assert.deepEqual(assess().comparisons[1],official);
+  await assert.rejects(fetch('https://api.openai.com/v1/chat/completions',{
+    body:JSON.stringify({model:'gpt-6-luna',stream:true,messages:[]})
+  }),/limits/);
+});
