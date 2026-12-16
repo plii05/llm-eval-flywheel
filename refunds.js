@@ -1,4 +1,5 @@
 import { esc } from './ui.js';
+import { showLatency } from './latency.js';
 import { showStudy, showPlan } from './retest.js';
 
 const en = new URLSearchParams(location.search).get('lang') === 'en';
@@ -9,6 +10,7 @@ const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
 const seconds = n => (n/1000).toFixed(3)+' s';
 const sections = {
   v9:t('V9 · 逐件判断与追问','V9 · Items and follow-ups'),
+  latency:t('首字延迟专项','Latency test'),
   v8:t('V8 · 稳定性与延迟','V8 · Stability and latency'),
   v7:t('V7 · 泛化能力','V7 · Generalization'),
   v6:t('V6 · 裁判复核','V6 · Judge audit'),
@@ -23,7 +25,7 @@ $('#lang').textContent = t('English','中文');
 $('#download').textContent = t('下载原始报告','Run JSON');
 $('#sections').ariaLabel = t('实测与复核','Evidence');
 
-function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,v7Plan,v8Plan,v9Plan,repeated}) {
+function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,v7Plan,v8Plan,v9Plan,repeated,transport}) {
   const {run,gatesConfigured:limits} = report;
   const {metrics:{baseline:b,candidate:c},change,gatesPassed} = summary;
   $('#intro').innerHTML = `<div class="eyebrow"><em>${t('暂缓发布','Release held')}</em> ${esc(run.id)} · ${esc(run.judgeModel)} · ${run.createdAt.slice(0,10)}</div>
@@ -99,6 +101,11 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questi
     const study=studies.find(s=>s.phase===key);
     current=study?.data || report;
     $('#download').textContent=preview?t('下载测试方案','Test plan'):t('下载原始报告','Run JSON');
+    if(key==='latency') {
+      current=transport.data;
+      showLatency(transport,studies.find(s=>s.phase==='v9'),t);
+      return;
+    }
     if (preview) {
       current={...plans[key],repeated};
       showPlan(current,t);

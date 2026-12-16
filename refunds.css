@@ -80,9 +80,8 @@ h1{text-wrap:balance}
 }
 
 @media(min-width:761px){
-  #sections{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:6px}
-  #sections button{grid-column:span 5;padding:7px 5px;text-wrap:balance}
-  #sections button:nth-child(n+7){grid-column:span 6}
+  #sections{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #sections button{padding:7px 5px;text-wrap:balance}
 }
 .hold{color:var(--red);font-weight:600;margin-top:8px}
 .pair-filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -108,3 +107,23 @@ h1{text-wrap:balance}
 .timing [data-change="tail"]{margin-top:8px;font-size:14px;font-weight:550}
 .timing [data-change="tail"]:hover{text-decoration:underline}
 .timing .sample-note{margin-top:10px;font-size:14px;color:var(--ink)}
+
+#transport h2:not(:first-child){margin-top:26px}
+#transport table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+#transport :is(th,td){text-align:right;border-bottom:1px solid var(--line);padding:10px 8px}
+#transport th:first-child{text-align:left}
+#transport thead{color:var(--muted);background:#f6f7f9}
+#transport .missed{color:var(--red);background:#fff5f3;font-weight:650}
+#transport .met{color:var(--green)}
+#transport .filters label{display:flex;align-items:center;gap:6px}
+#transport .filters input{min-width:0;flex:none}
+#transport-count{font-variant-numeric:tabular-nums;color:var(--muted)}
+#transport-rows small{font-weight:400}
+@media(max-width:560px){
+  #transport table{font-size:12px;table-layout:fixed}
+  #transport :is(th,td){overflow-wrap:anywhere;padding:8px 3px}
+  #transport th:first-child{width:30%}
+  #transport :is(small,.filters){font-size:12px}
+  #transport .filters{gap:8px}
+  #transport .filters select{font-size:14px}
+}
