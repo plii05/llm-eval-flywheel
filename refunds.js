@@ -8,6 +8,7 @@ const label = side => side === 'baseline' ? t('基线','Baseline') : t('候选',
 const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
 const seconds = n => (n/1000).toFixed(3)+' s';
 const sections = {
+  v9:t('V9 · 逐件判断与追问','V9 · Items and follow-ups'),
   v8:t('V8 · 稳定性与延迟','V8 · Stability and latency'),
   v7:t('V7 · 泛化能力','V7 · Generalization'),
   v6:t('V6 · 裁判复核','V6 · Judge audit'),
@@ -22,7 +23,7 @@ $('#lang').textContent = t('English','中文');
 $('#download').textContent = t('下载原始报告','Run JSON');
 $('#sections').ariaLabel = t('实测与复核','Evidence');
 
-function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,v7Plan,v8Plan,repeated}) {
+function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions,plan,v7Plan,v8Plan,v9Plan,repeated}) {
   const {run,gatesConfigured:limits} = report;
   const {metrics:{baseline:b,candidate:c},change,gatesPassed} = summary;
   $('#intro').innerHTML = `<div class="eyebrow"><em>${t('暂缓发布','Release held')}</em> ${esc(run.id)} · ${esc(run.judgeModel)} · ${run.createdAt.slice(0,10)}</div>
@@ -89,7 +90,7 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questi
   let current=report;
   function render(){
     const requested=location.hash.slice(1);
-    const plans = {'v6-plan':plan,'v7-plan':v7Plan,'v8-plan':v8Plan};
+    const plans = {'v6-plan':plan,'v7-plan':v7Plan,'v8-plan':v8Plan,'v9-plan':v9Plan};
     const key=Object.hasOwn(plans,requested)||Object.hasOwn(sections,requested)?requested:studies.at(-1).phase;
     const preview=Object.hasOwn(plans,key);
     const active=preview?key.split('-')[0]:key;
@@ -129,7 +130,7 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questi
     const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
     const link=document.createElement('a');
     link.href=url;
-    link.download=(current===report ? run.id : current.info?.runId || (current.design.variants.v8?'refund-v8-plan':current.design.variants.v7?'refund-v7-plan':'refund-v6-plan'))+'.json';
+    link.download=(current===report ? run.id : current.info?.runId || 'refund-'+Object.keys(current.design.variants).at(-1)+'-plan')+'.json';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };

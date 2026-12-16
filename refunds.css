@@ -66,22 +66,23 @@ footer{padding:18px 0 50px;font-size:13px}footer a{color:inherit}
 .filters{scroll-margin-top:12px}
 #audit>p{margin-bottom:14px}
 h1{text-wrap:balance}
-.generalization{margin:20px 0}
-.generalization table{width:100%;margin:14px 0;border-collapse:collapse;font-size:14px}
-.generalization :is(th,td){border-bottom:1px solid var(--line);text-align:center;padding:8px 4px}
-.generalization th:first-child{width:42%;text-align:left}
-.generalization button{border:0;padding:0;text-align:left;color:#27548b;font-weight:550}
-.generalization button:hover{text-decoration:underline}
-.generalization tfoot{background:#f5f7fa;font-weight:650}
+:is(.generalization,.focus-cases){margin:20px 0}
+:is(.generalization,.focus-cases) table{width:100%;margin:14px 0;border-collapse:collapse;font-size:14px}
+:is(.generalization,.focus-cases) :is(th,td){border-bottom:1px solid var(--line);text-align:center;padding:8px 4px}
+:is(.generalization,.focus-cases) th:first-child{width:42%;text-align:left}
+:is(.generalization,.focus-cases) button{border:0;padding:0;text-align:left;color:#27548b;font-weight:550}
+:is(.generalization,.focus-cases) button:hover{text-decoration:underline}
+:is(.generalization,.focus-cases) tfoot{background:#f5f7fa;font-weight:650}
 @media(max-width:430px){
-  .generalization table,.generalization .tag{font-size:13px}
-  .generalization .tag{padding:2px 5px}
+  :is(.generalization,.focus-cases) table,:is(.generalization,.focus-cases) .tag{font-size:13px}
+  :is(.generalization,.focus-cases) .tag{padding:2px 5px}
   .filters select{max-width:100%}
 }
 
 @media(min-width:761px){
-  #sections{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-  #sections button{padding:7px 5px;text-wrap:balance}
+  #sections{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:6px}
+  #sections button{grid-column:span 5;padding:7px 5px;text-wrap:balance}
+  #sections button:nth-child(n+7){grid-column:span 6}
 }
 .hold{color:var(--red);font-weight:600;margin-top:8px}
 .pair-filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -99,3 +100,11 @@ h1{text-wrap:balance}
   .timing :is(th,td){font-size:12px;padding:6px 3px}
   .timing th:first-child{width:44%}
 }
+.focus-cases button small{font-weight:400}
+@media(max-width:430px){
+  .focus-cases em{padding:2px 5px}
+  .focus-cases button small{font-size:12px}
+}
+.timing [data-change="tail"]{margin-top:8px;font-size:14px;font-weight:550}
+.timing [data-change="tail"]:hover{text-decoration:underline}
+.timing .sample-note{margin-top:10px;font-size:14px;color:var(--ink)}
