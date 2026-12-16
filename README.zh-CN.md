@@ -16,6 +16,8 @@ V9 通过 28/30 道新题（93.3%），同轮 V2 和 V8 各通过 27 道。18 �
 
 [在线对比 V9 与 V8](https://plii05.github.io/llm-eval-flywheel/refunds.html#v9) · [第七轮分析与费用](docs/refund-v9.md) · [V9 原始记录](examples/refunds/v9-20261216.json) · [V8 稳定性](docs/refund-v8.md) · [V7 泛化评测](docs/refund-v7.md) · [V6 复测](docs/refund-v6.md) · [前三轮实测](docs/refund-retest.md)
 
+[首字延迟专项](https://plii05.github.io/llm-eval-flywheel/refunds.html#latency) · [实验方法与分析](docs/refund-v9-latency.md)。另测 512 次真实 API 请求，4 路并发、每次新建连接的首字 P95 最低，为 616 毫秒。8 次超标中有 7 次扣除建连时间后仍超过 1 秒。该配置将优先复测，V9 发布结论保持不变。运行 `npm run verify:latency` 可离线复算。
+
 运行 `node scripts/refund-retest.mjs --verify` 可离线复核七轮记录。
 
 ### 12 月 9 日的原始评测

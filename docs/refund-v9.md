@@ -1,6 +1,6 @@
 # 退款客服 V9 复测 · 多商品判断与缺失信息追问
 
-2026 年 12 月 16 日 · [在线对比](https://plii05.github.io/llm-eval-flywheel/refunds.html#v9) · [测试方案和新题](https://plii05.github.io/llm-eval-flywheel/refunds.html#v9-plan) · [真实 API 记录](https://github.com/plii05/llm-eval-flywheel/actions/runs/49739550373) · [原始 JSON](../examples/refunds/v9-20261216.json) · [上一轮 V8](refund-v8.md)
+2026 年 12 月 16 日 · [在线对比](https://plii05.github.io/llm-eval-flywheel/refunds.html#v9) · [测试方案和新题](https://plii05.github.io/llm-eval-flywheel/refunds.html#v9-plan) · [真实 API 记录](https://github.com/plii05/llm-eval-flywheel/actions/runs/49739550373) · [原始 JSON](../examples/refunds/v9-20261216.json) · [上一轮 V8](refund-v8.md) · [首字延迟专项](refund-v9-latency.md)
 
 **发布决定为暂缓，V9 通过 11/12 项。** 本轮的 30 道新题中，V9 通过 28 道（93.3%），V2 和 V8 各通过 27 道。三项泛化要求全部满足。唯一未通过的正式检查是首字 P95，实测 1,088 毫秒，比上限高 88 毫秒。客服版本保持不变。
 

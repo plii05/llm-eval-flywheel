@@ -24,6 +24,12 @@ export function checkRefundReport(report) {
   assert.deepEqual(report.studies.map(s=>[s.data.info.runId,s.data.rows.length]),[['49711420619',111],['49711988851',129],['49712490550',129],['49717658853',189],['49729078890',279],['49736449976',288],['49739550373',288]]);
   const latest = report.studies.at(-1);
   assert.equal(latest.phase,'v9');
+  const {data,summary}=report.transport;
+  assert.equal(data.info.runId,'49743331906');
+  assert.equal(data.rows.length,512);
+  assert.equal(data.plan.model,latest.data.design.variants.v9.model);
+  assert.equal(summary.windows.length,4);
+  assert.deepEqual(['new1','pool1','new4','pool4'].map(k=>summary.pooled[k].ttftP95),[932, 637, 616, 875]);
   assert.equal(report.studies.at(-4).summary.statistics.v6.unseenPassed,16);
   assert.equal(report.studies.at(-3).summary.statistics.v7.unseenPassed,29);
   assert.equal(report.studies.at(-2).summary.statistics.v8.unseenPassed,28);
@@ -67,7 +73,7 @@ export async function checkPages(revision) {
   }
   const report = await (await get(pages+'refunds.json')).json();
   checkRefundReport(report);
-  for (const path of ['app.js','refunds.html','refunds.js','retest.js','scripts/browser-demo.mjs']) {
+  for (const path of ['app.js','refunds.html','refunds.js','retest.js','latency.js','scripts/browser-demo.mjs']) {
     const res=await get(pages+path);
     assert.match(res.headers.get('content-type')||'',path.endsWith('html')?/html/:/javascript/);
     assert.ok((await res.text()).length>100);

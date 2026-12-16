@@ -16,6 +16,8 @@ V9 passed 28/30 fresh cases (93.3%), compared with 27 each for Terra V2 and Luna
 
 [Compare V9 and V8](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#v9) · [Study and costs (中文)](docs/refund-v9.md) · [Raw V9 JSON](examples/refunds/v9-20261216.json) · [V8 (中文)](docs/refund-v8.md) · [V7 (中文)](docs/refund-v7.md) · [V6 (中文)](docs/refund-v6.md) · [First three rounds (中文)](docs/refund-retest.md)
 
+[First-token latency study](https://plii05.github.io/llm-eval-flywheel/refunds.html?lang=en#latency) · [Methods and results (中文)](docs/refund-v9-latency.md). In 512 separate API calls, four concurrent requests with fresh connections had the lowest first-token P95 (616 ms). Seven of eight slow requests still exceeded one second after subtracting connection setup. These timings guide the next test and leave the V9 decision unchanged. Recompute them offline with `npm run verify:latency`.
+
 Verify all seven reports offline with `node scripts/refund-retest.mjs --verify`.
 
 ### Original study · December 9

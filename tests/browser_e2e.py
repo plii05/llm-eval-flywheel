@@ -253,6 +253,30 @@ def exercise(page, base):
         assert plan['design']==latest['data']['design']
         locate('#intro a[href="#v9"]').click()
         expect(locate('#rows > details')).to_have_count(84)
+    locate('#intro a[href="#latency"]').click()
+    study=snapshot['transport']
+    raw=json.loads((ROOT / 'examples/refunds/v9-latency-20261216.json').read_text())
+    assert study['data']==raw
+    expect(locate('#transport-chart .bar-label')).to_have_count(4)
+    expect(locate('#transport-windows tbody tr')).to_have_count(4)
+    expect(locate('#story')).to_contain_text('11 / 12')
+    expect(locate('#story')).to_contain_text('512')
+    expect(locate('#transport-finding')).to_contain_text('616 ms')
+    expect(locate('#transport-finding')).to_contain_text('7')
+    for index,arm in enumerate(raw['plan']['arms']):
+        cells=locate('#transport-windows tbody tr').nth(index).locator('td').all_inner_texts()
+        assert cells==[str(w['stats'][arm]['ttftP95']) for w in study['summary']['windows']]
+        locate('#transport-arm').select_option(arm)
+        slow=study['summary']['pooled'][arm]['over1s']
+        expect(locate('#transport-rows tbody tr')).to_have_count(slow)
+        locate('#transport-slow').uncheck()
+        expect(locate('#transport-rows tbody tr')).to_have_count(128)
+        first=locate('#transport-rows tbody tr').first.locator('td').all_inner_texts()
+        assert int(first[2])==max(r['metrics']['ttftMs'] for r in raw['rows'] if r['arm']==arm)
+        locate('#transport-slow').check()
+    assert json.loads(download(page,'#download'))==raw
+    locate('#intro a[href="#v9"]').click()
+    expect(locate('#intro h1')).to_contain_text('11/12')
     for phase, total in phases:
         locate(f'[data-section={phase}]').click()
         expect(locate('#rows > details')).to_have_count(total)
@@ -296,7 +320,7 @@ def exercise(page, base):
     expect(locate('#detail article')).to_have_count(6)
     page.set_viewport_size({'width': 375, 'height': 800})
     for language in ('en', 'zh'):
-        for key in ['decision', 'cases', 'dialogue', 'controls'] + [s['phase'] for s in snapshot['studies']]:
+        for key in ['decision', 'cases', 'dialogue', 'controls', 'latency'] + [s['phase'] for s in snapshot['studies']]:
             locate('[data-section=' + key + ']').click()
             expect(locate('[aria-pressed=true]')).to_have_attribute('data-section', key)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (language, key)

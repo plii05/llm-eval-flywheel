@@ -4,6 +4,7 @@
 
 | 实验 / Workflow | 输入数据 / Inputs | 报告 / Output |
 | --- | --- | --- |
+| [V9 首字延迟专项](../../docs/refund-v9-latency.md) | V9 原题与固定配比，四种连接与并发配置 | [512 次计时](v9-latency-20261216.json) |
 | [V9 逐件判断与追问](../../docs/refund-v9.md) | [30 道全新题](v9-unseen.json)、[固定回归题](v6-unseen.json)、[V8 复查题](v8-unseen.json)与三轮同题测速 | [V9 原始记录](v9-20261216.json) |
 | [V8 稳定性与延迟](../../docs/refund-v8.md) | [30 道全新题](v8-unseen.json)、[固定回归题](v6-unseen.json)、[V7 三道复查题](v7-unseen.json)与三轮同题测速 | [V8 原始记录](v8-20261216.json) |
 | [V7 泛化复测](../../docs/refund-v7.md) | [30 道全新题](v7-unseen.json)、[20 道上轮回归题](v6-unseen.json)和原有题集 | [V7 原始记录](v7-20261216.json) |
