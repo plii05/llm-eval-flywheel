@@ -1,4 +1,5 @@
 import { esc } from './ui.js';
+import { showStudy } from './retest.js';
 
 const en = new URLSearchParams(location.search).get('lang') === 'en';
 const t = (zh, english) => en ? english : zh;
@@ -7,7 +8,8 @@ const label = side => side === 'baseline' ? t('基线','Baseline') : t('候选',
 const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
 const seconds = n => (n/1000).toFixed(3)+' s';
 const sections = {
-  decision:t('迭代与发布','Release decision'), cases:t('单轮回放 · 20','Single turn · 20'),
+  context:t('第三轮 · 对话更新','Context retest'), confirm:t('第二轮 · 政策边界','Policy retest'), retest:t('第一轮 · 模型对比','Model comparison'),
+  decision:t('原始评测','Original study'), cases:t('单轮回放 · 20','Single turn · 20'),
   dialogue:t('多轮追问 · 5','Follow-ups · 5'), controls:t('盲测对照 · 3','Blind pairs · 3')
 };
 document.documentElement.lang = en ? 'en' : 'zh-CN';
@@ -17,7 +19,7 @@ $('#lang').textContent = t('English','中文');
 $('#download').textContent = t('下载原始报告','Run JSON');
 $('#sections').ariaLabel = t('实测与复核','Evidence');
 
-function show({report,summary,dialogues,pairs,multiRun,controlRun}) {
+function show({report,summary,dialogues,pairs,multiRun,controlRun,studies,questions}) {
   const {run,gatesConfigured:limits} = report;
   const {metrics:{baseline:b,candidate:c},change,gatesPassed} = summary;
   $('#intro').innerHTML = `<div class="eyebrow"><em>${t('暂缓发布','Release held')}</em> ${esc(run.id)} · ${esc(run.judgeModel)} · ${run.createdAt.slice(0,10)}</div>
@@ -79,10 +81,21 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun}) {
       ${['baseline','candidate'].map(side=>`<article><h3>${label(side)} · ${r[side].stability.successes}/${r[side].attempts.length}</h3>
         ${esc(r[side].output)}<p>${esc(r[side].judge.reasoning)}</p><small>${t('每次首字延迟','First token per attempt')} · ${r[side].attempts.map(a=>a.metrics.ttftMs).join(' / ')} ms</small></article>`).join('')}</div></details>`).join('') || t('没有匹配的回放。','No matching replays.');
   }
+  const originalIntro = $('#intro').innerHTML;
+  const originalStory = $('#story').innerHTML;
+  let current=report;
   function render(){
-    const key = Object.hasOwn(sections,location.hash.slice(1)) ? location.hash.slice(1) : 'decision';
+    const key = Object.hasOwn(sections,location.hash.slice(1)) ? location.hash.slice(1) : 'context';
     $('#lang').href=(en?'./refunds.html':'?lang=en')+'#'+key;
     $('#sections').innerHTML=Object.entries(sections).map(([id,text])=>`<button aria-pressed="${id===key}" data-section="${id}">${text}</button>`).join('');
+    const study=studies.find(s=>s.phase===key);
+    current=study?.data || report;
+    if(study) {
+      showStudy(study,questions,t);
+      return;
+    }
+    $('#intro').innerHTML=originalIntro;
+    $('#story').innerHTML=originalStory;
     if(key==='cases'){
       $('#detail').innerHTML=`<h2>${t('逐题查看两版回答','Compare replies by case')}</h2>
         <p>${t('展示首次回答与裁判依据，列出全部回放的首字延迟。任一次超过 1 秒的候选回答均可筛选。','First reply and judge rationale, with all time-to-first-token measurements. Filter cases with any slow candidate attempt.')}</p>
@@ -100,10 +113,10 @@ function show({report,summary,dialogues,pairs,multiRun,controlRun}) {
   window.onhashchange=()=>{render(); $('#sections').scrollIntoView({block:'start'});};
   $('#download').disabled=false;
   $('#download').onclick=()=>{
-    const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
     const link=document.createElement('a');
     link.href=url;
-    link.download=run.id+'.json';
+    link.download=(current.info?.runId || run.id)+'.json';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };

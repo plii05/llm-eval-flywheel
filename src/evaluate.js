@@ -325,6 +325,20 @@ export function upgradeRegressionSummary(run) {
   }
 }
 
+// Share the same nine checks across live replays and recorded, paired comparisons.
+export function assessRegression(rows, config) {
+  const summary = regressionSummary(rows);
+  const performance = { baseline: metricSummary(rows, 'baseline'), candidate: metricSummary(rows, 'candidate') };
+  const beforeCost = performance.baseline.costPerCall, afterCost = performance.candidate.costPerCall;
+  const costDelta = beforeCost != null && afterCost != null && beforeCost > 0 ? (afterCost / beforeCost - 1) * 100 : null;
+  performance.costDelta = costDelta;
+  const gates = qualityGates(rows, summary, config);
+  if (config.maxLatencyP95 != null) gates.push({ name: '延迟 P95 ≤ ' + config.maxLatencyP95 + ' ms', passed: performance.candidate.latencyP95 != null && performance.candidate.latencyP95 <= config.maxLatencyP95 });
+  if (config.maxTtftP95 != null) gates.push({ name: '首字延迟 P95 ≤ ' + config.maxTtftP95 + ' ms', passed: performance.candidate.ttftP95 != null && performance.candidate.ttftP95 <= config.maxTtftP95 });
+  if (config.maxCostDelta != null) gates.push({ name: '单次成本增幅 ≤ ' + config.maxCostDelta + '%', passed: costDelta != null ? costDelta <= config.maxCostDelta + 1e-8 : beforeCost === 0 && afterCost === 0 });
+  return { summary, performance, gates };
+}
+
 export async function regression(state, params, env) {
   const candidate = state.versions.find(v => v.id === params.candidate);
   const baseline = state.versions.find(v => v.id === (params.baseline || state.config.baseline));
@@ -343,15 +357,7 @@ export async function regression(state, params, env) {
     ]);
     return { id: example.id, name: example.name, kind: example.kind, critical: example.critical, input: example.input, reference: example.reference, baseline: a, candidate: b };
   });
-  const summary = regressionSummary(rows);
-  const performance = { baseline: metricSummary(rows, 'baseline'), candidate: metricSummary(rows, 'candidate') };
-  const beforeCost = performance.baseline.costPerCall, afterCost = performance.candidate.costPerCall;
-  const costDelta = beforeCost != null && afterCost != null && beforeCost > 0 ? (afterCost / beforeCost - 1) * 100 : null;
-  performance.costDelta = costDelta;
-  const gates = qualityGates(rows, summary, config);
-  if (config.maxLatencyP95 != null) gates.push({ name: '延迟 P95 ≤ ' + config.maxLatencyP95 + ' ms', passed: performance.candidate.latencyP95 != null && performance.candidate.latencyP95 <= config.maxLatencyP95 });
-  if (config.maxTtftP95 != null) gates.push({ name: '首字延迟 P95 ≤ ' + config.maxTtftP95 + ' ms', passed: performance.candidate.ttftP95 != null && performance.candidate.ttftP95 <= config.maxTtftP95 });
-  if (config.maxCostDelta != null) gates.push({ name: '单次成本增幅 ≤ ' + config.maxCostDelta + '%', passed: costDelta != null ? costDelta <= config.maxCostDelta + 1e-8 : beforeCost === 0 && afterCost === 0 });
+  const {summary, performance, gates} = assessRegression(rows, config);
   const judged = rows.filter(row => row.candidate.judge);
   return {
     id: params.id || 'EV-' + crypto.randomUUID().slice(0, 6).toUpperCase(), createdAt: params.createdAt || new Date().toISOString(),
