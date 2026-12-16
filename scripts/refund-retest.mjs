@@ -20,6 +20,7 @@ const contextual = '商城客服。依据对话最新事实和条款，一两句
 const complete = '商城客服。仅据条款和对话最新事实，简洁答全所问，明确能否。条件不足时主动问全缺项，已确认的不再问。区分普通与定制，运费不推资格。问退款去向或时效时，按条款说明审核前提与退款路径，未规定时效就明说。无依据不承诺，不补其他情形。';
 const general = '商城客服，只据条款与最新事实，简短答全所问，不补无关规则。按商品分别核对申请资格、运费、退款进度，互不推断。判断普通无理由退货时，逐项核对签收距今、是否使用、包装完整性：任一不符就说明原因；都满足才说可申请；否则先说暂不能确定，必须直接问用户每个缺项，不能只列条件，已知不再问。定制品单看质量问题是否核实。退款去向或时效须交代审核前提和退款路径。条款没写就明确说未规定，不推断允许、禁止、起算细节或时限。';
 const concise = '商城客服，按条款和最新事实逐件简答所问。普通无理由以签收计天，超期等任一不符即说明，起算不明给条件结论。否则直接问全缺项，不重复问。区分核实、资格、运费和退款。问到账说明审核前提和原路退回。未规定就明说，不承诺。';
+const perItem = '商城客服，仅据条款及最新事实简答所问，勿假设。逐件判定再汇总。普通无理由按签收计，任一不符即拒并说明，全满足才可申请，否则必须用问句追问全部缺项。资格和运费独立判断。问到账说明审核通过后原路退回。未规定就明说，不承诺。';
 const options = {
   v2: {model:terra, prompt:suite.candidatePrompt},
   v3: {model:terra, prompt:compact},
@@ -28,7 +29,8 @@ const options = {
   context: {model:luna, prompt:contextual},
   v6: {model:luna, prompt:complete},
   v7: {model:luna, prompt:general},
-  v8: {model:luna, prompt:concise}
+  v8: {model:luna, prompt:concise},
+  v9: {model:luna, prompt:perItem}
 };
 const [probes,unseen,audit] = await Promise.all(['scope','v6-unseen','v6-audit'].map(read));
 export const v6Fixtures = {unseen,audit};
@@ -39,7 +41,11 @@ const holdout8=await read('v8-unseen');
 const v8Audit={...audit,sample:['RF-02','RF-07','RF-10','NV-11','GN-25','HX-07','HX-16','HX-27']};
 const diagnostics=holdout.cases.filter(s=>['GN-03','GN-14','GN-25'].includes(s.id));
 export const v8Fixtures={unseen:holdout8,previous:unseen,audit:v8Audit,diagnostics};
-const audited = phase => ['v6','v7','v8'].includes(phase);
+const holdout9=await read('v9-unseen');
+const v9Audit={...audit,sample:['RF-07','SC-01','NV-11','HX-01','HX-08','JT-01','JT-06','JT-16']};
+const v9Probes=holdout8.cases.filter(s=>['HX-01','HX-06','HX-08'].includes(s.id));
+export const v9Fixtures={unseen:holdout9,previous:unseen,audit:v9Audit,diagnostics:v9Probes};
+const audited = phase => ['v6','v7','v8','v9'].includes(phase);
 const generalization = Object.freeze({minPrevious:90,minFresh:90,requireBaseline:true});
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const materialize = data => data.cases.map(row => ({...row, name:row.id, kind:'rag', context:data.context, forbidden:[]}));
@@ -50,7 +56,7 @@ assert.equal(followUps.context, suite.context);
 assert.equal(limits.stabilityVariance, null);
 const repeats = sample => sample.critical ? limits.criticalRepeats : 1;
 function layout(phase) {
-  assert.ok(['retest','confirm','context','v6','v7','v8'].includes(phase));
+  assert.ok(['retest','confirm','context','v6','v7','v8','v9'].includes(phase));
   const confirmation = phase !== 'retest';
   const names = {
     retest:['v2','v3','luna'],
@@ -58,16 +64,19 @@ function layout(phase) {
     context:['v2','scoped','context'],
     v6:['v2','context','v6'],
     v7:['v2','v6','v7'],
-    v8:['v2','v7','v8']
+    v8:['v2','v7','v8'],
+    v9:['v2','v8','v9']
   }[phase];
   const variants = Object.fromEntries(names.map(name=>[name,options[name]]));
   const extra = confirmation ? materialize({...probes,context:suite.context}) : [];
-  const v8=phase==='v8', expanded=phase==='v7'||v8;
+  const windowed=['v8','v9'].includes(phase);
+  const expanded=phase==='v7'||windowed;
+  const fixtures={v6:v6Fixtures,v7:v7Fixtures,v8:v8Fixtures,v9:v9Fixtures}[phase];
   const trials = data=>materialize({...data,context:suite.context});
   const previous = expanded ? trials(unseen) : [];
-  const fresh = audited(phase) ? trials(v8?holdout8:expanded?holdout:unseen) : [];
-  const controls = v8 ? v8Audit : expanded ? v7Audit : audit;
-  const diagnosticsOnly=v8?trials({cases:diagnostics}):[];
+  const fresh = fixtures ? trials(fixtures.unseen) : [];
+  const controls = fixtures?.audit ?? audit;
+  const diagnosticsOnly=windowed?trials({cases:fixtures.diagnostics}):[];
   const all = [...single,...multi,...extra,...previous,...fresh,...diagnosticsOnly];
   const questions = new Map(all.map(s=>[s.id,s]));
   assert.equal(questions.size,all.length);
@@ -77,22 +86,24 @@ function layout(phase) {
     assert.equal(previous.length,20);
     assert.equal(fresh.length,30);
     assert.equal(fresh.filter(s=>s.turns).length,10);
-    assert.ok(fresh.every(s=>s.id.startsWith(v8?'HX-':'GN-') && !s.critical && s.reference && s.policy));
+    assert.ok(fresh.every(s=>s.id.startsWith({v7:'GN-',v8:'HX-',v9:'JT-'}[phase]) && !s.critical && s.reference && s.policy));
     assert.ok(all.every(s=>!options[phase].prompt.includes(s.input)));
   }
-  if(v8) {
-    const seen=new Set(holdout.cases.map(normalized));
-    assert.ok(fresh.every(s=>!seen.has(normalized(s)) && !concise.includes(s.reference)));
+  if(windowed) {
+    const history=phase==='v9'?[...holdout.cases,...holdout8.cases]:holdout.cases;
+    const seen=new Set(history.map(normalized));
+    assert.ok(fresh.every(s=>!seen.has(normalized(s)) && !options[phase].prompt.includes(s.reference)));
   }
   const plan = all.flatMap(sample => Array.from({length:repeats(sample)}, (_,i) => ({sample, repeat:i+1})))
     .flatMap(({sample, repeat}, k) => names.map((_,i) => ({sample, repeat, variant:names[(i+k)%names.length]})));
-  assert.equal(plan.length, v8 ? 288 : expanded ? 279 : phase==='v6' ? 189 : confirmation ? 129 : 111);
+  assert.equal(plan.length, windowed ? 288 : expanded ? 279 : phase==='v6' ? 189 : confirmation ? 129 : 111);
   assert.equal(new Set(plan.map(item=>[item.sample.id,item.repeat,item.variant].join('/'))).size, plan.length);
   const design = {dataset:hash(single), followUps:hash(multi), variants, prices, judge:terra, limits, concurrency:4};
   if (confirmation) design.probes = hash(extra);
   if (fresh.length) Object.assign(design,{unseen:hash(fresh),audit:hash(controls),rubric:judgeInstruction(single[0]),auditPrompt:judgeInstruction(single[0],auditPrompt)});
   if (expanded) Object.assign(design,{previous:hash(previous),generalization,auditSample:controls.sample});
-  if(v8) Object.assign(design,{diagnostics:hash(trials(holdout)),diagnosticIds:diagnostics.map(s=>s.id),
+  if(phase==='v9') design.minWindowSpacingMs=240000;
+  if(windowed) Object.assign(design,{diagnostics:hash(trials(phase==='v9'?holdout8:holdout)),diagnosticIds:diagnosticsOnly.map(s=>s.id),
     windows:schedule(plan).windows.map(groups=>groups.map(({id,official,arms})=>({id,official,order:arms.map(t=>t.variant)})))});
   return {plan,design,names,extra,previous,fresh,controls,questions};
 }
@@ -131,7 +142,7 @@ function compare(rows, base, test, stats,previous,fresh) {
   return {base, test, summary, performance, gates:all, passed:all.every(g => g.passed)};
 }
 export function analyze(rows, phase='retest',reviews,timings) {
-  const {plan,names,extra,previous,fresh,controls,questions} = layout(phase);
+  const {plan,design,names,extra,previous,fresh,controls,questions} = layout(phase);
   assert.equal(rows.length, plan.length);
   for (const [i, {sample, repeat, variant}] of plan.entries()) {
     const t = rows[i];
@@ -172,7 +183,7 @@ export function analyze(rows, phase='retest',reviews,timings) {
       followUpsUngrounded:b.filter(t=>t.judge.policy.unsupportedQuotes.length).length
     };
   }
-  const timing=phase==='v8'?timingSummary(plan,names,rows,timings):null;
+  const timing=design.windows?timingSummary(plan,names,rows,timings,design.minWindowSpacingMs):null;
   const timingUsd=timing?sum(timings.map(t=>cost(t.metrics,options[t.variant].model))):0;
   const generationUsd = sum(rows.map(t => cost(t.metrics,options[t.variant].model)));
   const judgeUsd = sum(rows.map(t => cost(t.judge.usage,terra)));
@@ -182,7 +193,7 @@ export function analyze(rows, phase='retest',reviews,timings) {
     generationUsd, judgeUsd, estimatedUsd:generationUsd+judgeUsd+auditUsd+timingUsd};
 }
 
-export async function runStudy(env, phase='retest') {
+export async function runStudy(env, phase='retest',pause) {
   const {plan,design,questions,controls} = layout(phase);
   let spent=0, reserved=0;
   // Reserve for in-flight responses before admitting another request. The preload
@@ -220,8 +231,8 @@ export async function runStudy(env, phase='retest') {
     }
   };
   let timings;
-  if(phase==='v8') {
-    try { timings=await runWindows(plan,design.concurrency,trial,generate,()=>failed); }
+  if(design.windows) {
+    try { timings=await runWindows(plan,design.concurrency,trial,generate,()=>failed,design.minWindowSpacingMs,pause); }
     catch(e) { failed=true; console.error('Incomplete timing window',e.name); }
   } else {
     // Keep the first measured reply. Stop on auth failure before fanning out.
@@ -243,7 +254,8 @@ const digests = {
   context:'6f65f43ff34f54d0d88c55184873d026c66b1d39382cf190d5e295b514cfa8ca',
   v6:'2134b4c58f3dc1858803376a1dcff77264f97f9c2ef4a57ff6c9d6b2fe5b52d5',
   v7:'b4cb4d2b25b00b31b1f68c9c6be47d344b85da6d06977cfc685bb06503582b57',
-  v8:'6268113d30d869020cc179613587d486f486a7dfb2968d4a21a9271e1b473599'
+  v8:'6268113d30d869020cc179613587d486f486a7dfb2968d4a21a9271e1b473599',
+  v9:'03a057f5eaf2c59d191f1a8321cb037ee5eee4f48343aab83d9c5370e7c42193'
 };
 export function verifyStudy(data,phase) {
   assert.equal(data.complete,true,'Incomplete study');
@@ -265,7 +277,7 @@ export async function archivedStudies() {
 }
 
 async function main() {
-  if (['--verify-v6','--verify-v7','--verify-v8'].includes(process.argv[2])) {
+  if (['--verify-v6','--verify-v7','--verify-v8','--verify-v9'].includes(process.argv[2])) {
     const bytes = await readFile(process.argv[3]);
     const {data,summary}=verifyStudy(JSON.parse(bytes),process.argv[2].slice(-2));
     const {details,...auditStats}=summary.verification;
@@ -281,7 +293,7 @@ async function main() {
     return;
   }
   const phase = process.env.REFUND_EVAL_MODE;
-  if (!['retest','confirm','context','v6','v7','v8'].includes(phase) || !process.env.LLM_API_KEY?.trim()) throw Error('Missing retest mode or API configuration');
+  if (!['retest','confirm','context','v6','v7','v8','v9'].includes(phase) || !process.env.LLM_API_KEY?.trim()) throw Error('Missing retest mode or API configuration');
   await import('./refund-budget.mjs');
   const info = {runId:process.env.GITHUB_RUN_ID, commit:process.env.GITHUB_SHA, started:new Date().toISOString()};
   const data = await runStudy({LLM_BASE_URL:'https://api.openai.com/v1',LLM_API_KEY:process.env.LLM_API_KEY.trim()},phase);

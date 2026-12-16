@@ -25,9 +25,9 @@ def download(page, selector):
 
 
 def exercise_offline(page, base, phase):
-    v8 = phase == 'v8'
-    expanded = phase in ('v7', 'v8')
-    prefix = 'HX' if v8 else 'GN' if expanded else 'NV'
+    windowed = phase in ('v8', 'v9')
+    expanded = phase in ('v7', 'v8', 'v9')
+    prefix = {'v6':'NV', 'v7':'GN', 'v8':'HX', 'v9':'JT'}[phase]
     size = 30 if expanded else 20
     # Stub a completed study in one browser request. Never write it into dist.
     study = json.loads(subprocess.check_output(['node', 'tests/refund-v6-fixture.mjs', phase], cwd=ROOT))
@@ -38,17 +38,27 @@ def exercise_offline(page, base, phase):
     page.on('pageerror', lambda e: errors.append(str(e)))
     for lang in ('zh', 'en'):
         page.goto(base + 'refunds.html?lang=' + lang + '#' + phase)
-        expect(page.locator('#rows > details')).to_have_count(84 if v8 else 81 if expanded else 51)
+        expect(page.locator('#rows > details')).to_have_count(84 if windowed else 81 if expanded else 51)
         expect(page.locator('.checks .gate')).to_have_count(12 if expanded else 9)
         expect(page.locator('#audit .rating')).to_have_count(38)
-        expect(page.locator('#detail')).to_contain_text('750' if v8 else '648' if expanded else '468')
+        expect(page.locator('#detail')).to_contain_text('750' if windowed else '648' if expanded else '468')
         expect(page.locator('#detail')).to_contain_text(f'0/{size}')
-        if v8:
+        if windowed:
             expect(page.locator('.timing > table tbody tr')).to_have_count(3)
             page.locator('.timing summary').click()
-            page.locator('.timing [data-change=GN]').click()
+            expect(page.locator('.slowest tbody tr')).to_have_count(2)
+            page.locator('[data-change=tail]').click()
+            assert page.locator('#rows > details').count() in (1,2)
+            probe='HX' if phase=='v9' else 'GN'
+            page.locator(f'.timing [data-change={probe}]').click()
             expect(page.locator('#rows > details')).to_have_count(3)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if phase=='v9':
+            expect(page.locator('.focus-cases tbody tr')).to_have_count(3)
+            page.locator('.focus-cases [data-change=HX-08]').click()
+            expect(page.locator('#rows .tag')).to_have_text('HX-08')
+            page.locator('[data-change=fresh-fail]').click()
+            expect(page.locator('#rows > details')).to_have_count(30)
         if expanded:
             expect(page.locator('.checks')).to_have_attribute('open','')
             expect(page.locator('.checks .gate em')).to_have_count(1)
@@ -147,10 +157,10 @@ def exercise(page, base):
         assert plan['design']['generalization']['minFresh']==90
         locate('#intro a[href="#v7"]').click()
         expect(locate('#rows > details')).to_have_count(81)
-    if snapshot['studies'][-1]['phase']=='v8':
+    if any(s['phase']=='v8' for s in snapshot['studies']):
         phases.append(('v8',84))
         locate('[data-section=v8]').click()
-        latest=snapshot['studies'][-1]
+        latest=next(s for s in snapshot['studies'] if s['phase']=='v8')
         expect(locate('#intro h1')).to_contain_text(str(sum(g['passed'] for g in latest['summary']['comparisons'][1]['gates']))+'/12')
         expect(locate('#detail')).to_contain_text('750')
         expect(locate('#audit .rating')).to_have_count(38)
@@ -184,10 +194,69 @@ def exercise(page, base):
         assert json.loads(download(page, '#download')) == dict(snapshot['v8Plan'], repeated=snapshot['repeated'])
         locate('#intro a[href="#v8"]').click()
         expect(locate('#rows > details')).to_have_count(84)
+    if snapshot['studies'][-1]['phase']=='v9':
+        phases.append(('v9',84))
+        page.goto(base+'refunds.html')
+        expect(locate('#sections [aria-pressed=true]')).to_have_attribute('data-section','v9')
+        latest=snapshot['studies'][-1]
+        official=latest['summary']['comparisons'][1]
+        expect(locate('#intro h1')).to_contain_text(str(sum(g['passed'] for g in official['gates']))+'/12')
+        expect(locate('.checks .gate em')).to_have_count(sum(not g['passed'] for g in official['gates']))
+        expect(locate('#detail')).to_contain_text('750')
+        expect(locate('#audit .rating')).to_have_count(38)
+        expect(locate('.focus-cases tbody tr')).to_have_count(3)
+        answers=latest['data']['rows']
+        versions=['v2','v8','v9']
+        for i,key in enumerate(['HX-01','HX-08','SC-01']):
+            cells=locate('.focus-cases tbody tr').nth(i).locator('td').all_inner_texts()
+            verdicts=[next(r['passed'] for r in answers if r['id']==key and r['variant']==v) for v in versions]
+            assert cells==['通过' if passed else '未过' for passed in verdicts]
+            locate(f'.focus-cases [data-change={key}]').click()
+            expect(locate('#rows summary .tag')).to_have_text(key)
+            locate('#rows summary').click()
+            expect(locate('#rows details[open] article')).to_have_count(3)
+        timing=latest['summary']['timing']
+        for i,w in enumerate(timing['windows']):
+            cells=locate('.timing > table tbody tr').nth(i).locator('td').all_inner_texts()
+            assert cells==[str(w['stats'][v]['ttftP95']) for v in versions]
+        locate('.timing summary').click()
+        for i,metric in enumerate(['headersP95','latencyP95','over1s','headersOver1s']):
+            cells=locate('.timing details tbody tr').nth(i).locator('td').all_inner_texts()
+            assert cells==[str(timing['pooled']['stats'][v][metric]) for v in versions]
+        slowest=sorted([r for r in answers if r['variant']=='v9' and r['id'].startswith('RF-')],
+                       key=lambda r:r['metrics']['ttftMs'], reverse=True)[:2]
+        for i,row in enumerate(slowest):
+            cells=locate('.slowest tbody tr').nth(i).locator('td').all_inner_texts()
+            assert cells==[str(row['metrics'][k]) for k in ('headersMs','ttftMs','latencyMs')]
+        expect(locate('.slowest tbody tr').last).to_contain_text(str(official['performance']['candidate']['ttftP95']))
+        locate('[data-change=tail]').click()
+        assert set(locate('#rows summary .tag').all_inner_texts())=={r['id'] for r in slowest}
+        locate('.timing [data-change=HX]').click()
+        assert locate('#rows summary .tag').all_inner_texts()==['HX-01','HX-06','HX-08']
+        for key,count in [('NV',20),('JT',30),('SC',6)]:
+            locate('select').select_option(key)
+            expect(locate('#rows > details')).to_have_count(count)
+        for index in range(6):
+            locate('.generalization [data-group]').nth(index).click()
+            assert locate('#rows summary .tag').all_inner_texts()==[f'JT-{n:02d}' for n in range(5*index+1,5*index+6)]
+        passed={v:{r['id'] for r in answers if r['id'].startswith('JT-') and r['variant']==v and r['passed']} for v in versions}
+        for action,left,right in [('gains','v9','v8'),('losses','v8','v9')]:
+            locate(f'[data-change={action}]').click()
+            assert locate('#rows summary .tag').all_inner_texts()==sorted(passed[left]-passed[right])
+        if len(passed['v9'])<30:
+            locate('[data-change=fresh-fail]').click()
+            expect(locate('#rows > details')).to_have_count(30-len(passed['v9']))
+        locate('#intro a[href="#v9-plan"]').click()
+        expect(locate('#rows > details')).to_have_count(30)
+        plan=json.loads(download(page, '#download'))
+        assert plan==dict(snapshot['v9Plan'], repeated=snapshot['repeated'])
+        assert plan['design']==latest['data']['design']
+        locate('#intro a[href="#v9"]').click()
+        expect(locate('#rows > details')).to_have_count(84)
     for phase, total in phases:
         locate(f'[data-section={phase}]').click()
         expect(locate('#rows > details')).to_have_count(total)
-        expect(locate('.checks .gate')).to_have_count(12 if phase in ('v7', 'v8') else 9)
+        expect(locate('.checks .gate')).to_have_count(12 if phase in ('v7', 'v8', 'v9') else 9)
         saved = json.loads((ROOT / f'examples/refunds/{phase}-20261216.json').read_text())
         assert json.loads(download(page, '#download')) == saved
         locate('select').select_option('flag')
@@ -258,7 +327,7 @@ if __name__ == '__main__':
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                 exercise(browser.new_page(), f'http://127.0.0.1:{server.server_port}/pages/')
-                for phase in ['v6', 'v7', 'v8']:
+                for phase in ['v6', 'v7', 'v8', 'v9']:
                     exercise_offline(browser.new_page(viewport={'width': 375, 'height': 800}),
                                      f'http://127.0.0.1:{server.server_port}/pages/', phase)
                 browser.close()

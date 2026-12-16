@@ -1,5 +1,6 @@
 // Freeze the official subset before observing any timings. No fastest-of-N selection.
 import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { mapLimited } from '../src/evaluate.js';
 
 export function schedule(plan) {
@@ -20,20 +21,26 @@ export function schedule(plan) {
   return {windows,other};
 }
 
-export async function runWindows(plan,concurrency,trial,generate,failed) {
+export async function runWindows(plan,concurrency,trial,generate,failed,minSpacing=0,pause=sleep) {
   const {windows,other}=schedule(plan);
   const timings=[];
   const measure=t=>trial(t,t.index);
   await measure(other.shift()); // authentication check on a retained multi-turn case
   const batchSize=Math.ceil(other.length/(windows.length-1));
+  let nextStart=0;
   for(const groups of windows) {
-    for(const {window,id,official,arms} of groups) {
+    if(failed()) return timings;
+    const remaining=nextStart-Date.now();
+    if(minSpacing && remaining>0) await pause(remaining);
+    for(const [i,{window,id,official,arms}] of groups.entries()) {
       if(failed()) return timings;
       if(official) await Promise.all(arms.map(measure));
       else timings.push(...await Promise.all(arms.map(async t=>{
         const {output,metrics}=await generate(t);
         return {window,id,variant:t.variant,output,metrics};
       })));
+      // Use completion of the first group as a conservative start for the timer.
+      if(i===0 && minSpacing) nextStart=Date.now()+minSpacing;
     }
     // The intervening graded batches separate the three measurement periods.
     if(other.length && !failed()) await mapLimited(other.splice(0,batchSize),concurrency,measure);
@@ -53,13 +60,16 @@ function describe(rows,names) {
       latencyP95:p95('latencyMs'),medianMs:median(samples.map(s=>s.ttftMs))}];
   }));
   const arm=v=>rows.filter(r=>r.variant===v);
-  const v7=arm('v7');
-  const differences=arm('v8').map((t,i)=>t.metrics.ttftMs-v7[i].metrics.ttftMs);
+  const prior=arm(names[1]);
+  const differences=arm(names[2]).map((t,i)=>{
+    assert.equal(t.id,prior[i].id);
+    return t.metrics.ttftMs-prior[i].metrics.ttftMs;
+  });
   return {stats,faster:differences.filter(n=>n<0).length,ties:differences.filter(n=>n===0).length,
     medianDelta:median(differences)};
 }
 
-export function timingSummary(plan,names,rows,timings) {
+export function timingSummary(plan,names,rows,timings,minSpacing=0) {
   assert.equal(timings.length,84);
   let offset=0, lastStart=0;
   const all=[];
@@ -86,5 +96,18 @@ export function timingSummary(plan,names,rows,timings) {
       official:groups.filter(t=>t.official).length,...describe(calls,names)};
   });
   assert.equal(offset,timings.length);
-  return {windows,pooled:describe(all,names)};
+  if(minSpacing) {
+    for(const [i,w] of windows.entries()) {
+      if(i) assert.ok(w.start-windows[i-1].start>=minSpacing && w.start>windows[i-1].end,'Overlapping or compressed windows');
+    }
+  }
+  const pooled=describe(all,names);
+  if(minSpacing) {
+    for(const name of names) {
+      const metrics=all.filter(t=>t.variant===name).map(t=>t.metrics);
+      pooled.stats[name].over1s=metrics.filter(m=>m.ttftMs>1000).length;
+      pooled.stats[name].headersOver1s=metrics.filter(m=>m.headersMs>1000).length;
+    }
+  }
+  return {windows,pooled};
 }

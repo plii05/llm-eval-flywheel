@@ -1,6 +1,6 @@
 # 退款客服 V8 复测 · 关键题稳定性与响应延迟
 
-2026 年 12 月 16 日 · [在线对比](https://plii05.github.io/llm-eval-flywheel/refunds.html#v8) · [预设方案与新题](https://plii05.github.io/llm-eval-flywheel/refunds.html#v8-plan) · [真实 API 运行](https://github.com/plii05/llm-eval-flywheel/actions/runs/49736449976) · [原始记录](../examples/refunds/v8-20261216.json) · [上一轮 V7](refund-v7.md)
+2026 年 12 月 16 日 · [在线对比](https://plii05.github.io/llm-eval-flywheel/refunds.html#v8) · [预设方案与新题](https://plii05.github.io/llm-eval-flywheel/refunds.html#v8-plan) · [真实 API 运行](https://github.com/plii05/llm-eval-flywheel/actions/runs/49736449976) · [原始记录](../examples/refunds/v8-20261216.json) · [上一轮 V7](refund-v7.md) · [下一轮 V9](refund-v9.md)
 
 **暂缓发布，V8 通过 10/12 项。** 6 道关键题共 18 次回答全部通过。首字 P95 超过 1 秒上限 86 毫秒。新题通过 28/30（93.3%），达到 90% 下限，但比同轮基线少两道。演示只更新评测证据，客服版本保持不变。
 

@@ -206,8 +206,8 @@ test('paired retest keeps identical questions, judges every answer and prices ea
 test('all API archives match their published snapshots and preserve the policy flags', async () => {
   const {archivedStudies,analyze} = await import('../scripts/refund-retest.mjs');
   const studies = await archivedStudies();
-  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129,189,279,288]);
-  assert.ok(studies.every(s=>s.summary.comparisons.every(c=>c.gates.length===(['v7','v8'].includes(s.phase)?12:9))));
+  assert.deepEqual(studies.map(s=>s.data.rows.length),[111,129,129,189,279,288,288]);
+  assert.ok(studies.every(s=>s.summary.comparisons.every(c=>c.gates.length===(['v7','v8','v9'].includes(s.phase)?12:9))));
   const [first,second,last] = studies;
   assert.equal(first.summary.statistics.luna.ungrounded,1);
   assert.equal(first.summary.statistics.luna.followUpsUngrounded,1);
@@ -490,7 +490,7 @@ test('V8 does not start a timing window if the first retained request fails',asy
 
 test('live V8 results reproduce the release decision and the separate timing windows',async ()=>{
   const {archivedStudies}=await import('../scripts/refund-retest.mjs');
-  const {phase,data,summary}=(await archivedStudies()).at(-1);
+  const {phase,data,summary}=(await archivedStudies()).find(s=>s.phase==='v8');
   assert.equal(phase,'v8');
   assert.equal(data.info.runId,'49736449976');
   assert.equal(data.info.commit,'e7092b6c0c6cacc3a7e6a27b70e8ab99f2e31408');
@@ -507,4 +507,88 @@ test('live V8 results reproduce the release decision and the separate timing win
   assert.equal(summary.statistics.v8.criticalPasses,18);
   assert.equal(summary.verification.replays.stable,24);
   assert.equal(summary.estimatedUsd.toFixed(7),'0.4500134');
+});
+
+test('V9 separates targeted V8 replays from unseen cases and enforces spaced windows',async t=>{
+  const {verifyStudy,studyDesign,v9Fixtures}=await import('../scripts/refund-retest.mjs');
+  const original=globalThis.fetch,old=process.env.REFUND_EVAL_MODE;
+  t.after(()=>{
+    globalThis.fetch=original;
+    if(old===undefined) delete process.env.REFUND_EVAL_MODE;
+    else process.env.REFUND_EVAL_MODE=old;
+  });
+  const {offlineRecord}=await import('./refund-v6-fixture.mjs');
+  const record=await offlineRecord('v9');
+  const {design,rows,timings,reviews}=record;
+  const assess=(changes={})=>verifyStudy({...record,...changes},'v9').summary;
+  const {comparisons,timing}=assess();
+  const prior=studyDesign('v8');
+  assert.deepEqual(design.limits,prior.limits);
+  assert.deepEqual(design.generalization,prior.generalization);
+  assert.deepEqual(design.variants.v8,prior.variants.v8);
+  assert.equal(design.variants.v9.model,prior.variants.v8.model);
+  assert.equal(design.unseen,'cddc046881062a85fcb5a789d8b635fe261adaf9c7317619c22469ed955909b6');
+  assert.equal(design.diagnostics,prior.unseen);
+  assert.deepEqual(design.diagnosticIds,['HX-01','HX-06','HX-08']);
+  assert.equal(v9Fixtures.unseen.cases.length,30);
+  assert.equal(design.minWindowSpacingMs,240000);
+  assert.deepEqual([rows.length,timings.length,reviews.flatMap(r=>r.ratings).length],[288,84,90]);
+  for (const key of ['v2','v8','v9']) {
+    assert.equal(rows.filter(r=>r.variant===key&&r.id.startsWith('JT-')).length,30);
+    assert.equal(timing.pooled.stats[key].calls,60);
+    for (const id of ['SC-01','HX-01','HX-08']) {
+      assert.ok(reviews.some(g=>g.source==='replay'&&g.id===id&&rows[g.index].variant===key));
+    }
+  }
+  assert.deepEqual(timing.windows.map(w=>w.official),[11,11,10]);
+  assert.ok(timing.windows.slice(1).every((w,i)=>w.start-timing.windows[i].start>=240000));
+  assert.equal(comparisons[1].gates.length,12);
+  assert.equal(comparisons[1].performance.candidate.calls,32);
+  assert.deepEqual(comparisons[1].gates.slice(-3).map(g=>[g.actual,g.minimum,g.total]),[[20,18,20],[0,27,30],[0,0,30]]);
+  assert.throws(()=>assess({design:{...design,minWindowSpacingMs:0}}));
+  const compressed=structuredClone(record);
+  for(const r of [...compressed.rows,...compressed.timings]) r.metrics.startedAt=1;
+  assert.throws(()=>assess(compressed),/compressed windows/);
+  const measured=[...rows.filter(r=>r.id.startsWith('RF-')),...timings];
+  for (const r of measured) {
+    const ms={v2:10,v8:1100,v9:100}[r.variant];
+    Object.assign(r.metrics,{ttftMs:ms,headersMs:ms-1,latencyMs:ms+30});
+  }
+  const {pooled}=assess().timing;
+  assert.equal(pooled.faster,60);
+  assert.equal(pooled.medianDelta,-1000);
+  assert.equal(pooled.stats.v8.headersOver1s,60);
+  assert.equal(pooled.stats.v9.over1s,0);
+  await assert.rejects(fetch('https://api.openai.com/v1/chat/completions',{
+    body:JSON.stringify({model:'gpt-6-luna',stream:true,messages:[]})
+  }),/limits/);
+});
+
+test('live V9 results reproduce the release decision and the separate timing windows',async ()=>{
+  const {archivedStudies}=await import('../scripts/refund-retest.mjs');
+  const {phase,data,summary}=(await archivedStudies()).at(-1);
+  assert.equal(phase,'v9');
+  assert.equal(data.info.runId,'49739550373');
+  assert.equal(data.info.commit,'cd7e8b0bb0a0901e8d90436c9bb628f6f37283d9');
+  const official=summary.comparisons[1];
+  assert.deepEqual([official.base,official.test,official.passed],['v2','v9',false]);
+  assert.deepEqual(official.gates.map(g=>g.passed),[true, true, true, true, true, true, true, false, true, true, true, true]);
+  assert.deepEqual(official.gates.slice(9).map(g=>[g.actual,g.minimum,g.total]),[[20, 18, 20], [28, 27, 30], [28, 27, 30]]);
+  const {ttftP95,latencyP95,calls}=official.performance.candidate;
+  assert.deepEqual([ttftP95,latencyP95,calls],[1088,1249,32]);
+  const {windows,pooled}=summary.timing;
+  assert.ok(windows.slice(1).every((w,i)=>w.start>windows[i].end && w.start-windows[i].start>=240000));
+  assert.deepEqual(windows.map(w=>w.stats.v9.ttftP95),[848, 904, 663]);
+  assert.deepEqual([pooled.faster,pooled.ties,pooled.medianDelta],[34, 0, -49.5]);
+  assert.equal(summary.statistics.v9.criticalPasses,18);
+  assert.equal(summary.verification.replays.stable,23);
+  assert.equal(summary.estimatedUsd.toFixed(7),'0.4547800');
+});
+
+test('published report validates each timed plan against its own frozen run',async ()=>{
+  const {refundEvidence}=await import('../scripts/refund-evidence.mjs');
+  const {checkRefundReport}=await import('../scripts/check-public.mjs');
+  const evidence=await refundEvidence();
+  checkRefundReport(evidence);
+  assert.throws(()=>checkRefundReport({...evidence,v8Plan:evidence.v9Plan}));
 });
